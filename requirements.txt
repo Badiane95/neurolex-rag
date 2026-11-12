@@ -1,0 +1,5 @@
+requests
+pdfplumber
+python-docx
+trafilatura
+beautifulsoup4
