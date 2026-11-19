@@ -205,7 +205,7 @@ def get(url, **kw):
             r = requests.get(url, headers=HEADERS, timeout=60, **kw)
             r.raise_for_status()
             return r
-        except requests.RequestException as e:
+        except requests.RequestException:
             if essai == 2:
                 raise
             time.sleep(2 * (essai + 1))

@@ -5,3 +5,4 @@ data/_tmp/
 data/processed/
 data/chroma/
 data/raw/
+.pytest_cache/
