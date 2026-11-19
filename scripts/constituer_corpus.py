@@ -186,21 +186,16 @@ SOURCES = [
     # ---------- TXT (API Wikipédia, texte brut) ----------
     dict(id="wiki_reglement_ia", fmt="txt", src="wiki", lic=LIC_WIKI,
          titre="Wikipédia - Règlement européen sur l'intelligence artificielle",
-         wiki=["Règlement sur l'intelligence artificielle", "AI Act"],
-         search="règlement européen intelligence artificielle 2024/1689"),
+         wiki=["Règlement sur l'intelligence artificielle", "AI Act"]),
     dict(id="wiki_ethique_ia", fmt="txt", src="wiki", lic=LIC_WIKI,
          titre="Wikipédia - Éthique de l'intelligence artificielle",
-         wiki=["Éthique de l'intelligence artificielle"], search="éthique de l'intelligence artificielle"),
+         wiki=["Éthique de l'intelligence artificielle"]),
     dict(id="wiki_rgpd", fmt="txt", src="wiki", lic=LIC_WIKI,
          titre="Wikipédia - Règlement général sur la protection des données",
-         wiki=["Règlement général sur la protection des données"], search="RGPD règlement général protection des données"),
+         wiki=["Règlement général sur la protection des données"]),
     dict(id="wiki_ia_generative", fmt="txt", src="wiki", lic=LIC_WIKI,
          titre="Wikipédia - Intelligence artificielle générative",
-         wiki=["Intelligence artificielle générative"], search="intelligence artificielle générative"),
-    dict(id="wiki_convention_cadre_coe_ia", fmt="txt", src="wiki", lic=LIC_WIKI,
-         titre="Wikipédia - Convention-cadre du Conseil de l'Europe sur l'IA",
-         wiki=["Convention-cadre sur l'intelligence artificielle"],
-         search="convention-cadre Conseil de l'Europe intelligence artificielle droits de l'homme"),
+         wiki=["Intelligence artificielle générative"]),
 ]
 
 
@@ -228,10 +223,12 @@ def telecharger_html(url, dest):
     r.encoding = r.apparent_encoding if not r.encoding else r.encoding
     if "html" not in r.headers.get("Content-Type", "text/html"):
         raise ValueError("la réponse n'est pas du HTML")
+    if len(BeautifulSoup(r.text, "html.parser").get_text(strip=True)) < 500:
+        raise ValueError("page presque vide (redirection JavaScript ou protection anti-bot ?)")
     dest.write_text(r.text, encoding="utf-8")
 
 
-def wiki_texte(titres, recherche):
+def wiki_texte(titres):
     api = "https://fr.wikipedia.org/w/api.php"
     base = dict(action="query", prop="extracts", explaintext=1, redirects=1, format="json")
     for t in titres:
@@ -239,14 +236,8 @@ def wiki_texte(titres, recherche):
         page = next(iter(pages.values()))
         if "missing" not in page and page.get("extract"):
             return page["title"], page["extract"]
-    res = get(api, params=dict(action="query", list="search", srsearch=recherche,
-                               srlimit=1, format="json")).json()
-    hits = res["query"]["search"]
-    if not hits:
-        raise ValueError("aucun article trouvé")
-    titre = hits[0]["title"]
-    pages = get(api, params={**base, "titles": titre}).json()["query"]["pages"]
-    return titre, next(iter(pages.values()))["extract"]
+    # pas de repli par recherche : il renvoyait parfois un autre article
+    raise ValueError(f"aucun article Wikipédia avec l'un de ces titres : {titres}")
 
 
 def nettoyer(t):
@@ -327,7 +318,7 @@ def traiter(s):
         return dest, "déjà présent"
 
     if s["src"] == "wiki":
-        titre, texte = wiki_texte(s["wiki"], s["search"])
+        titre, texte = wiki_texte(s["wiki"])
         s["url"] = "https://fr.wikipedia.org/wiki/" + titre.replace(" ", "_")
         dest.write_text(f"{titre}\n\n{nettoyer(texte)}\n", encoding="utf-8")
         return dest, "ok"
