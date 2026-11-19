@@ -14,3 +14,9 @@ sentence-transformers
 chromadb
 fastapi
 uvicorn
+
+# Étape 5 : recherche hybride
+rank_bm25
+
+# Étape 7 : graphiques
+matplotlib

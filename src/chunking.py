@@ -8,6 +8,10 @@ Deux stratégies :
 
 Chaque passage garde les métadonnées de sa page (fichier, page, format, titre, url).
 
+Le texte vectorisé (embedding et BM25) est précédé du titre du document : beaucoup de passages
+ne nomment pas leur document (aucun passage du rapport Villani ne contient « Villani »).
+Le champ "texte" reste le passage d'origine, affiché et injecté dans le prompt.
+
 Usage :
     python src/chunking.py                               # paramètres de config.py
     python src/chunking.py --strategie fixe --taille 500 --chevauchement 100
@@ -77,6 +81,12 @@ def decouper_recursif(texte, taille, chevauchement):
 
 
 STRATEGIES = {"fixe": decouper_fixe, "recursif": decouper_recursif}
+
+
+def texte_a_vectoriser(titre, texte):
+    # on retire les mentions techniques du titre : « (converti PDF -> DOCX) », « (export texte brut) »
+    titre = re.sub(r"\s*\((converti|export)[^)]*\)", "", titre or "")
+    return f"{titre}\n{texte}" if titre else texte
 
 
 def decouper_corpus(enregistrements, strategie=None, taille=None, chevauchement=None):

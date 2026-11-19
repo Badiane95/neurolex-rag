@@ -70,11 +70,12 @@ def rechercher(vecteur, k=None, filtre=None):
         return []
     r = col.query(query_embeddings=[vecteur.tolist()], n_results=min(k or config.TOP_K, col.count()),
                   where=filtre or None, include=["documents", "metadatas", "distances"])
-    passages = []
-    for id_, texte, meta, dist in zip(r["ids"][0], r["documents"][0], r["metadatas"][0], r["distances"][0]):
-        passages.append({"id": id_, "texte": texte, "score": round(1 - dist, 4),
-                         **meta, "page": meta["page"] if meta["page"] >= 0 else None})
-    return passages
+    return [passage(id_, texte, meta, round(1 - dist, 4))
+            for id_, texte, meta, dist in zip(r["ids"][0], r["documents"][0], r["metadatas"][0], r["distances"][0])]
+
+
+def passage(id_, texte, meta, score=None):
+    return {"id": id_, "texte": texte, "score": score, **meta, "page": meta["page"] if meta["page"] >= 0 else None}
 
 
 def statistiques():

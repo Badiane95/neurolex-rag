@@ -18,6 +18,7 @@ import time
 import numpy as np
 
 import config
+from chunking import texte_a_vectoriser
 
 _modeles = {}
 
@@ -69,7 +70,7 @@ def main():
     debut = time.time()
     emb = get_embedder()
     print(f"Modèle {emb.nom} chargé ({emb.dimension} dimensions). {len(chunks)} passages à vectoriser...")
-    vecteurs = emb.encoder_passages([c["texte"] for c in chunks])
+    vecteurs = emb.encoder_passages([texte_a_vectoriser(c["titre"], c["texte"]) for c in chunks])
     np.save(config.PROCESSED / "embeddings.npy", vecteurs)
     duree = time.time() - debut
     print(f"Matrice {vecteurs.shape} enregistrée dans data/processed/embeddings.npy "

@@ -26,3 +26,8 @@ TOP_K = int(os.getenv("NEUROLEX_TOP_K", "5"))
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 LLM_MODELE = os.getenv("NEUROLEX_LLM", "qwen2.5:3b")
 LLM_TEMPERATURE = float(os.getenv("NEUROLEX_LLM_TEMPERATURE", "0.1"))
+
+# Étape 5 : recherche hybride BM25 + vecteurs, fusion RRF (NEUROLEX_HYBRIDE=0 : vecteurs seuls)
+RECHERCHE_HYBRIDE = os.getenv("NEUROLEX_HYBRIDE", "0") == "1"
+HYBRIDE_CANDIDATS = int(os.getenv("NEUROLEX_HYBRIDE_CANDIDATS", "30"))
+RRF_K = int(os.getenv("NEUROLEX_RRF_K", "60"))

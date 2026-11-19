@@ -11,8 +11,9 @@ import time
 from pathlib import Path
 
 import config
+import hybride
 import vectorstore
-from chunking import decouper_corpus
+from chunking import decouper_corpus, texte_a_vectoriser
 from embeddings import get_embedder
 from parsing import parser_dossier
 
@@ -32,11 +33,13 @@ def indexer_dossier(dossier=None, reinitialiser=True, strategie=None, taille=Non
     chunks = decouper_corpus(enregistrements, strategie, taille, chevauchement)
     if verbeux:
         print(f"{len(chunks)} passages, vectorisation en cours...")
-    vecteurs = get_embedder().encoder_passages([c["texte"] for c in chunks], progression=verbeux)
+    vecteurs = get_embedder().encoder_passages([texte_a_vectoriser(c["titre"], c["texte"]) for c in chunks],
+                                               progression=verbeux)
 
     if reinitialiser:
         vectorstore.reinitialiser()
     total = vectorstore.ajouter(chunks, vecteurs)
+    hybride.invalider()
 
     par_format = {}
     for c in chunks:

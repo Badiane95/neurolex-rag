@@ -10,7 +10,7 @@ Routes :
     GET  /          état du service (base, modèles, Ollama)
     POST /index     indexe un dossier de documents, renvoie le nombre de passages indexés
     GET  /stats     contenu de la base vectorielle
-    POST /search    recherche sémantique Top-K (sans LLM)
+    POST /search    recherche Top-K, vecteurs seuls ou hybride selon config.py (sans LLM)
     POST /chat      réponse du LLM local + sources
 """
 
@@ -53,6 +53,7 @@ def etat():
         "service": "NeuroLex RAG",
         "nb_passages": vectorstore.collection().count(),
         "modele_embedding": config.EMBEDDING_MODELE,
+        "recherche": "hybride BM25 + vecteurs (RRF)" if config.RECHERCHE_HYBRIDE else "vecteurs seuls",
         "llm": config.LLM_MODELE,
         "ollama": "indisponible" if modeles is None else "ok",
         "llm_installe": None if modeles is None else any(m.startswith(config.LLM_MODELE) for m in modeles),

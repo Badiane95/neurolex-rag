@@ -2,7 +2,8 @@
 Étape 5 - Recherche sémantique et pipeline RAG avec un LLM local (Ollama).
 
 1. La question est vectorisée (préfixe "query: " du modèle e5).
-2. Chroma renvoie les K passages les plus proches (similarité cosinus).
+2. Chroma renvoie les K passages les plus proches (similarité cosinus), ou, si
+   config.RECHERCHE_HYBRIDE, la fusion RRF des classements vecteurs et BM25 (src/hybride.py).
 3. Les passages sont numérotés et injectés dans un prompt qui impose de répondre
    uniquement à partir du contexte et de citer les numéros de sources.
 4. Ollama génère la réponse ; on renvoie la réponse et les sources (fichier, page, score).
@@ -20,6 +21,7 @@ import time
 import requests
 
 import config
+import hybride
 import vectorstore
 from embeddings import get_embedder
 
@@ -40,6 +42,8 @@ RÉPONSE : Le texte X est entré en vigueur le 1er janvier 2020 [2]. Il s'appliq
 
 def rechercher(question, k=None, filtre=None):
     vecteur = get_embedder().encoder_question(question)
+    if config.RECHERCHE_HYBRIDE:
+        return hybride.rechercher(question, vecteur, k or config.TOP_K, filtre)
     return vectorstore.rechercher(vecteur, k or config.TOP_K, filtre)
 
 

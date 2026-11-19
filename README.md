@@ -72,6 +72,8 @@ python src/comparer_chunking.py   # comparaison des tailles (long : plusieurs mi
 
 Paramètres retenus : **600 caractères, 100 de chevauchement** (environ 150 tokens). Chaque passage garde son fichier, sa page et son format. Les passages de moins de 50 caractères (restes de mise en page) sont écartés.
 
+**Titre du document dans le texte vectorisé.** Un passage ne nomme presque jamais son document : aucun passage du rapport Villani ne contient le mot « Villani », et la question « Quels secteurs le rapport Villani propose-t-il ? » ne le retrouvait qu'au 13e rang. Le texte vectorisé (embedding et BM25) est donc `titre du document + passage` (`texte_a_vectoriser()` dans `src/chunking.py`). Le passage d'origine reste seul pour l'affichage et le prompt.
+
 **Comparaison.** `src/comparer_chunking.py` découpe et vectorise le corpus pour plusieurs configurations, pose les 10 questions de `data/questions_validation.json` et mesure si un document attendu est dans le Top-5 (hit@5) et à quel rang (MRR). Résultat dans `data/processed/comparaison_chunking.md`, à reporter ici.
 
 **Modèle d'embedding : `intfloat/multilingual-e5-small`.**
@@ -110,7 +112,7 @@ Documentation interactive : http://127.0.0.1:8000/docs
 | `GET /` | état : nombre de passages, modèles, Ollama joignable |
 | `POST /index` | `{"dossier": "data/raw"}` : parsing, chunking, embeddings, stockage ; renvoie le nombre de passages indexés |
 | `GET /stats` | passages par format et par document |
-| `POST /search` | `{"question": "...", "k": 5}` : Top-K passages avec score cosinus, fichier et page (filtre optionnel `format`) |
+| `POST /search` | `{"question": "...", "k": 5}` : Top-K passages avec fichier, page et score (cosinus en recherche vectorielle, RRF en recherche hybride ; filtre optionnel `format`) |
 | `POST /chat` | réponse du LLM local + sources |
 
 L'indexation peut aussi se lancer sans l'API : `python src/indexation.py`.
@@ -124,6 +126,13 @@ python src/rag.py "Quel est le montant maximal de l'amende pour une pratique d'I
 ```
 
 Fonctionnement (`src/rag.py`) : la question est vectorisée, Chroma renvoie les K = 5 passages les plus proches par similarité cosinus, ils sont numérotés `[1]`…`[5]` avec leur fichier et leur page et injectés dans le prompt. Le prompt système impose de répondre uniquement à partir du contexte, de répondre « Je ne sais pas : l'information n'est pas dans les documents du corpus. » sinon, de citer les numéros de sources et de recopier exactement chiffres et dates. Température 0,1 pour limiter les variations. La réponse indique quelles sources ont été citées.
+
+**Recherche hybride** (`src/hybride.py`, activée par `NEUROLEX_HYBRIDE=1` ou `RECHERCHE_HYBRIDE` dans `src/config.py`). BM25 (`rank_bm25`) classe les passages sur les mots exacts de la question, Chroma sur le sens. On prend les 30 premiers de chaque méthode et on les fusionne par Reciprocal Rank Fusion : `score = Σ 1 / (60 + rang)`. RRF ne compare que des rangs : inutile de rendre comparables un score BM25 et une similarité cosinus. L'index BM25 est construit en mémoire depuis Chroma à la première question, puis reconstruit si la base change.
+
+| Méthode | Pour | Contre |
+|---|---|---|
+| Vecteurs seuls | Trouve les reformulations et les synonymes ; fait le lien entre une question en français et un passage en anglais ; un seul index | Dilue les termes rares : noms propres (« Villani »), numéros d'articles (« article 5 »), références (« 2026/1744 ») |
+| Hybride BM25 + vecteurs (RRF) | Rattrape les mots exacts ; RRF fusionne deux classements sans calibrer les scores ; `rank_bm25` est en Python pur, sans serveur | Index BM25 en mémoire à reconstruire après chaque indexation (quelques secondes) ; BM25 ne relie pas français et anglais ; le score affiché n'est plus une similarité ; deux paramètres de plus (candidats, constante RRF) |
 
 **LLM : `qwen2.5:3b` via Ollama** (environ 2 Go de RAM, réponses en quelques secondes sur CPU, bon niveau en français). Alternative plus précise mais plus lente : `mistral` (7B, environ 5 Go), via `NEUROLEX_LLM=mistral`.
 
@@ -151,7 +160,9 @@ neurolex-rag/
 │   ├── vectorstore.py             étape 4 : Chroma
 │   ├── indexation.py              étape 4 : pipeline complet
 │   ├── api.py                     étapes 4-5 : API FastAPI
-│   └── rag.py                     étape 5 : recherche + LLM
+│   ├── hybride.py                 étape 5 : recherche hybride BM25 + vecteurs
+│   ├── rag.py                     étape 5 : recherche + LLM
+│   └── evaluer_rag.py             étape 5 : évaluation sur les questions de validation
 └── requirements.txt
 ```
 
