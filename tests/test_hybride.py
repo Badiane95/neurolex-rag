@@ -33,3 +33,8 @@ def test_recherche_hybride_sur_la_base(base_remplie):
 def test_recherche_filtre_format(base_remplie):
     assert rag.rechercher("amendes", 3, {"format": "pdf"}) == []
     assert len(rag.rechercher("amendes", 3, {"format": "txt"})) == 3
+
+
+def test_fusion_rrf_avec_poids():
+    resultat = hybride.fusion_rrf([["a", "b"], ["b", "a"]], 2, [1, 0.5])
+    assert resultat[0][0] == "a"

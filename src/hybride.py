@@ -52,12 +52,13 @@ class IndexBM25:
         return resultat
 
 
-def fusion_rrf(classements, k):
+def fusion_rrf(classements, k, poids=None):
     """classements : listes d'identifiants, du meilleur au moins bon. Renvoie [(identifiant, score)]."""
+    poids = poids or [1] * len(classements)
     scores = {}
-    for classement in classements:
+    for classement, p in zip(classements, poids):
         for rang, ident in enumerate(classement, 1):
-            scores[ident] = scores.get(ident, 0) + 1 / (config.RRF_K + rang)
+            scores[ident] = scores.get(ident, 0) + p / (config.RRF_K + rang)
     return sorted(scores.items(), key=lambda x: -x[1])[:k]
 
 
@@ -93,7 +94,7 @@ def rechercher(question, vecteur, k=None, filtre=None):
 
     ids_vecteurs = [p["id"] for p in par_vecteurs]
     passages = []
-    for ident, score in fusion_rrf([ids_vecteurs, par_bm25], k):
+    for ident, score in fusion_rrf([ids_vecteurs, par_bm25], k, [1, config.BM25_POIDS]):
         i = base["position"][ident]
         p = vectorstore.passage(ident, base["documents"][i], base["metadatas"][i], round(score, 4))
         p["rang_vecteurs"] = ids_vecteurs.index(ident) + 1 if ident in ids_vecteurs else None

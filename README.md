@@ -181,6 +181,16 @@ python src/evaluer_rag.py     # -> data/processed/evaluation_rag.md (+ .json)
 
 Deux corrections du jeu de validation ont été faites après lecture des sources, et s'appliquent aux deux colonnes : le rapport art. 112 (p. 3) est accepté pour Q2, et Q10 attend « écologie » (le mot du rapport Villani, p. 12) au lieu d'« environnement ». Sans elles, le score de maintenant est de 4/10. Il reste deux échecs de recherche (Q3, Q5 : une information présente une seule fois, dans un long document) et deux échecs de génération (Q4, Q9) propres au modèle 3B. Le temps moyen passe de 75 à 85 s par question sur CPU : les passages sont plus longs, malgré `num_ctx` réduit à 4096.
 
+**Q3 et Q5 : réglages essayés (étape 8).** Le diagnostic montre deux échecs de recherche dans le règlement (587 passages). Pour Q3, le passage de la page 116 (amende de 35 millions d'euros ou 7 %) est 2e côté vecteurs mais 54e côté BM25 : il n'est pas dans les 30 candidats BM25, ne reçoit que la moitié du score RRF et sort du Top-5. Pour Q5, l'en-tête du règlement qui cite « 2026/1744 » est 16e en vecteurs et 32e en BM25. Après la correction du découpage (un passage ne dépasse plus 1 000 caractères), trois réglages ont été évalués avec `evaluer_rag.py`, sur plusieurs exécutions car le LLM ne donne pas toujours la même réponse :
+
+| Réglage | Scores obtenus | Q3 / Q5 | Temps moyen |
+|---|---|---|---|
+| Actuel : 30 candidats, K = 5 | 5, 5, 5, 6, 6, 5 (température 0,1) ; 5, 5, 5 (température 0) | échecs de recherche | 6,6 s |
+| 50 candidats, K = 5 | 6, 6, 6, 5, 6, 6 ; 5, 5 (température 0) | Q5 retrouvée, mal reprise par le LLM | identique |
+| 100 candidats, poids BM25 0,5, K = 8 | 7, 6, 7, 7, 7, 6 ; 7, 6 (température 0) | les deux retrouvées, mal reprises par le LLM | 12,9 s (× 2) |
+
+Aucun réglage ne corrige Q3 et Q5 : quand le bon passage arrive dans le contexte, le modèle 3B répond « Je ne sais pas » (Q5) ou ne donne qu'une partie du montant (Q3 : « 7 % » sans les 35 millions). Le gain de la dernière ligne vient surtout de Q9 et coûte le double de temps de réponse, soit environ 2 min 30 par question sur un portable. La configuration actuelle est donc gardée ; la dernière ligne s'active avec `NEUROLEX_HYBRIDE_CANDIDATS=100 NEUROLEX_BM25_POIDS=0.5 NEUROLEX_TOP_K=8`. La variation d'une exécution à l'autre porte sur Q2 : la réponse est juste mais sans citation une fois sur deux, et la règle anti-réponse non sourcée la remplace alors par « Je ne sais pas ».
+
 ## Étape 6 - Interface web (Streamlit)
 
 ```bash

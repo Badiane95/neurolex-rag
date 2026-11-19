@@ -31,3 +31,4 @@ LLM_TEMPERATURE = float(os.getenv("NEUROLEX_LLM_TEMPERATURE", "0.1"))
 RECHERCHE_HYBRIDE = os.getenv("NEUROLEX_HYBRIDE", "1") == "1"
 HYBRIDE_CANDIDATS = int(os.getenv("NEUROLEX_HYBRIDE_CANDIDATS", "30"))
 RRF_K = int(os.getenv("NEUROLEX_RRF_K", "60"))
+BM25_POIDS = float(os.getenv("NEUROLEX_BM25_POIDS", "1"))   # poids du classement BM25 dans la fusion
