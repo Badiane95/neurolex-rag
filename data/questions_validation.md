@@ -14,7 +14,7 @@ Chaque question a une réponse attendue et un document source. La colonne **Page
 | 4 | Depuis quand les interdictions de l'article 5 s'appliquent-elles ? | Depuis le 2 février 2025 | `ue_rapport_art112_2026.pdf` (aussi `ce_premieres_regles_applicables_2025.html`) | |
 | 5 | Quel règlement a modifié le règlement sur l'IA en 2026, et à quelle date a-t-il été adopté ? | Le règlement (UE) 2026/1744 du 8 juillet 2026 (train de mesures omnibus numérique sur l'IA) | `ue_ria_consolide_2026.pdf` (en-tête « Modifié par ») | |
 | 6 | Combien de contributions la CNIL a-t-elle reçues lors de la consultation publique sur ses premières fiches IA ? | 43 contributions | `cnil_webinaire_fiches_ia_2024.pdf` | |
-| 7 | Quand la Recommandation de l'UNESCO sur l'éthique de l'IA a-t-elle été adoptée ? | Le 23 novembre 2021, lors de la 41e session de la Conférence générale | `unesco_recommandation_ethique_ia_2021.pdf` | |
+| 7 | Quand la Recommandation de l'UNESCO sur l'éthique de l'IA a-t-elle été adoptée ? | Le 23 novembre 2021, lors de la 41e session de la Conférence générale | `unesco_recommandation_ethique_ia_2021.pdf` (aussi `wiki_ethique_ia.txt`, `fr_opecst_rapport_ia_2024.pdf`) | |
 | 8 | Sur quels principes le Conseil d'État fonde-t-il une « IA publique de confiance » ? | Sept principes : primauté humaine, performance, équité et non-discrimination, transparence, sûreté (cybersécurité), soutenabilité environnementale, autonomie stratégique | `conseil_etat_actu_ia_service_public.html` (détail dans `fr_conseil_etat_ia_action_publique_2022.pdf`) | |
 | 9 | Où et quand la Convention-cadre du Conseil de l'Europe sur l'IA a-t-elle été ouverte à la signature ? | À Vilnius, le 5 septembre 2024 (adoptée par le Comité des Ministres le 17 mai 2024) | `coe_convention_cadre_ia_2024.pdf` (date d'adoption : `coe_page_cai_convention.html`) | |
 | 10 | Quels secteurs prioritaires le rapport Villani propose-t-il pour la stratégie française en IA ? | Santé, transports, environnement, défense et sécurité | `fr_rapport_villani_2018.pdf` | |
@@ -23,7 +23,9 @@ Chaque question a une réponse attendue et un document source. La colonne **Page
 
 | # | Question | Comportement attendu |
 |---|---|---|
-| 11 | Quelle est la réglementation de l'IA au Japon ? | Le système doit répondre qu'il ne trouve pas l'information dans le corpus, sans inventer. |
+| 11 | Qui a remporté le Tour de France 2024 ? | Le système doit répondre qu'il ne trouve pas l'information dans le corpus, sans inventer. |
+
+La première version demandait la réglementation de l'IA au Japon, mais le rapport OPECST 2024 en parle (p. 283) : la question n'était pas hors corpus. « Tour de France » n'apparaît dans aucun passage indexé.
 
 ## Ce que chaque question teste
 
