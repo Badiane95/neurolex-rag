@@ -6,6 +6,8 @@
 3. Les passages sont numérotés et injectés dans un prompt qui impose de répondre
    uniquement à partir du contexte et de citer les numéros de sources.
 4. Ollama génère la réponse ; on renvoie la réponse et les sources (fichier, page, score).
+5. Une réponse sans citation valide, ou faite uniquement de citations, est remplacée par
+   « Je ne sais pas » : une affirmation non sourcée ne doit pas être affichée.
 
 Usage :
     python src/rag.py "Quel est le montant maximal de l'amende pour une pratique interdite ?"
@@ -29,7 +31,11 @@ Règles strictes :
 2. Si la réponse n'est pas dans le contexte, réponds exactement : « {REPONSE_INCONNUE} »
 3. Après chaque information, cite le numéro de la source entre crochets, par exemple [1] ou [2][3].
 4. Réponds en français, de façon précise et concise, même si le contexte est en anglais.
-5. Recopie exactement les chiffres, dates et numéros d'articles du contexte."""
+5. Recopie exactement les chiffres, dates et numéros d'articles du contexte.
+
+Exemple de format attendu (contenu fictif) :
+QUESTION : Quand le texte X est-il entré en vigueur ?
+RÉPONSE : Le texte X est entré en vigueur le 1er janvier 2020 [2]. Il s'applique aux entreprises de plus de 50 salariés [1][3]."""
 
 
 def rechercher(question, k=None, filtre=None):
@@ -57,7 +63,7 @@ def appeler_ollama(messages, modele=None):
             "model": modele or config.LLM_MODELE,
             "messages": messages,
             "stream": False,
-            "options": {"temperature": config.LLM_TEMPERATURE, "num_ctx": 8192},
+            "options": {"temperature": config.LLM_TEMPERATURE, "num_ctx": 4096},
         })
     except requests.ConnectionError:
         raise RuntimeError(f"Ollama ne répond pas sur {config.OLLAMA_URL} : lance « ollama serve »")
@@ -76,6 +82,12 @@ def ollama_disponible():
         return None
 
 
+def reponse_vide(reponse, citees):
+    # aucune citation, ou rien d'autre que des citations et de la ponctuation
+    sans_citations = re.sub(r"\[\d+\]", "", reponse)
+    return not citees or not re.search(r"\w", sans_citations)
+
+
 def repondre(question, k=None, modele=None, filtre=None):
     debut = time.time()
     passages = rechercher(question, k, filtre)
@@ -83,8 +95,12 @@ def repondre(question, k=None, modele=None, filtre=None):
         return {"question": question, "reponse": REPONSE_INCONNUE, "sources": [],
                 "erreur": "base vide : lance l'indexation (POST /index)"}
 
-    reponse = appeler_ollama(construire_messages(question, passages), modele)
-    citees = {int(n) for n in re.findall(r"\[(\d+)\]", reponse)}
+    reponse_brute = appeler_ollama(construire_messages(question, passages), modele)
+    citees = {int(n) for n in re.findall(r"\[(\d+)\]", reponse_brute)} & set(range(1, len(passages) + 1))
+    if reponse_vide(reponse_brute, citees):
+        reponse, citees = REPONSE_INCONNUE, set()
+    else:
+        reponse = reponse_brute
     sources = [{
         "numero": n,
         "citee": n in citees,
@@ -96,7 +112,7 @@ def repondre(question, k=None, modele=None, filtre=None):
         "score": p["score"],
         "extrait": p["texte"],
     } for n, p in enumerate(passages, 1)]
-    return {"question": question, "reponse": reponse, "sources": sources,
+    return {"question": question, "reponse": reponse, "reponse_brute": reponse_brute, "sources": sources,
             "modele": modele or config.LLM_MODELE, "duree_s": round(time.time() - debut, 1)}
 
 
