@@ -1,0 +1,27 @@
+# Thème de l'interface NeuroLex : papier clair, bleu institutionnel, titres en serif.
+# Polices système uniquement : rien n'est téléchargé (projet 100 % local).
+
+[theme]
+base = "light"
+primaryColor = "#1D4E89"
+backgroundColor = "#FAFAF7"
+secondaryBackgroundColor = "#F0EEE8"
+textColor = "#1F2328"
+linkColor = "#1D4E89"
+borderColor = "#DCD9D0"
+showWidgetBorder = true
+baseRadius = "small"
+font = "sans-serif"
+headingFont = "serif"
+blueColor = "#1D4E89"
+greenColor = "#2E7D4F"
+
+[theme.sidebar]
+backgroundColor = "#F0EEE8"
+secondaryBackgroundColor = "#FAFAF7"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

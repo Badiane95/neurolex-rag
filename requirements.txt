@@ -18,5 +18,9 @@ uvicorn
 # Étape 5 : recherche hybride
 rank_bm25
 
+# Étape 6 : interface web
+streamlit
+httpx
+
 # Étape 7 : graphiques
 matplotlib

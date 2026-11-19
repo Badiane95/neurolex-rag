@@ -181,7 +181,38 @@ python src/evaluer_rag.py     # -> data/processed/evaluation_rag.md (+ .json)
 
 Deux corrections du jeu de validation ont été faites après lecture des sources, et s'appliquent aux deux colonnes : le rapport art. 112 (p. 3) est accepté pour Q2, et Q10 attend « écologie » (le mot du rapport Villani, p. 12) au lieu d'« environnement ». Sans elles, le score de maintenant est de 4/10. Il reste deux échecs de recherche (Q3, Q5 : une information présente une seule fois, dans un long document) et deux échecs de génération (Q4, Q9) propres au modèle 3B. Le temps moyen passe de 75 à 85 s par question sur CPU : les passages sont plus longs, malgré `num_ctx` réduit à 4096.
 
-### Arborescence
+## Étape 6 - Interface web (Streamlit)
+
+```bash
+# terminal 1 : API (Ollama doit tourner : `ollama serve`)
+source .venv/bin/activate
+uvicorn api:app --app-dir src
+
+# terminal 2 : interface, puis http://localhost:8501
+source .venv/bin/activate
+streamlit run src/app.py
+```
+
+Lancer Streamlit depuis la racine du projet : le thème est lu dans `.streamlit/config.toml`. L'adresse de l'API se change avec `NEUROLEX_API_URL` (par défaut `http://127.0.0.1:8000`).
+
+![Interface NeuroLex](docs/img/interface_streamlit.png)
+
+`src/app.py` n'importe pas `rag.py` : il appelle l'API avec httpx. Le modèle d'embedding, la base et le LLM restent chargés dans un seul processus (Uvicorn), et l'interface pourrait être remplacée sans toucher au RAG.
+
+- **Chat** : historique dans `st.session_state`, affiché avec `st.chat_message`. Les numéros `[1]`, `[2]`… de la réponse sont mis en gras et en couleur.
+- **Sources** : sous chaque réponse, un bloc dépliable donne pour chaque passage son titre, son fichier, sa page, son format, son score et un extrait. Les passages cités dans la réponse viennent en premier, avec un badge « cité dans la réponse ». Une réponse « Je ne sais pas » s'affiche dans un encadré distinct.
+- **Attente** : une réponse prend environ 70 s sur CPU. Un spinner indique l'étape en cours et le temps écoulé ; le timeout httpx est de 300 s ; la durée mesurée s'affiche sous la réponse.
+- **Erreurs** : API injoignable → message avec la commande `uvicorn` à lancer ; erreur 503 de `/chat` (Ollama arrêté ou modèle absent) → message qui reprend la cause donnée par l'API ; timeout → invitation à réessayer.
+- **Barre latérale** : état du service (`GET /` : Ollama, modèle installé, mode de recherche), nombre de passages et de documents indexés (`GET /stats`), choix de K (1 à 10), filtre par format, 4 questions d'exemple cliquables tirées de `data/questions_validation.json` (dont la question hors corpus), bouton « Nouvelle conversation ».
+- **Thème** (`.streamlit/config.toml`) : fond papier clair, bleu institutionnel pour les citations et les boutons, titres en serif. Polices système seulement : la page ne télécharge rien.
+
+| Outil | Pour | Contre |
+|---|---|---|
+| **Streamlit** (retenu) | Tout en Python, composants de chat prêts (`st.chat_message`, `st.chat_input`), blocs dépliables, thème par fichier de configuration ; l'interface tient en 200 lignes | Le script entier est réexécuté à chaque clic : l'état passe par `st.session_state` ; mise en page peu personnalisable (disposition, CSS non officiel) |
+| Gradio | `gr.ChatInterface` donne un chat en quelques lignes ; partage d'une démo par lien | Pensé pour démontrer un modèle (entrée → sortie) : afficher des sources riches sous chaque réponse demande de sortir du composant standard ; thème moins simple à ajuster |
+| HTML/JS (fetch sur l'API) | Contrôle total de l'apparence ; aucune dépendance Python côté interface ; diffusion mot à mot facile | Une deuxième langue (JS) et plus de code à écrire : historique, état, gestion des erreurs ; CORS à ouvrir dans FastAPI |
+
+## Arborescence
 
 ```
 neurolex-rag/
@@ -206,11 +237,14 @@ neurolex-rag/
 │   ├── api.py                     étapes 4-5 : API FastAPI
 │   ├── hybride.py                 étape 5 : recherche hybride BM25 + vecteurs
 │   ├── rag.py                     étape 5 : recherche + LLM
-│   └── evaluer_rag.py             étape 5 : évaluation sur les questions de validation
+│   ├── evaluer_rag.py             étape 5 : évaluation sur les questions de validation
+│   └── app.py                     étape 6 : interface Streamlit
+├── .streamlit/config.toml         thème de l'interface
+├── docs/img/                      graphiques et captures du README
 └── requirements.txt
 ```
 
-### Choix et justifications
+## Choix et justifications
 
 - **Thématique** : un sujet juridique délimité, riche en sources officielles en français, avec des réponses précises et vérifiables (dates, montants, articles), adaptées aux questions de validation.
 - **Sources** : uniquement institutionnelles ou académiques en accès libre. Les licences sont relevées dans `sources.json` ; celles marquées « à vérifier » doivent être contrôlées sur la page d'origine.
