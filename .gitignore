@@ -4,3 +4,4 @@ data/_tmp/
 .env
 data/processed/
 data/chroma/
+data/raw/
