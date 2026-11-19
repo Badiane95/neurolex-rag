@@ -1,5 +1,16 @@
+# Étapes 1-2 : corpus et parsing
 requests
 pdfplumber
 python-docx
 trafilatura
 beautifulsoup4
+
+# Étape 3 : chunking et embeddings
+# (installer d'abord torch en version CPU, voir README)
+numpy
+sentence-transformers
+
+# Étapes 4-5 : base vectorielle, API, RAG
+chromadb
+fastapi
+uvicorn

@@ -2,6 +2,8 @@
 
 Thématique : **réglementation de l'intelligence artificielle** (UE, France, international).
 
+Version exploitable par le code : `questions_validation.json` (utilisée par `src/comparer_chunking.py`).
+
 Chaque question a une réponse attendue et un document source. La colonne **Page / passage** reste à remplir après ouverture manuelle du document (audit demandé à l'étape 1). Si la réponse n'y est pas formulée comme prévu, corrige la question plutôt que la réponse.
 
 | # | Question | Réponse attendue | Document source | Page / passage |
@@ -15,7 +17,7 @@ Chaque question a une réponse attendue et un document source. La colonne **Page
 | 7 | Quand la Recommandation de l'UNESCO sur l'éthique de l'IA a-t-elle été adoptée ? | Le 23 novembre 2021, lors de la 41e session de la Conférence générale | `unesco_recommandation_ethique_ia_2021.pdf` | |
 | 8 | Sur quels principes le Conseil d'État fonde-t-il une « IA publique de confiance » ? | Sept principes : primauté humaine, performance, équité et non-discrimination, transparence, sûreté (cybersécurité), soutenabilité environnementale, autonomie stratégique | `conseil_etat_actu_ia_service_public.html` (détail dans `fr_conseil_etat_ia_action_publique_2022.pdf`) | |
 | 9 | Où et quand la Convention-cadre du Conseil de l'Europe sur l'IA a-t-elle été ouverte à la signature ? | À Vilnius, le 5 septembre 2024 (adoptée par le Comité des Ministres le 17 mai 2024) | `coe_convention_cadre_ia_2024.pdf` (date d'adoption : `coe_page_cai_convention.html`) | |
-| 10 | Combien de recommandations contient le rapport « IA : notre ambition pour la France » ? | 25 recommandations, rapport remis le 13 mars 2024 | `gouv_25_recommandations_ia.html` | |
+| 10 | Quels secteurs prioritaires le rapport Villani propose-t-il pour la stratégie française en IA ? | Santé, transports, environnement, défense et sécurité | `fr_rapport_villani_2018.pdf` | |
 
 ## Question hors corpus (test du « je ne sais pas »)
 

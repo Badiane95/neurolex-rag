@@ -51,19 +51,107 @@ Nettoyage (module `re`) :
 
 Limite connue : sur les PDF en deux colonnes (présentations, certaines brochures), pdfplumber lit ligne par ligne sur toute la largeur et mélange les colonnes. Les textes juridiques et rapports du corpus sont en une colonne, donc peu touchés.
 
+## Étape 3 - Chunking et vectorisation
+
+Installation (une fois). Installer d'abord PyTorch en version CPU, sinon pip télécharge la version CUDA (plusieurs Go) :
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+```
+
+```bash
+python src/chunking.py        # -> data/processed/chunks.jsonl + stats_chunking.json
+python src/embeddings.py      # -> data/processed/embeddings.npy + test de recherche
+python src/comparer_chunking.py   # comparaison des tailles (long : plusieurs minutes par configuration)
+```
+
+**Découpage.** Deux stratégies implémentées sans bibliothèque externe (`src/chunking.py`) :
+- `fixe` : fenêtres de N caractères. Sert de référence : coupe au milieu des mots et des phrases ;
+- `recursif` (retenue) : coupe d'abord sur les sauts de ligne, puis les fins de phrase, puis les virgules, puis les espaces, et regroupe les segments jusqu'à la taille cible. Le chevauchement reprend les dernières phrases entières du passage précédent.
+
+Paramètres retenus : **600 caractères, 100 de chevauchement** (environ 150 tokens). Chaque passage garde son fichier, sa page et son format. Les passages de moins de 50 caractères (restes de mise en page) sont écartés.
+
+**Comparaison.** `src/comparer_chunking.py` découpe et vectorise le corpus pour plusieurs configurations, pose les 10 questions de `data/questions_validation.json` et mesure si un document attendu est dans le Top-5 (hit@5) et à quel rang (MRR). Résultat dans `data/processed/comparaison_chunking.md`, à reporter ici.
+
+**Modèle d'embedding : `intfloat/multilingual-e5-small`.**
+
+| Modèle | Dimensions | Taille | Choix |
+|---|---|---|---|
+| all-MiniLM-L6-v2 | 384 | 23 M paramètres | Écarté : entraîné sur l'anglais, alors que le corpus est surtout en français |
+| multilingual-e5-small | 384 | 118 M | **Retenu** : multilingue (corpus FR + EN), assez rapide sur CPU pour vectoriser le corpus en quelques minutes |
+| bge-m3 | 1024 | 568 M | Meilleure qualité, mais environ 5 fois plus lent sur un portable sans GPU. Utilisable via `NEUROLEX_EMBEDDING=BAAI/bge-m3` |
+
+Les vecteurs sont normalisés : le produit scalaire est égal à la similarité cosinus. Les modèles e5 attendent les préfixes `query:` (question) et `passage:` (texte), gérés dans `src/embeddings.py`.
+
+## Étape 4 - Base vectorielle et API REST
+
+**Base : Chroma** en mode persistant (`data/chroma/`).
+
+| Base | Pour | Contre |
+|---|---|---|
+| **Chroma** (retenue) | `pip install`, aucun serveur, stocke vecteurs + texte + métadonnées, filtres `where` (par format, document) | Moins performante au-delà de plusieurs millions de vecteurs (pas notre cas) |
+| FAISS | Très rapide | Ne stocke que les vecteurs : texte et métadonnées à gérer à part |
+| Qdrant | Complet, filtres riches | Serveur à lancer (Docker) |
+| pgvector | SQL + vecteurs | Nécessite PostgreSQL |
+
+Chaque passage est stocké avec un identifiant stable `doc_id::p<page>::c<n>` : réindexer remplace les passages au lieu de les dupliquer.
+
+**API : FastAPI + Uvicorn.**
+
+```bash
+uvicorn api:app --app-dir src --reload
+```
+
+Documentation interactive : http://127.0.0.1:8000/docs
+
+| Route | Rôle |
+|---|---|
+| `GET /` | état : nombre de passages, modèles, Ollama joignable |
+| `POST /index` | `{"dossier": "data/raw"}` : parsing, chunking, embeddings, stockage ; renvoie le nombre de passages indexés |
+| `GET /stats` | passages par format et par document |
+| `POST /search` | `{"question": "...", "k": 5}` : Top-K passages avec score cosinus, fichier et page (filtre optionnel `format`) |
+| `POST /chat` | réponse du LLM local + sources |
+
+L'indexation peut aussi se lancer sans l'API : `python src/indexation.py`.
+
+## Étape 5 - Recherche sémantique et RAG
+
+```bash
+# une fois : installer Ollama (https://ollama.com) puis
+ollama pull qwen2.5:3b
+python src/rag.py "Quel est le montant maximal de l'amende pour une pratique d'IA interdite ?"
+```
+
+Fonctionnement (`src/rag.py`) : la question est vectorisée, Chroma renvoie les K = 5 passages les plus proches par similarité cosinus, ils sont numérotés `[1]`…`[5]` avec leur fichier et leur page et injectés dans le prompt. Le prompt système impose de répondre uniquement à partir du contexte, de répondre « Je ne sais pas : l'information n'est pas dans les documents du corpus. » sinon, de citer les numéros de sources et de recopier exactement chiffres et dates. Température 0,1 pour limiter les variations. La réponse indique quelles sources ont été citées.
+
+**LLM : `qwen2.5:3b` via Ollama** (environ 2 Go de RAM, réponses en quelques secondes sur CPU, bon niveau en français). Alternative plus précise mais plus lente : `mistral` (7B, environ 5 Go), via `NEUROLEX_LLM=mistral`.
+
+Tous les paramètres sont dans `src/config.py` et modifiables par variables d'environnement.
+
 ### Arborescence
 
 ```
 neurolex-rag/
 ├── data/
 │   ├── raw/{pdf,html,docx,txt}/   sources brutes (non modifiées)
-│   ├── processed/                 sortie du parsing (corpus.jsonl, rapport)
+│   ├── processed/                 sorties du parsing et du chunking
+│   ├── chroma/                    base vectorielle
 │   ├── sources.json               liste des sources
-│   └── questions_validation.md    10 questions de validation + 1 hors corpus
+│   ├── questions_validation.md    10 questions de validation + 1 hors corpus
+│   └── questions_validation.json  mêmes questions, format machine
 ├── scripts/
 │   └── constituer_corpus.py
 ├── src/
-│   └── parsing.py                 étape 2
+│   ├── config.py                  paramètres (taille des chunks, modèles, Top-K)
+│   ├── parsing.py                 étape 2
+│   ├── chunking.py                étape 3 : découpage
+│   ├── embeddings.py              étape 3 : vectorisation
+│   ├── comparer_chunking.py       étape 3 : comparaison des tailles
+│   ├── vectorstore.py             étape 4 : Chroma
+│   ├── indexation.py              étape 4 : pipeline complet
+│   ├── api.py                     étapes 4-5 : API FastAPI
+│   └── rag.py                     étape 5 : recherche + LLM
 └── requirements.txt
 ```
 

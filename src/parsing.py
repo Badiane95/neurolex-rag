@@ -188,10 +188,18 @@ def charger_metadonnees():
     return {s["id"]: s for s in sources}
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
+def chemin_affiche(chemin):
+    try:
+        return str(chemin.resolve().relative_to(ROOT))
+    except ValueError:
+        return str(chemin)
+
+
+def parser_dossier(dossier=RAW, verbeux=True):
+    """Parse tous les fichiers supportés d'un dossier. Renvoie (enregistrements, rapport)."""
+    dossier = Path(dossier)
     meta = charger_metadonnees()
-    fichiers = sorted(f for f in RAW.rglob("*") if f.suffix.lower() in PARSEURS)
+    fichiers = sorted(f for f in dossier.rglob("*") if f.suffix.lower() in PARSEURS)
     enregistrements, rapport = [], []
 
     for chemin in fichiers:
@@ -200,7 +208,8 @@ def main():
         try:
             pages, infos = PARSEURS[chemin.suffix.lower()](chemin)
         except Exception as e:
-            print(f"[ÉCHEC] {chemin.relative_to(ROOT)} -> {e}")
+            if verbeux:
+                print(f"[ÉCHEC] {chemin_affiche(chemin)} -> {e}")
             rapport.append({"doc_id": doc_id, "statut": f"échec : {e}"})
             continue
 
@@ -210,7 +219,7 @@ def main():
                 continue
             enregistrements.append({
                 "doc_id": doc_id,
-                "fichier": str(chemin.relative_to(ROOT)),
+                "fichier": chemin_affiche(chemin),
                 "format": FORMATS[chemin.suffix.lower()],
                 "format_origine": m.get("format_origine"),
                 "titre": m.get("titre", doc_id),
@@ -230,7 +239,14 @@ def main():
             alerte = "  <- plus de la moitié des pages sont vides : PDF scanné ?"
         elif nb_car < 1000:
             alerte = "  <- très peu de texte extrait, à vérifier"
-        print(f"[ok] {chemin.relative_to(ROOT)}  {len(pages)} unité(s), {nb_car} caractères{alerte}")
+        if verbeux:
+            print(f"[ok] {chemin_affiche(chemin)}  {len(pages)} unité(s), {nb_car} caractères{alerte}")
+    return enregistrements, rapport
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    enregistrements, rapport = parser_dossier(RAW)
 
     with open(OUT / "corpus.jsonl", "w", encoding="utf-8") as f:
         for e in enregistrements:
