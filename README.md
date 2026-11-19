@@ -74,7 +74,23 @@ Paramètres retenus : **600 caractères, 100 de chevauchement** (environ 150 tok
 
 **Titre du document dans le texte vectorisé.** Un passage ne nomme presque jamais son document : aucun passage du rapport Villani ne contient le mot « Villani », et la question « Quels secteurs le rapport Villani propose-t-il ? » ne le retrouvait qu'au 13e rang. Le texte vectorisé (embedding et BM25) est donc `titre du document + passage` (`texte_a_vectoriser()` dans `src/chunking.py`). Le passage d'origine reste seul pour l'affichage et le prompt.
 
-**Comparaison.** `src/comparer_chunking.py` découpe et vectorise le corpus pour plusieurs configurations, pose les 10 questions de `data/questions_validation.json` et mesure si un document attendu est dans le Top-5 (hit@5) et à quel rang (MRR). Résultat dans `data/processed/comparaison_chunking.md`, à reporter ici.
+**Comparaison.** `src/comparer_chunking.py` découpe et vectorise le corpus pour chaque configuration, pose les 10 questions de `data/questions_validation.json` en recherche vectorielle seule puis hybride (BM25 + vecteurs, voir étape 5), et mesure :
+- **doc@5** : un document attendu est parmi les 5 passages ;
+- **réponse@5** : les 5 passages contiennent la réponse, contrôlée par les motifs regex de chaque question (champ `motifs`) ;
+- **MRR réponse** : moyenne de 1/r, où r est le nombre de passages à lire dans l'ordre pour réunir toute la réponse.
+
+Le bon document ne suffit pas : un rapport de 300 pages peut être retrouvé par un passage qui ne contient pas la réponse. `python src/graphique_chunking.py` produit le graphique à partir de `data/processed/comparaison_chunking.json`.
+
+| Configuration | Passages | Longueur moy. | Coupés en milieu de phrase | Vecteurs doc@5 | Vecteurs réponse@5 | Vecteurs MRR réponse | Hybride doc@5 | Hybride réponse@5 | Hybride MRR réponse |
+|---|---|---|---|---|---|---|---|---|---|
+| recursif:300:50 | 22 506 | 227 | 31,3 % | 0,90 | 0,50 | 0,37 | 1,00 | 0,60 | 0,34 |
+| recursif:600:100 | 11 374 | 448 | 13,2 % | 1,00 | 0,60 | 0,50 | 1,00 | 0,70 | 0,60 |
+| **recursif:1000:150** | 6 914 | 737 | 15,2 % | 1,00 | 0,70 | 0,45 | 1,00 | **0,80** | 0,53 |
+| fixe:600:100 | 10 478 | 559 | 88,4 % | 0,90 | 0,60 | 0,42 | 1,00 | 0,80 | 0,61 |
+
+![Comparaison des découpages](docs/img/comparaison_chunking.png)
+
+La recherche hybride retrouve la réponse plus souvent que les vecteurs seuls dans les quatre configurations (+1 à +2 questions sur 10), surtout grâce aux termes exacts : le rapport Villani (Q10) et la liste des sept principes du Conseil d'État (Q8). Les passages de 300 caractères sont trop courts : ils coupent les listes et les phrases (31 % coupés) et donnent les plus mauvais scores. `recursif:1000:150` et `fixe:600:100` font jeu égal (8/10), mais le découpage fixe coupe 88 % des passages en milieu de phrase, ce qui gêne la lecture par le LLM : **`recursif:1000:150` en hybride est retenu**. Sur 10 questions, un écart de 0,10 représente une seule question : ces résultats orientent le choix sans le démontrer. L'hybride fait aussi sortir du Top-5 le passage sur l'amende de Q3, que les vecteurs seuls trouvaient.
 
 **Modèle d'embedding : `intfloat/multilingual-e5-small`.**
 
