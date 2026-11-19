@@ -1,298 +1,366 @@
 # NeuroLex RAG
 
-Assistant RAG 100 % local sur un corpus consacré à la **réglementation de l'intelligence artificielle** (règlement européen sur l'IA, recommandations CNIL, rapports français, textes internationaux).
+Assistant de questions-réponses sur la réglementation de l'intelligence artificielle : règlement européen sur l'IA (AI Act), recommandations de la CNIL, rapports français, textes de l'UNESCO et du Conseil de l'Europe. Tout tourne en local. Le modèle d'embedding, la base vectorielle et le LLM (via Ollama) sont sur la machine, sans API payante.
 
-## Étape 1 - Corpus
+Projet individuel de M1 Informatique (parcours IID, Université Paris 8).
 
-47 documents (42 en français, 5 en anglais), 4 formats :
+Le principe est celui d'un RAG (retrieval-augmented generation). On cherche d'abord dans le corpus les passages les plus proches de la question, puis on demande au LLM de répondre uniquement à partir de ces passages. Chaque réponse cite ses sources par un numéro `[1]`, `[2]`… qui renvoie au fichier et à la page. Si l'information n'est pas dans le corpus, l'assistant répond « Je ne sais pas ».
 
-| Format | Nombre | Origine |
+![Interface NeuroLex](docs/img/interface_streamlit.png)
+
+## Sommaire
+
+1. [Architecture](#architecture)
+2. [Installation](#installation)
+3. [Corpus](#corpus)
+4. [Parsing](#parsing)
+5. [Découpage et vectorisation](#découpage-et-vectorisation)
+6. [Base vectorielle et API](#base-vectorielle-et-api)
+7. [Recherche et génération](#recherche-et-génération)
+8. [Interface web](#interface-web)
+9. [Analyse du corpus](#analyse-du-corpus)
+10. [Résultats](#résultats)
+11. [Tests](#tests)
+12. [Limites](#limites)
+13. [Arborescence](#arborescence)
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[data/raw<br>PDF, HTML, DOCX, TXT] --> B[parsing.py<br>texte nettoyé par page]
+    B --> C[chunking.py<br>passages de 1000 caractères]
+    C --> D[embeddings.py<br>multilingual-e5-small]
+    D --> E[(Chroma<br>data/chroma)]
+    Q[Question] --> R[hybride.py<br>BM25 + vecteurs, fusion RRF]
+    E --> R
+    R --> G[rag.py<br>prompt avec 5 passages numérotés]
+    G --> L[Ollama<br>qwen2.5:3b]
+    L --> S[Réponse + sources<br>fichier et page]
+    S --> API[api.py<br>FastAPI]
+    API --> UI[app.py<br>Streamlit]
+```
+
+L'indexation (à gauche) se fait une fois, avec `python src/indexation.py` ou la route `POST /index`. À chaque question, l'API cherche les passages, construit le prompt et appelle Ollama. L'interface Streamlit ne parle qu'à l'API, en HTTP.
+
+Tous les réglages sont dans `src/config.py` et se changent par variable d'environnement (`NEUROLEX_TOP_K=8`, `NEUROLEX_LLM=mistral`, etc.).
+
+## Installation
+
+Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU. Il faut environ 4,5 Go sur le disque : 2 Go pour l'environnement Python (dont 780 Mo pour PyTorch CPU), 1,9 Go pour le LLM, 470 Mo pour le modèle d'embedding, 150 Mo pour le corpus et la base.
+
+1. Récupérer le projet et créer l'environnement virtuel.
+
+   ```bash
+   git clone https://github.com/Badiane95/neurolex-rag.git
+   cd neurolex-rag
+   python3 -m venv .venv
+   source .venv/bin/activate        # Windows : .venv\Scripts\activate
+   ```
+
+2. Installer PyTorch en version CPU avant le reste. Sinon pip prend la version CUDA, soit plusieurs Go de paquets NVIDIA inutiles sans carte graphique.
+
+   ```bash
+   pip install torch --index-url https://download.pytorch.org/whl/cpu
+   pip install -r requirements.txt
+   ```
+
+3. Installer Ollama et télécharger le modèle.
+
+   ```bash
+   curl -fsSL https://ollama.com/install.sh | sh     # Linux ; macOS et Windows : https://ollama.com/download
+   ollama pull qwen2.5:3b
+   ```
+
+   Ollama tourne en service après l'installation. Sinon, le lancer avec `ollama serve`.
+
+4. Constituer le corpus. Les documents ne sont pas dans le dépôt : ils appartiennent à leurs auteurs. Le script les télécharge d'après `data/sources.json`.
+
+   ```bash
+   python scripts/constituer_corpus.py
+   ```
+
+   Les fichiers déjà présents ne sont pas retéléchargés. Six sources sur 46 bloquent les scripts (erreur 403 ou page vide). Le script affiche pour chacune l'URL et le nom de fichier attendu, si on veut les ajouter à la main. Sans elles, le corpus compte 40 documents.
+
+5. Indexer le corpus : parsing, découpage, vectorisation, enregistrement dans Chroma. Environ 6 minutes sur un portable. Le modèle d'embedding se télécharge au premier lancement.
+
+   ```bash
+   python src/indexation.py
+   ```
+
+6. Lancer l'API dans un premier terminal. La documentation interactive est sur http://127.0.0.1:8000/docs.
+
+   ```bash
+   source .venv/bin/activate
+   uvicorn api:app --app-dir src
+   ```
+
+7. Lancer l'interface dans un second terminal, depuis la racine du projet (pour que le thème de `.streamlit/config.toml` soit lu), puis ouvrir http://localhost:8501.
+
+   ```bash
+   source .venv/bin/activate
+   streamlit run src/app.py
+   ```
+
+8. Facultatif : vérifier l'installation et mesurer la qualité.
+
+   ```bash
+   python -m pytest              # 35 tests, 3 secondes, sans modèle ni Ollama
+   python src/evaluer_rag.py     # 11 questions de validation -> data/processed/evaluation_rag.md
+   ```
+
+Cette procédure a été suivie de bout en bout dans un clone neuf, avec le corpus déjà téléchargé, car le réseau de la machine de test bloquait les sites sources. Résultat : 6 914 passages indexés et une réponse correcte et sourcée de l'API et de l'interface.
+
+## Corpus
+
+40 documents en 4 formats, 35 en français et 5 en anglais. `data/sources.json` donne pour chacun le titre, l'URL, la langue, la licence, la date de collecte et le statut.
+
+| Format | Documents | Origine |
 |---|---|---|
-| PDF | 18 | EUR-Lex, Conseil de l'UE, Commission européenne, CNIL et LINC, vie-publique.fr, Sénat, Assemblée nationale, UNESCO, Conseil de l'Europe, arXiv |
-| HTML | 15 | CNIL, Commission européenne, vie-publique.fr, Conseil d'État, info.gouv.fr, Conseil de l'Europe |
-| DOCX | 6 | Générés à partir de PDF et de pages HTML officielles (format rare nativement dans les sources publiques) |
-| TXT | 8 | Articles Wikipédia via l'API officielle (5) et exports texte brut de pages CNIL et Commission (3) |
+| PDF | 17 | EUR-Lex et Commission européenne (règlement consolidé au 27/07/2026, règlement omnibus 2026, rapport de l'article 112), CNIL et LINC, Conseil d'État, Assemblée nationale, OPECST, Sénat, CSPLA, rapport Villani, UNESCO, Conseil de l'Europe, arXiv |
+| HTML | 11 | CNIL (6 pages), Commission européenne (4), Conseil d'État (1) |
+| DOCX | 5 | Convertis depuis des PDF officiels (Commission, Sénat, CNIL), car les sites publics ne diffusent presque pas de Word |
+| TXT | 7 | 4 articles Wikipédia via l'API officielle (paramètre `explaintext`), 3 exports texte de pages CNIL et Commission |
 
-### Constituer le corpus
+Choix faits pendant la collecte :
 
-```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows : .venv\Scripts\activate
-pip install -r requirements.txt
-python scripts/constituer_corpus.py
-```
+- Le sujet est juridique et bien délimité. Les sources officielles en français sont nombreuses et les réponses sont vérifiables : dates, montants, numéros d'articles.
+- Seules des sources institutionnelles ou académiques en accès libre ont été retenues. Les licences marquées « à vérifier » dans `sources.json` sont à contrôler sur la page d'origine.
+- Le règlement sur l'IA n'existe qu'en une version, la consolidée de 2026 en français, pour ne pas remplir le Top-K de passages en double. Pour la même raison, on a écarté les versions anglaises du règlement, les copies DOCX d'une recommandation CNIL déjà présente en PDF, les traductions anglaises des fiches CNIL et les pages de catalogue sans contenu.
+- Les DOCX convertis sont signalés par `"converti": true` dans `sources.json`.
+- Le corpus est bilingue, donc le modèle d'embedding doit être multilingue.
+- Le script de collecte échoue explicitement quand un titre Wikipédia n'existe pas, au lieu de prendre un article voisin. C'est ce repli qui avait introduit un mauvais article dans une première version du corpus (47 fichiers, dont un PDF mal étiqueté et des doublons), corrigée à 40 documents.
 
-Le script télécharge les documents dans `data/raw/<format>/`, génère les DOCX et les TXT, puis écrit `data/sources.json` (titre, URL, format, licence, date de collecte, statut). Les documents déjà présents ne sont pas retéléchargés. En cas d'échec (site qui bloque les scripts), le script affiche l'URL et le nom de fichier attendu pour un téléchargement manuel.
+## Parsing
 
-## Étape 2 - Parsing et prétraitement
-
-```bash
-python src/parsing.py
-```
-
-Lit tout `data/raw/`, extrait et nettoie le texte, puis écrit :
-
-- `data/processed/corpus.jsonl` : une ligne par page (PDF, DOCX issus d'un PDF) ou par document (HTML, TXT), avec `doc_id`, `fichier`, `format`, `titre`, `url`, `langue`, `page`, `texte`, `nb_caracteres` ;
-- `data/processed/rapport_parsing.json` : statistiques par document (unités, caractères, pages vides, en-têtes retirés, méthode d'extraction).
+`src/parsing.py` lit tout `data/raw/`, extrait et nettoie le texte, et écrit `data/processed/corpus.jsonl` (une ligne par page de PDF ou de DOCX, une ligne par document HTML ou TXT) et `rapport_parsing.json`.
 
 | Format | Outil retenu | Pourquoi |
 |---|---|---|
-| PDF | pdfplumber | Extraction page par page : le numéro de page est conservé pour citer la source à l'étape 6. Meilleur respect de l'ordre de lecture que PyPDF sur les rapports officiels. |
-| HTML | trafilatura (repli BeautifulSoup) | Isole le contenu principal et écarte menus, pieds de page et bandeaux sans écrire de sélecteurs par site. BeautifulSoup sert de repli si moins de 300 caractères sont extraits. |
-| DOCX | python-docx (lecture XML) | Les sauts de page sont détectés : les DOCX convertis depuis un PDF gardent leur pagination. Les tableaux sont lus ligne par ligne. |
-| TXT | lecture directe | Détection de l'encodage (UTF-8, puis cp1252, puis latin-1) ; titres Wikipédia `== Titre ==` simplifiés. |
+| PDF | pdfplumber | Lecture page par page : le numéro de page est gardé pour citer la source. L'ordre de lecture est mieux respecté qu'avec PyPDF sur les rapports officiels. |
+| HTML | trafilatura, BeautifulSoup en secours | trafilatura isole le contenu principal et écarte menus et pieds de page sans sélecteur propre à chaque site. BeautifulSoup prend le relais si moins de 300 caractères sont extraits. |
+| DOCX | python-docx (lecture du XML) | Les sauts de page sont détectés, donc un DOCX converti depuis un PDF garde sa pagination. Les tableaux sont lus ligne par ligne. |
+| TXT | lecture directe | Encodage détecté (UTF-8, puis cp1252, puis latin-1). Les titres Wikipédia `== Titre ==` sont simplifiés. |
 
-Nettoyage (module `re`) :
-- normalisation Unicode NFC, ligatures (`ﬁ` → `fi`), espaces insécables, apostrophes typographiques, caractères invisibles ;
-- suppression des en-têtes et pieds de page : une ligne présente en haut ou en bas de plus de la moitié des pages (chiffres ignorés dans la comparaison) est retirée ;
-- suppression des numéros de page isolés (`12`, `- 12 -`, `12/192`, `Page 3 sur 10`) ;
-- recollage des mots coupés en fin de ligne (`régle-\nment`) et des lignes coupées au milieu d'une phrase, en gardant les puces et les listes numérotées sur leur propre ligne ;
-- espaces multiples, points de suite des sommaires, lignes vides.
+Le nettoyage (module `re`) normalise l'Unicode (NFC, ligatures, espaces insécables, apostrophes), retire les en-têtes et pieds de page répétés sur plus de la moitié des pages et les numéros de page isolés, recolle les mots coupés en fin de ligne et les lignes coupées au milieu d'une phrase (sans toucher aux listes), et supprime les espaces en trop et les points de suite des sommaires.
 
-Limite connue : sur les PDF en deux colonnes (présentations, certaines brochures), pdfplumber lit ligne par ligne sur toute la largeur et mélange les colonnes. Les textes juridiques et rapports du corpus sont en une colonne, donc peu touchés.
+Sur les PDF en deux colonnes, pdfplumber lit chaque ligne sur toute la largeur et mélange les colonnes. Les textes juridiques et les rapports du corpus sont presque tous en une colonne.
 
-## Étape 3 - Chunking et vectorisation
+## Découpage et vectorisation
 
-Installation (une fois). Installer d'abord PyTorch en version CPU, sinon pip télécharge la version CUDA (plusieurs Go) :
+Deux stratégies sont codées sans bibliothèque externe dans `src/chunking.py` :
 
-```bash
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
-```
+- `fixe` : des fenêtres de N caractères. Elle sert de référence et coupe au milieu des mots.
+- `recursif` (retenue) : on coupe d'abord sur les sauts de ligne, puis sur les fins de phrase, les virgules et les espaces, et on regroupe les morceaux jusqu'à la taille voulue. Le chevauchement reprend les dernières phrases entières du passage précédent, sans jamais dépasser la taille.
 
-```bash
-python src/chunking.py        # -> data/processed/chunks.jsonl + stats_chunking.json
-python src/embeddings.py      # -> data/processed/embeddings.npy + test de recherche
-python src/comparer_chunking.py   # comparaison des tailles (long : plusieurs minutes par configuration)
-```
+Réglage retenu : 1 000 caractères avec 150 de chevauchement (environ 250 tokens). Chaque passage garde son fichier, sa page et son format. Les passages de moins de 50 caractères (restes de mise en page) sont écartés.
 
-**Découpage.** Deux stratégies implémentées sans bibliothèque externe (`src/chunking.py`) :
-- `fixe` : fenêtres de N caractères. Sert de référence : coupe au milieu des mots et des phrases ;
-- `recursif` (retenue) : coupe d'abord sur les sauts de ligne, puis les fins de phrase, puis les virgules, puis les espaces, et regroupe les segments jusqu'à la taille cible. Le chevauchement reprend les dernières phrases entières du passage précédent.
+Un passage nomme rarement son document. Aucun passage du rapport Villani ne contient le mot « Villani », et la question sur ce rapport ne le trouvait qu'au 13e rang. Le texte vectorisé (et indexé par BM25) est donc `titre du document + passage`. Le passage seul sert à l'affichage et au prompt.
 
-Paramètres retenus : **1000 caractères, 150 de chevauchement** (environ 250 tokens), choisis par la comparaison ci-dessous (600/100 avant). Chaque passage garde son fichier, sa page et son format. Les passages de moins de 50 caractères (restes de mise en page) sont écartés.
+Modèle d'embedding : `intfloat/multilingual-e5-small`.
 
-**Titre du document dans le texte vectorisé.** Un passage ne nomme presque jamais son document : aucun passage du rapport Villani ne contient le mot « Villani », et la question « Quels secteurs le rapport Villani propose-t-il ? » ne le retrouvait qu'au 13e rang. Le texte vectorisé (embedding et BM25) est donc `titre du document + passage` (`texte_a_vectoriser()` dans `src/chunking.py`). Le passage d'origine reste seul pour l'affichage et le prompt.
+| Modèle | Dimensions | Taille | Pour | Contre |
+|---|---|---|---|---|
+| all-MiniLM-L6-v2 | 384 | 23 M paramètres | Très rapide | Entraîné sur l'anglais, alors que le corpus est surtout en français |
+| multilingual-e5-small (retenu) | 384 | 118 M | Multilingue, vectorise les 6 914 passages en quelques minutes sur CPU | Moins précis que les grands modèles |
+| bge-m3 | 1024 | 568 M | Meilleure qualité | Environ 5 fois plus lent sans GPU ; utilisable avec `NEUROLEX_EMBEDDING=BAAI/bge-m3` |
 
-**Comparaison.** `src/comparer_chunking.py` découpe et vectorise le corpus pour chaque configuration, pose les 10 questions de `data/questions_validation.json` en recherche vectorielle seule puis hybride (BM25 + vecteurs, voir étape 5), et mesure :
-- **doc@5** : un document attendu est parmi les 5 passages ;
-- **réponse@5** : les 5 passages contiennent la réponse, contrôlée par les motifs regex de chaque question (champ `motifs`) ;
-- **MRR réponse** : moyenne de 1/r, où r est le nombre de passages à lire dans l'ordre pour réunir toute la réponse.
+Les vecteurs sont normalisés, donc le produit scalaire est égal à la similarité cosinus. Les préfixes `query:` et `passage:` attendus par les modèles e5 sont ajoutés dans `src/embeddings.py`. La comparaison des tailles de passages est dans [Résultats](#résultats).
 
-Le bon document ne suffit pas : un rapport de 300 pages peut être retrouvé par un passage qui ne contient pas la réponse. `python src/graphique_chunking.py` produit le graphique à partir de `data/processed/comparaison_chunking.json`.
+## Base vectorielle et API
 
-| Configuration | Passages | Longueur moy. | Coupés en milieu de phrase | Vecteurs doc@5 | Vecteurs réponse@5 | Vecteurs MRR réponse | Hybride doc@5 | Hybride réponse@5 | Hybride MRR réponse |
+Base : Chroma en mode persistant (`data/chroma/`). Chaque passage a un identifiant stable `doc_id::p<page>::c<n>`, donc réindexer remplace les passages au lieu de les dupliquer.
+
+| Base | Pour | Contre |
+|---|---|---|
+| Chroma (retenue) | `pip install` et rien d'autre, aucun serveur, stocke vecteurs, texte et métadonnées, filtres `where` (par format, par document) | Moins performante au-delà de plusieurs millions de vecteurs, loin de nos 6 914 passages |
+| FAISS | Très rapide | Ne stocke que les vecteurs : texte et métadonnées à gérer à part |
+| Qdrant | Complet, filtres riches | Un serveur à lancer (Docker) |
+| pgvector | SQL et vecteurs dans la même base | Demande PostgreSQL |
+
+API : FastAPI servi par Uvicorn (`src/api.py`).
+
+| Route | Rôle |
+|---|---|
+| `GET /` | État : nombre de passages, modèles, Ollama joignable ou non, modèle installé ou non |
+| `POST /index` | `{"dossier": "data/raw"}` : parsing, découpage, vectorisation, enregistrement ; renvoie le nombre de passages indexés |
+| `GET /stats` | Passages par format et par document |
+| `POST /search` | `{"question": "...", "k": 5}` : les K meilleurs passages avec fichier, page et score, sans LLM ; filtre optionnel `format` |
+| `POST /chat` | Réponse du LLM et sources ; erreur 503 si Ollama ne répond pas |
+
+## Recherche et génération
+
+La recherche est hybride (`src/hybride.py`). BM25 (`rank_bm25`) classe les passages sur les mots exacts de la question, Chroma sur le sens. On prend les 30 premiers de chaque méthode et on les fusionne par Reciprocal Rank Fusion : `score = Σ 1 / (60 + rang)`. RRF ne compare que des rangs, donc on n'a pas besoin de rendre comparables un score BM25 et une similarité cosinus. L'index BM25 est construit en mémoire depuis Chroma à la première question. `NEUROLEX_HYBRIDE=0` revient aux vecteurs seuls.
+
+| Méthode | Pour | Contre |
+|---|---|---|
+| Vecteurs seuls | Trouve les reformulations et les synonymes, relie une question en français à un passage en anglais, un seul index | Dilue les termes rares : noms propres (« Villani »), numéros d'articles, références (« 2026/1744 ») |
+| Hybride BM25 + vecteurs (retenue) | Rattrape les mots exacts ; RRF fusionne deux classements sans calibrer les scores ; `rank_bm25` est en Python pur | Index BM25 en mémoire à reconstruire après chaque indexation (quelques secondes) ; BM25 ne relie pas le français et l'anglais ; le score affiché n'est plus une similarité |
+
+Génération (`src/rag.py`) : les 5 passages trouvés sont numérotés `[1]` à `[5]`, avec leur titre, leur fichier et leur page, et placés dans le prompt. Le prompt système demande de répondre uniquement à partir de ce contexte, de citer le numéro de la source après chaque information, de recopier les chiffres et les dates tels quels, et de répondre « Je ne sais pas : l'information n'est pas dans les documents du corpus. » quand la réponse n'y est pas. Il contient un exemple de réponse bien formatée. La température est de 0,1.
+
+Une réponse sans citation valide, ou faite seulement de numéros entre crochets, est remplacée par « Je ne sais pas ». Une affirmation sans source n'est donc jamais affichée. La réponse d'origine reste disponible dans le champ `reponse_brute`.
+
+| LLM | Pour | Contre |
+|---|---|---|
+| qwen2.5:3b (retenu) | 1,9 Go, environ 2 Go de RAM, correct en français, suit bien le format demandé | Oublie parfois de citer ou ne reprend qu'une partie de l'information (voir [Limites](#limites)) |
+| mistral (7B) | Plus gros, donc en principe plus fidèle au contexte (non évalué ici) | Environ 5 Go de RAM et plus lent sur CPU ; utilisable avec `NEUROLEX_LLM=mistral` |
+
+## Interface web
+
+`src/app.py` (Streamlit) a deux onglets, Chat et Analyse du corpus. Le chat appelle l'API avec httpx et n'importe pas `rag.py`. Le modèle et la base restent chargés dans un seul processus, et on pourrait changer d'interface sans toucher au RAG.
+
+- L'historique est gardé dans `st.session_state`. Les numéros `[1]`, `[2]`… sont mis en couleur dans la réponse.
+- Sous chaque réponse, un bloc dépliable donne pour chaque passage son titre, son fichier, sa page, son format, son score et un extrait. Les passages cités viennent en premier, avec un badge « cité dans la réponse ».
+- Pendant l'attente, un spinner affiche le temps écoulé. Le délai d'attente httpx est de 300 s et la durée de la réponse s'affiche en dessous.
+- Si l'API est arrêtée, un message donne la commande `uvicorn` à lancer. Si Ollama est arrêté (erreur 503), le message reprend la cause renvoyée par l'API.
+- La barre latérale montre l'état du service, le nombre de passages indexés, le réglage de K, un filtre par format et 4 questions d'exemple tirées de `data/questions_validation.json`.
+- Le thème (`.streamlit/config.toml`) utilise des polices système : la page ne télécharge rien.
+
+| Outil | Pour | Contre |
+|---|---|---|
+| Streamlit (retenu) | Tout en Python, composants de chat prêts (`st.chat_message`, `st.chat_input`), blocs dépliables, onglets, thème par fichier de configuration | Tout le script est réexécuté à chaque clic, l'état passe par `st.session_state` ; mise en page peu personnalisable |
+| Gradio | `gr.ChatInterface` donne un chat en quelques lignes, partage par lien | Pensé pour montrer un modèle (entrée, sortie) : afficher des sources détaillées sous chaque réponse oblige à sortir du composant standard |
+| HTML/JS (fetch sur l'API) | Contrôle total de l'apparence, affichage mot à mot facile | Une deuxième langue et beaucoup plus de code (historique, état, erreurs) ; CORS à ouvrir dans FastAPI |
+
+## Analyse du corpus
+
+`src/analyse.py` fait les calculs (pandas) à partir de `data/sources.json`, de la base Chroma et des deux évaluations : `data/evaluation_avant.json` (la première) et `data/processed/evaluation_rag.json` (la dernière sortie de `evaluer_rag.py`). `python src/analyse.py` affiche les chiffres en console. L'onglet Analyse du corpus de l'interface les met en cache (`st.cache_data`) et les trace avec Plotly.
+
+![Onglet Analyse du corpus](docs/img/onglet_analyse.png)
+
+Ce que montrent les graphiques :
+
+- Le PDF représente 17 documents sur 40 (43 %) mais 5 800 passages sur 6 914 (84 %). Les 11 pages HTML ne donnent que 151 passages (2 %).
+- Trois rapports fournissent 55 % des passages : Conseil d'État 2022 (1 498), OPECST 2024 (1 391) et Villani (913). Le règlement sur l'IA en compte 587, et c'est dans ce long texte que se trouvent les deux échecs de recherche (Q3, Q5).
+- Les passages font 793 caractères en médiane, pour une cible de 1 000. 90 % font moins de 967 caractères et 5 % moins de 300 (fins de section, pages HTML courtes).
+- 98 % des passages sont en français, avec 5 documents anglais sur 40.
+- Les mots les plus fréquents, hors mots vides, sont « données » (4 269 occurrences), « systèmes » (3 959), « droit », « modèles » et « risque ». Les gros rapports pèsent lourd dans ces comptes : « algorithmes » (1 057) n'apparaît que dans 16 documents. Les pluriels simples sont regroupés avec le singulier. Le chevauchement compte certains mots deux fois, de la même façon pour tous.
+- Le dernier graphique compare, question par question, la première évaluation et la dernière.
+
+Chaque format garde la même couleur dans tous les graphiques. La palette a été vérifiée pour les daltoniens avec un script de validation (écart minimal de 9,1 entre couleurs voisines en protanopie). Les parts du camembert portent leur nom et leur pourcentage, et les cases de l'évaluation portent ✓ ou ✗, pour ne pas dépendre de la couleur seule.
+
+| Bibliothèque | Pour | Contre |
+|---|---|---|
+| Plotly (retenu pour l'interface) | Graphiques interactifs : au survol, titre du document, nombre de documents par mot, réponse obtenue ; intégré par `st.plotly_chart` | Une dépendance de plus, rendu en JavaScript, export d'image moins direct |
+| Matplotlib (gardé pour `docs/img/comparaison_chunking.png`) | Référence en Python, export PNG simple pour le README | Images fixes : pas de survol, il faut écrire les valeurs sur le graphique |
+
+## Résultats
+
+### Évaluation de bout en bout
+
+`python src/evaluer_rag.py` pose les 11 questions de `data/questions_validation.json` (version lisible : `data/questions_validation.md`). Une réponse est correcte si elle contient l'information attendue (tous les motifs regex de la question) et cite au moins un des documents attendus. La question 11 est hors corpus et la réponse attendue est « Je ne sais pas ». Chaque échec est classé : échec de recherche si l'information n'est pas dans les 5 passages, échec de génération si elle y est mais que la réponse est fausse ou non sourcée.
+
+| Q | Question | Première évaluation | Maintenant | Ce qui a changé |
+|---|---|---|---|---|
+| 1 | Entrée en vigueur du règlement | ✓ 1er août 2024 | ✓ | |
+| 2 | Niveaux de risque | ✗ « cinq niveaux » (a lu le « point 5 b) » d'un passage) | ✓ ou ✗ selon l'exécution | Réponse juste, mais la citation manque une fois sur deux |
+| 3 | Amende maximale | ✗ « 7 % » seul, sans source | ✗ recherche | Voir [Limites](#limites) |
+| 4 | Date des interdictions de l'article 5 | ✗ contresens | ✗ génération | « 2 février 2025 » est dans les passages, le modèle ne le reprend pas |
+| 5 | Règlement modificatif de 2026 | ✗ réponse vide « [1] » | ✗ recherche | Voir [Limites](#limites) ; la réponse vide est maintenant remplacée |
+| 6 | Contributions à la consultation CNIL | ✓ 43 | ✓ | |
+| 7 | Adoption de la Recommandation UNESCO | ✓ 23 novembre 2021 | ✓ | |
+| 8 | Principes du Conseil d'État | ✗ 6 principes sur 7, sans source | ✓ les 7 principes, sourcés | Passages de 1 000 caractères : la liste tient dans le Top-5 |
+| 9 | Lieu de signature de la Convention-cadre | ✗ « adoptée le 17 mai 2024 » | ✗ génération | Le modèle trouve Vilnius mais ne cite pas sa source |
+| 10 | Secteurs du rapport Villani | ✗ « Je ne sais pas » (rapport au 13e rang) | ✓ santé, écologie, transports-mobilités, défense-sécurité | Titre dans le texte vectorisé et BM25 |
+| 11 | Tour de France 2024 (hors corpus) | autre question à l'époque | ✓ « Je ne sais pas » | |
+| | Total | 3/10 | 6/10 (5/10 quand Q2 échoue) | |
+
+« Première évaluation » : recherche vectorielle seule, passages de 600 caractères, règlement sur l'IA absent du corpus à cause d'un PDF mal étiqueté, pas de règle contre les réponses sans source. « Maintenant » : corpus corrigé, titre dans le texte vectorisé, recherche hybride, passages de 1 000 caractères, règle anti-réponse non sourcée. Les deux colonnes sont notées avec le même barème. Deux corrections du barème ont été faites après lecture des sources et valent pour les deux colonnes : le rapport de l'article 112 (p. 3) est accepté pour Q2, et Q10 attend « écologie », le mot du rapport Villani, au lieu d'« environnement ».
+
+Le LLM ne donne pas toujours la même réponse, même à température 0,1. Sur 6 exécutions de la configuration retenue, le score a été 5, 5, 5, 6, 6 et 5 sur 10. Seule Q2 change d'une fois à l'autre.
+
+### Comparaison des découpages
+
+`python src/comparer_chunking.py` découpe et vectorise le corpus pour chaque configuration, pose les 10 questions en recherche vectorielle seule puis hybride, et mesure sans LLM :
+
+- doc@5 : un document attendu est parmi les 5 passages ;
+- réponse@5 : les 5 passages contiennent la réponse (motifs regex de la question) ;
+- MRR réponse : moyenne de 1/r, où r est le nombre de passages à lire dans l'ordre pour réunir toute la réponse.
+
+Le bon document ne suffit pas : un rapport de 300 pages peut être retrouvé par un passage qui ne contient pas la réponse. `python src/graphique_chunking.py` trace le graphique.
+
+| Configuration | Passages | Longueur moyenne | Coupés en milieu de phrase | Vecteurs doc@5 | Vecteurs réponse@5 | Vecteurs MRR | Hybride doc@5 | Hybride réponse@5 | Hybride MRR |
 |---|---|---|---|---|---|---|---|---|---|
-| recursif:300:50 | 22 506 | 227 | 31,3 % | 0,90 | 0,50 | 0,37 | 1,00 | 0,60 | 0,34 |
-| recursif:600:100 | 11 374 | 448 | 13,2 % | 1,00 | 0,60 | 0,50 | 1,00 | 0,70 | 0,60 |
-| **recursif:1000:150** | 6 914 | 737 | 15,2 % | 1,00 | 0,70 | 0,45 | 1,00 | **0,80** | 0,53 |
+| recursif:300:50 | 22 506 | 226 | 31,4 % | 0,90 | 0,60 | 0,40 | 1,00 | 0,60 | 0,40 |
+| recursif:600:100 | 11 374 | 447 | 13,2 % | 1,00 | 0,60 | 0,50 | 1,00 | 0,80 | 0,62 |
+| recursif:1000:150 (retenue) | 6 914 | 737 | 15,2 % | 1,00 | 0,70 | 0,45 | 1,00 | 0,80 | 0,53 |
 | fixe:600:100 | 10 478 | 559 | 88,4 % | 0,90 | 0,60 | 0,42 | 1,00 | 0,80 | 0,61 |
 
 ![Comparaison des découpages](docs/img/comparaison_chunking.png)
 
-La recherche hybride retrouve la réponse plus souvent que les vecteurs seuls dans les quatre configurations (+1 à +2 questions sur 10), surtout grâce aux termes exacts : le rapport Villani (Q10) et la liste des sept principes du Conseil d'État (Q8). Les passages de 300 caractères sont trop courts : ils coupent les listes et les phrases (31 % coupés) et donnent les plus mauvais scores. `recursif:1000:150` et `fixe:600:100` font jeu égal (8/10), mais le découpage fixe coupe 88 % des passages en milieu de phrase, ce qui gêne la lecture par le LLM : **`recursif:1000:150` en hybride est retenu**. Sur 10 questions, un écart de 0,10 représente une seule question : ces résultats orientent le choix sans le démontrer. L'hybride fait aussi sortir du Top-5 le passage sur l'amende de Q3, que les vecteurs seuls trouvaient.
+La recherche hybride trouve la réponse plus souvent que les vecteurs seuls, sauf avec les passages de 300 caractères. Elle rattrape surtout les termes exacts : le rapport Villani (Q10) et la liste du Conseil d'État (Q8). Les passages de 300 caractères coupent les listes et les phrases et donnent les plus mauvais scores. Trois configurations font jeu égal à 0,80 en hybride. Le découpage fixe coupe 88 % des passages au milieu d'une phrase, ce qui gêne la lecture par le LLM. Entre 600 et 1 000 caractères, le détail par question départage : 600 trouve Q5 au premier rang mais perd Q8, dont la liste de 7 principes ne tient plus dans le Top-5 ; 1 000 fait l'inverse. `recursif:1000:150` est retenue. Sur 10 questions, un écart de 0,10 représente une seule question : ces chiffres orientent le choix sans le démontrer.
 
-**Modèle d'embedding : `intfloat/multilingual-e5-small`.**
-
-| Modèle | Dimensions | Taille | Choix |
-|---|---|---|---|
-| all-MiniLM-L6-v2 | 384 | 23 M paramètres | Écarté : entraîné sur l'anglais, alors que le corpus est surtout en français |
-| multilingual-e5-small | 384 | 118 M | **Retenu** : multilingue (corpus FR + EN), assez rapide sur CPU pour vectoriser le corpus en quelques minutes |
-| bge-m3 | 1024 | 568 M | Meilleure qualité, mais environ 5 fois plus lent sur un portable sans GPU. Utilisable via `NEUROLEX_EMBEDDING=BAAI/bge-m3` |
-
-Les vecteurs sont normalisés : le produit scalaire est égal à la similarité cosinus. Les modèles e5 attendent les préfixes `query:` (question) et `passage:` (texte), gérés dans `src/embeddings.py`.
-
-## Étape 4 - Base vectorielle et API REST
-
-**Base : Chroma** en mode persistant (`data/chroma/`).
-
-| Base | Pour | Contre |
-|---|---|---|
-| **Chroma** (retenue) | `pip install`, aucun serveur, stocke vecteurs + texte + métadonnées, filtres `where` (par format, document) | Moins performante au-delà de plusieurs millions de vecteurs (pas notre cas) |
-| FAISS | Très rapide | Ne stocke que les vecteurs : texte et métadonnées à gérer à part |
-| Qdrant | Complet, filtres riches | Serveur à lancer (Docker) |
-| pgvector | SQL + vecteurs | Nécessite PostgreSQL |
-
-Chaque passage est stocké avec un identifiant stable `doc_id::p<page>::c<n>` : réindexer remplace les passages au lieu de les dupliquer.
-
-**API : FastAPI + Uvicorn.**
-
-```bash
-uvicorn api:app --app-dir src --reload
-```
-
-Documentation interactive : http://127.0.0.1:8000/docs
-
-| Route | Rôle |
-|---|---|
-| `GET /` | état : nombre de passages, modèles, Ollama joignable |
-| `POST /index` | `{"dossier": "data/raw"}` : parsing, chunking, embeddings, stockage ; renvoie le nombre de passages indexés |
-| `GET /stats` | passages par format et par document |
-| `POST /search` | `{"question": "...", "k": 5}` : Top-K passages avec fichier, page et score (cosinus en recherche vectorielle, RRF en recherche hybride ; filtre optionnel `format`) |
-| `POST /chat` | réponse du LLM local + sources |
-
-L'indexation peut aussi se lancer sans l'API : `python src/indexation.py`.
-
-## Étape 5 - Recherche sémantique et RAG
-
-```bash
-# une fois : installer Ollama (https://ollama.com) puis
-ollama pull qwen2.5:3b
-python src/rag.py "Quel est le montant maximal de l'amende pour une pratique d'IA interdite ?"
-```
-
-Fonctionnement (`src/rag.py`) : la question est vectorisée, la recherche hybride (ci-dessous) renvoie les K = 5 meilleurs passages, ils sont numérotés `[1]`…`[5]` avec leur fichier et leur page et injectés dans le prompt. Le prompt système impose de répondre uniquement à partir du contexte, de répondre « Je ne sais pas : l'information n'est pas dans les documents du corpus. » sinon, de citer les numéros de sources et de recopier exactement chiffres et dates. Un exemple de réponse bien formatée figure dans le prompt. Température 0,1 pour limiter les variations. La réponse indique quelles sources ont été citées. Une réponse sans citation `[n]` valide, ou faite uniquement de citations, est remplacée par « Je ne sais pas » : une affirmation non sourcée n'est jamais affichée (la réponse brute reste dans `reponse_brute`).
-
-**Recherche hybride** (`src/hybride.py`, activée par défaut ; `NEUROLEX_HYBRIDE=0` pour revenir aux vecteurs seuls). BM25 (`rank_bm25`) classe les passages sur les mots exacts de la question, Chroma sur le sens. On prend les 30 premiers de chaque méthode et on les fusionne par Reciprocal Rank Fusion : `score = Σ 1 / (60 + rang)`. RRF ne compare que des rangs : inutile de rendre comparables un score BM25 et une similarité cosinus. L'index BM25 est construit en mémoire depuis Chroma à la première question, puis reconstruit si la base change.
-
-| Méthode | Pour | Contre |
-|---|---|---|
-| Vecteurs seuls | Trouve les reformulations et les synonymes ; fait le lien entre une question en français et un passage en anglais ; un seul index | Dilue les termes rares : noms propres (« Villani »), numéros d'articles (« article 5 »), références (« 2026/1744 ») |
-| Hybride BM25 + vecteurs (RRF) | Rattrape les mots exacts ; RRF fusionne deux classements sans calibrer les scores ; `rank_bm25` est en Python pur, sans serveur | Index BM25 en mémoire à reconstruire après chaque indexation (quelques secondes) ; BM25 ne relie pas français et anglais ; le score affiché n'est plus une similarité ; deux paramètres de plus (candidats, constante RRF) |
-
-**LLM : `qwen2.5:3b` via Ollama** (environ 2 Go de RAM, réponses en quelques secondes sur CPU, bon niveau en français). Alternative plus précise mais plus lente : `mistral` (7B, environ 5 Go), via `NEUROLEX_LLM=mistral`.
-
-Tous les paramètres sont dans `src/config.py` et modifiables par variables d'environnement.
-
-### Évaluation
-
-```bash
-python src/evaluer_rag.py     # -> data/processed/evaluation_rag.md (+ .json)
-```
-
-`src/evaluer_rag.py` pose les 11 questions de `data/questions_validation.json` à `rag.repondre()`. Une réponse est **correcte** si elle contient l'information attendue (tous les motifs regex de la question) **et** cite un document attendu. Pour la question hors corpus, la réponse doit être « Je ne sais pas ». Chaque échec est classé : **recherche** si l'information n'est pas dans les 5 passages, **génération** si elle y est mais que la réponse est fausse ou non sourcée.
-
-**Avant / après.** « Ce matin » : première évaluation (vecteurs seuls, passages de 600 caractères, AI Act absent du corpus, pas de règle anti-réponse vide). « Maintenant » : corpus corrigé, titre dans le texte vectorisé, recherche hybride, passages `recursif:1000:150`, règle anti-réponse vide. Les deux colonnes sont notées avec le même barème, celui de `questions_validation.json` aujourd'hui.
-
-| Q | Ce matin | Maintenant | Ce qui a changé |
-|---|---|---|---|
-| 1 | ✅ 1er août 2024 | ✅ 1er août 2024 | - |
-| 2 | ❌ « cinq niveaux » (a lu le « point 5 b) » d'un passage) | ✅ « quatre niveaux » [rapport art. 112, p. 3] | génération plus fidèle |
-| 3 | ❌ « 7 % » seul, sans source | ❌ « Je ne sais pas » | recherche : l'AI Act est indexé et sa page 116 est récupérée, mais pas le passage de cette page qui contient l'amende |
-| 4 | ❌ contresens | ❌ « Je ne sais pas » | génération : « 2 février 2025 » est dans les passages, le modèle ne le reprend pas |
-| 5 | ❌ réponse vide « [1] » | ❌ « Je ne sais pas » | recherche : « 2026/1744 » n'apparaît qu'une fois, dans l'en-tête de l'AI Act ; la réponse vide est maintenant remplacée |
-| 6 | ✅ 43 contributions | ✅ 43 contributions | - |
-| 7 | ✅ 23 novembre 2021 | ✅ 23 novembre 2021 | - |
-| 8 | ❌ 6 principes sur 7, sans source | ✅ les 7 principes, sourcés | passages de 1000 caractères : la liste tient dans le Top-5 |
-| 9 | ❌ « adoptée le 17 mai 2024 » (autre question) | ❌ « Je ne sais pas » | génération : le modèle trouve Vilnius mais ne cite pas sa source, la règle anti-réponse vide écarte la réponse |
-| 10 | ❌ « Je ne sais pas » (rapport Villani au 13e rang) | ✅ santé, écologie, transports-mobilités, défense-sécurité | titre dans le texte vectorisé + BM25 : les 5 passages viennent du rapport Villani |
-| 11 | question différente (Japon, présent dans le corpus) | ✅ « Je ne sais pas » (Tour de France 2024) | vraie question hors corpus |
-| **Total** | **3/10** | **6/10** + hors corpus réussi | |
-
-Deux corrections du jeu de validation ont été faites après lecture des sources, et s'appliquent aux deux colonnes : le rapport art. 112 (p. 3) est accepté pour Q2, et Q10 attend « écologie » (le mot du rapport Villani, p. 12) au lieu d'« environnement ». Sans elles, le score de maintenant est de 4/10. Il reste deux échecs de recherche (Q3, Q5 : une information présente une seule fois, dans un long document) et deux échecs de génération (Q4, Q9) propres au modèle 3B. Le temps moyen passe de 75 à 85 s par question sur CPU : les passages sont plus longs, malgré `num_ctx` réduit à 4096.
-
-**Q3 et Q5 : réglages essayés (étape 8).** Le diagnostic montre deux échecs de recherche dans le règlement (587 passages). Pour Q3, le passage de la page 116 (amende de 35 millions d'euros ou 7 %) est 2e côté vecteurs mais 54e côté BM25 : il n'est pas dans les 30 candidats BM25, ne reçoit que la moitié du score RRF et sort du Top-5. Pour Q5, l'en-tête du règlement qui cite « 2026/1744 » est 16e en vecteurs et 32e en BM25. Après la correction du découpage (un passage ne dépasse plus 1 000 caractères), trois réglages ont été évalués avec `evaluer_rag.py`, sur plusieurs exécutions car le LLM ne donne pas toujours la même réponse :
-
-| Réglage | Scores obtenus | Q3 / Q5 | Temps moyen |
-|---|---|---|---|
-| Actuel : 30 candidats, K = 5 | 5, 5, 5, 6, 6, 5 (température 0,1) ; 5, 5, 5 (température 0) | échecs de recherche | 6,6 s |
-| 50 candidats, K = 5 | 6, 6, 6, 5, 6, 6 ; 5, 5 (température 0) | Q5 retrouvée, mal reprise par le LLM | identique |
-| 100 candidats, poids BM25 0,5, K = 8 | 7, 6, 7, 7, 7, 6 ; 7, 6 (température 0) | les deux retrouvées, mal reprises par le LLM | 12,9 s (× 2) |
-
-Aucun réglage ne corrige Q3 et Q5 : quand le bon passage arrive dans le contexte, le modèle 3B répond « Je ne sais pas » (Q5) ou ne donne qu'une partie du montant (Q3 : « 7 % » sans les 35 millions). Le gain de la dernière ligne vient surtout de Q9 et coûte le double de temps de réponse, soit environ 2 min 30 par question sur un portable. La configuration actuelle est donc gardée ; la dernière ligne s'active avec `NEUROLEX_HYBRIDE_CANDIDATS=100 NEUROLEX_BM25_POIDS=0.5 NEUROLEX_TOP_K=8`. La variation d'une exécution à l'autre porte sur Q2 : la réponse est juste mais sans citation une fois sur deux, et la règle anti-réponse non sourcée la remplace alors par « Je ne sais pas ».
-
-## Étape 6 - Interface web (Streamlit)
-
-```bash
-# terminal 1 : API (Ollama doit tourner : `ollama serve`)
-source .venv/bin/activate
-uvicorn api:app --app-dir src
-
-# terminal 2 : interface, puis http://localhost:8501
-source .venv/bin/activate
-streamlit run src/app.py
-```
-
-Lancer Streamlit depuis la racine du projet : le thème est lu dans `.streamlit/config.toml`. L'adresse de l'API se change avec `NEUROLEX_API_URL` (par défaut `http://127.0.0.1:8000`).
-
-![Interface NeuroLex](docs/img/interface_streamlit.png)
-
-`src/app.py` n'importe pas `rag.py` : il appelle l'API avec httpx. Le modèle d'embedding, la base et le LLM restent chargés dans un seul processus (Uvicorn), et l'interface pourrait être remplacée sans toucher au RAG.
-
-- **Chat** : historique dans `st.session_state`, affiché avec `st.chat_message`. Les numéros `[1]`, `[2]`… de la réponse sont mis en gras et en couleur.
-- **Sources** : sous chaque réponse, un bloc dépliable donne pour chaque passage son titre, son fichier, sa page, son format, son score et un extrait. Les passages cités dans la réponse viennent en premier, avec un badge « cité dans la réponse ». Une réponse « Je ne sais pas » s'affiche dans un encadré distinct.
-- **Attente** : une réponse prend environ 70 s sur CPU. Un spinner indique l'étape en cours et le temps écoulé ; le timeout httpx est de 300 s ; la durée mesurée s'affiche sous la réponse.
-- **Erreurs** : API injoignable → message avec la commande `uvicorn` à lancer ; erreur 503 de `/chat` (Ollama arrêté ou modèle absent) → message qui reprend la cause donnée par l'API ; timeout → invitation à réessayer.
-- **Barre latérale** : état du service (`GET /` : Ollama, modèle installé, mode de recherche), nombre de passages et de documents indexés (`GET /stats`), choix de K (1 à 10), filtre par format, 4 questions d'exemple cliquables tirées de `data/questions_validation.json` (dont la question hors corpus), bouton « Nouvelle conversation ».
-- **Thème** (`.streamlit/config.toml`) : fond papier clair, bleu institutionnel pour les citations et les boutons, titres en serif. Polices système seulement : la page ne télécharge rien.
-
-| Outil | Pour | Contre |
-|---|---|---|
-| **Streamlit** (retenu) | Tout en Python, composants de chat prêts (`st.chat_message`, `st.chat_input`), blocs dépliables, thème par fichier de configuration ; l'interface tient en 200 lignes | Le script entier est réexécuté à chaque clic : l'état passe par `st.session_state` ; mise en page peu personnalisable (disposition, CSS non officiel) |
-| Gradio | `gr.ChatInterface` donne un chat en quelques lignes ; partage d'une démo par lien | Pensé pour démontrer un modèle (entrée → sortie) : afficher des sources riches sous chaque réponse demande de sortir du composant standard ; thème moins simple à ajuster |
-| HTML/JS (fetch sur l'API) | Contrôle total de l'apparence ; aucune dépendance Python côté interface ; diffusion mot à mot facile | Une deuxième langue (JS) et plus de code à écrire : historique, état, gestion des erreurs ; CORS à ouvrir dans FastAPI |
-
-## Étape 7 - Analyse exploratoire et visualisations
-
-```bash
-python src/analyse.py        # chiffres en console
-streamlit run src/app.py     # onglet « Analyse du corpus »
-```
-
-`src/analyse.py` fait les calculs (pandas) à partir de `data/sources.json`, de la base Chroma (texte et métadonnées de chaque passage) et des évaluations : `data/evaluation_avant.json` (première évaluation, recopiée du tableau de l'étape 5) et `data/processed/evaluation_rag.json` (dernière sortie de `python src/evaluer_rag.py`). L'onglet « Analyse du corpus » de `src/app.py` les met en cache (`st.cache_data`, 10 min) et les trace en Plotly : chiffres clés, camemberts des formats (documents et passages), langues, passages par document, histogramme des tailles, 20 mots les plus fréquents, résultat de chaque question avant/après.
-
-![Onglet Analyse du corpus](docs/img/onglet_analyse.png)
-
-**Ce que montrent les graphiques.** Le corpus indexé compte 40 documents (46 sources prévues dans `sources.json`, 6 échecs de collecte) et 6 914 passages. Le PDF représente 17 documents sur 40 (43 %) mais 5 800 passages (84 %), alors que les 11 pages HTML ne donnent que 151 passages (2 %). Trois rapports (Conseil d'État 2022 : 1 498 passages, OPECST 2024 : 1 391, rapport Villani : 913) fournissent 55 % des passages ; le règlement sur l'IA en compte 587. Dans un document aussi long, une information citée une seule fois est noyée parmi des centaines de passages proches : c'est le cas des deux échecs de recherche (Q3 et Q5, dans le règlement). Les passages font 793 caractères en médiane (cible 1 000, 90 % sous 968, 5 % sous 300). Le corpus est français à 98 % des passages (5 documents anglais sur 40). Les mots les plus fréquents (« données » 4 272 occurrences, « systèmes » 3 962, « droit », « modèles », « risque ») reflètent le cœur du sujet, mais les comptes viennent surtout des gros rapports : « algorithmes » (1 058) n'apparaît que dans 16 documents. Enfin, l'évaluation passe de 3/10 à 6/10 : Q2, Q8 et Q10 deviennent correctes ; il reste deux échecs de recherche (Q3, Q5) et deux de génération (Q4, Q9).
-
-Les mots-clés sont comptés sur les passages : le chevauchement (150 caractères) compte certains mots deux fois, de la même façon pour tous. Les pluriels simples sont regroupés avec le singulier, sous la forme la plus fréquente.
-
-Le tableau de l'étape 1 (47 documents) date d'avant le nettoyage du corpus : les chiffres à jour sont ceux de cette étape.
-
-**Couleurs.** Une couleur par format, la même dans tous les graphiques, tirée d'une palette vérifiée pour les daltoniens (script de validation : écart minimal entre couleurs voisines 9,1 en protanopie). Les graphiques à une seule série prennent le bleu de l'interface. Les parts du camembert portent leur nom et leur pourcentage, et chaque case de l'évaluation porte ✓ ou ✗ : l'information ne repose jamais sur la couleur seule. Le détail des réponses est dans un tableau sous le graphique.
-
-| Bibliothèque | Pour | Contre |
-|---|---|---|
-| **Plotly** (retenu pour l'interface) | Graphiques interactifs : survol (titre du document, nombre de documents par mot, réponse obtenue), zoom ; `st.plotly_chart` les intègre directement ; style réglé en Python (couleurs, polices, marges) | Dépendance de plus ; rendu en JavaScript dans le navigateur ; export d'image statique moins direct (paquet `kaleido`) |
-| Matplotlib (gardé pour `docs/img/comparaison_chunking.png`) | Référence en Python, export PNG simple pour le README et les rapports, contrôle fin de chaque élément | Images statiques : pas de survol, donc il faut écrire les valeurs sur le graphique ; rendu moins net dans une page web ; style par défaut daté |
-
-## Étape 8 - Tests
+## Tests
 
 ```bash
 python -m pytest
 ```
 
-34 tests dans `tests/`, en 2 secondes, sans modèle ni Ollama : un faux modèle d'embedding (sac de mots haché) et un faux LLM remplacent les vrais par `monkeypatch`, et la base Chroma est créée dans un dossier temporaire. Ils couvrent le découpage (taille maximale, chevauchement), le parsing d'un mini PDF, HTML, DOCX et TXT générés pendant le test, la recherche hybride, les routes `/index`, `/stats`, `/search` et `/chat`, et la règle « Je ne sais pas ».
+35 tests dans `tests/`, en 3 secondes, sans télécharger de modèle ni appeler Ollama. Un faux modèle d'embedding (sac de mots haché) et un faux LLM remplacent les vrais par `monkeypatch`, et la base Chroma est créée dans un dossier temporaire.
+
+| Fichier | Ce qui est vérifié |
+|---|---|
+| `test_chunking.py` | Taille maximale des passages, chevauchement, pas de mot coupé, métadonnées, titre dans le texte vectorisé |
+| `test_parsing.py` | Un mini PDF (2 pages), HTML, DOCX (saut de page et tableau) et TXT (cp1252) générés pendant le test ; nettoyage du texte |
+| `test_hybride.py` | Tokenisation, BM25 sur un mot exact, fusion RRF avec et sans poids, filtre par format |
+| `test_rag.py` | Sources citées, règle « Je ne sais pas » (sans citation, citation seule, numéro inexistant), base vide, prompt numéroté |
+| `test_api.py` | Routes `/index`, `/stats`, `/search`, `/chat`, erreurs 404, 422 et 503 |
+
+Le test de taille maximale a trouvé un vrai défaut : la reprise du chevauchement pouvait faire dépasser la taille cible (jusqu'à 1 130 caractères pour 1 000). Le découpage a été corrigé et le corpus réindexé.
+
+## Limites
+
+Temps de réponse. Sur un portable sans GPU, une réponse prend 70 à 85 secondes. La recherche n'en prend que 0,03 (8 secondes à la première question, le temps de charger le modèle d'embedding et l'index BM25) : presque tout le temps part dans la génération. Sur la machine de test, un serveur à 4 cœurs, la moyenne tombe à 6,6 secondes. L'interface affiche le temps écoulé pour que l'attente ne passe pas pour une panne.
+
+Modèle de 3 milliards de paramètres. Les quatre échecs restants viennent de lui ou de la recherche dans un texte très long. Pour Q4 et Q9, l'information est dans les passages mais le modèle ne la reprend pas, ou ne cite pas sa source. Pour Q2, il oublie la citation une fois sur deux. Un modèle de 7B (`NEUROLEX_LLM=mistral`) reste à essayer, avec un temps de réponse plus long.
+
+Q3 et Q5, dans le règlement sur l'IA (587 passages). Pour Q3, le passage de la page 116 (amende de 35 millions d'euros ou 7 % du chiffre d'affaires) arrive 2e côté vecteurs, mais 54e côté BM25. Comme il n'est pas dans les 30 candidats BM25, il ne reçoit que la moitié du score RRF et sort du Top-5. Pour Q5, l'en-tête du règlement qui cite « 2026/1744 » arrive 16e en vecteurs et 32e en BM25. Plusieurs réglages simples ont été évalués, avec plusieurs exécutions chacun :
+
+| Réglage | Scores sur 10 | Q3 et Q5 | Temps moyen par réponse (machine de test) |
+|---|---|---|---|
+| Retenu : 30 candidats, K = 5 | 5, 5, 5, 6, 6, 5 | Non retrouvées | 6,6 s |
+| 50 candidats | 6, 6, 6, 5, 6, 6 | Q5 retrouvée, puis mal reprise par le LLM | comparable (K = 5) |
+| 100 candidats, poids BM25 0,5, K = 8 | 7, 6, 7, 7, 7, 6 | Toutes deux retrouvées, puis mal reprises | 12,9 s |
+| Passages de 600 caractères | 6, 7, 7, 6 | Q5 corrigée, mais Q8 perdue à chaque fois | 4,3 s |
+
+Aucun réglage ne corrige Q3 et Q5 sans en faire perdre une autre ou sans doubler le temps de réponse. Quand le bon passage arrive dans le contexte, le modèle 3B répond « Je ne sais pas » ou ne donne qu'une partie de l'amende (35 millions sans les 7 %, ou l'inverse). La configuration de départ est donc gardée. Les autres se testent sans toucher au code, par exemple `NEUROLEX_HYBRIDE_CANDIDATS=100 NEUROLEX_BM25_POIDS=0.5 NEUROLEX_TOP_K=8`, ou `NEUROLEX_CHUNK_TAILLE=600 NEUROLEX_CHUNK_CHEVAUCHEMENT=100` suivi d'une réindexation. Une piste non essayée : ajouter le titre de l'article de loi (« Article 99 - Sanctions ») au texte vectorisé de chaque passage du règlement, comme on l'a fait pour le titre du document.
+
+Seulement 10 questions. Une question vaut 10 points de pourcentage, et le score varie déjà d'une question entre deux exécutions. Les comparaisons de ce README donnent donc une tendance. Pour départager deux réglages proches, il faudrait un jeu de 50 questions ou plus.
+
+Corpus. 6 des 46 sources prévues n'ont pas pu être téléchargées par script (sites qui bloquent les robots). Les PDF en deux colonnes sont mal lus. Le corpus est figé à la date de collecte : le règlement consolidé est celui du 27 juillet 2026.
 
 ## Arborescence
 
 ```
 neurolex-rag/
 ├── data/
-│   ├── raw/{pdf,html,docx,txt}/   sources brutes (non modifiées)
-│   ├── processed/                 sorties du parsing et du chunking
-│   ├── chroma/                    base vectorielle
-│   ├── sources.json               liste des sources
-│   ├── evaluation_avant.json      première évaluation (avant corrections)
-│   ├── questions_validation.md    10 questions de validation + 1 hors corpus
-│   └── questions_validation.json  mêmes questions, format machine
-├── scripts/
-│   └── constituer_corpus.py
-├── src/
-│   ├── config.py                  paramètres (taille des chunks, modèles, Top-K)
-│   ├── parsing.py                 étape 2
-│   ├── chunking.py                étape 3 : découpage
-│   ├── embeddings.py              étape 3 : vectorisation
-│   ├── comparer_chunking.py       étape 3 : comparaison des tailles
-│   ├── graphique_chunking.py      étape 3 : graphique de la comparaison
-│   ├── vectorstore.py             étape 4 : Chroma
-│   ├── indexation.py              étape 4 : pipeline complet
-│   ├── api.py                     étapes 4-5 : API FastAPI
-│   ├── hybride.py                 étape 5 : recherche hybride BM25 + vecteurs
-│   ├── rag.py                     étape 5 : recherche + LLM
-│   ├── evaluer_rag.py             étape 5 : évaluation sur les questions de validation
-│   ├── analyse.py                 étape 7 : statistiques du corpus et de l'évaluation
-│   └── app.py                     étapes 6-7 : interface Streamlit (chat + analyse)
-├── .streamlit/config.toml         thème de l'interface
+│   ├── raw/{pdf,html,docx,txt}/   documents bruts (non versionnés, créés par constituer_corpus.py)
+│   ├── processed/                 sorties du parsing, du découpage et des évaluations (non versionnées)
+│   ├── chroma/                    base vectorielle (non versionnée)
+│   ├── sources.json               liste des 46 sources : titre, URL, licence, statut
+│   ├── questions_validation.json  10 questions + 1 hors corpus, avec motifs et documents attendus
+│   ├── questions_validation.md    mêmes questions, version lisible
+│   └── evaluation_avant.json      première évaluation (3/10)
 ├── docs/img/                      graphiques et captures du README
+├── scripts/
+│   └── constituer_corpus.py       téléchargement et conversion du corpus
+├── src/
+│   ├── config.py                  paramètres (modifiables par variables d'environnement)
+│   ├── parsing.py                 extraction et nettoyage du texte
+│   ├── chunking.py                découpage en passages
+│   ├── embeddings.py              vectorisation
+│   ├── comparer_chunking.py       comparaison des découpages
+│   ├── graphique_chunking.py      graphique de la comparaison
+│   ├── vectorstore.py             base Chroma
+│   ├── indexation.py              chaîne complète d'indexation
+│   ├── hybride.py                 recherche BM25 + vecteurs, fusion RRF
+│   ├── rag.py                     recherche, prompt, appel à Ollama
+│   ├── evaluer_rag.py             évaluation sur les questions de validation
+│   ├── api.py                     API FastAPI
+│   ├── analyse.py                 statistiques du corpus et des évaluations
+│   └── app.py                     interface Streamlit (chat et analyse)
+├── tests/                         tests pytest
+├── .streamlit/config.toml         thème de l'interface
 └── requirements.txt
 ```
-
-## Choix et justifications
-
-- **Thématique** : un sujet juridique délimité, riche en sources officielles en français, avec des réponses précises et vérifiables (dates, montants, articles), adaptées aux questions de validation.
-- **Sources** : uniquement institutionnelles ou académiques en accès libre. Les licences sont relevées dans `sources.json` ; celles marquées « à vérifier » doivent être contrôlées sur la page d'origine.
-- **DOCX générés** : les sources publiques ne diffusent presque jamais de Word. La conversion est faite par le script (pdfplumber ou trafilatura puis python-docx) et signalée par `"converti": true` dans `sources.json`.
-- **TXT via l'API Wikipédia** : le paramètre `explaintext` renvoie le texte brut officiel de l'article, sans HTML.
-- **Doublons évités** : une seule version du règlement sur l'IA (la consolidée de 2026, en français), pour ne pas fausser la recherche avec des passages identiques. Pour la même raison, ont été écartés : les versions anglaises du règlement (PDF, HTML EUR-Lex, extraits TXT et DOCX), les copies DOCX de la recommandation CNIL déjà présente en PDF, les traductions anglaises des fiches CNIL, et les pages de catalogue sans contenu (fiche op.europa.eu, index des FAQ de la Commission).
-- **Corpus bilingue** : 5 documents en anglais (Commission européenne, CNIL), signalés par le champ `langue` de `sources.json`. Le modèle d'embedding doit donc être multilingue (bge-m3 ou multilingual-e5).
