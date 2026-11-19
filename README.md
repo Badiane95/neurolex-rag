@@ -236,6 +236,14 @@ Le tableau de l'étape 1 (47 documents) date d'avant le nettoyage du corpus : le
 | **Plotly** (retenu pour l'interface) | Graphiques interactifs : survol (titre du document, nombre de documents par mot, réponse obtenue), zoom ; `st.plotly_chart` les intègre directement ; style réglé en Python (couleurs, polices, marges) | Dépendance de plus ; rendu en JavaScript dans le navigateur ; export d'image statique moins direct (paquet `kaleido`) |
 | Matplotlib (gardé pour `docs/img/comparaison_chunking.png`) | Référence en Python, export PNG simple pour le README et les rapports, contrôle fin de chaque élément | Images statiques : pas de survol, donc il faut écrire les valeurs sur le graphique ; rendu moins net dans une page web ; style par défaut daté |
 
+## Étape 8 - Tests
+
+```bash
+python -m pytest
+```
+
+34 tests dans `tests/`, en 2 secondes, sans modèle ni Ollama : un faux modèle d'embedding (sac de mots haché) et un faux LLM remplacent les vrais par `monkeypatch`, et la base Chroma est créée dans un dossier temporaire. Ils couvrent le découpage (taille maximale, chevauchement), le parsing d'un mini PDF, HTML, DOCX et TXT générés pendant le test, la recherche hybride, les routes `/index`, `/stats`, `/search` et `/chat`, et la règle « Je ne sais pas ».
+
 ## Arborescence
 
 ```

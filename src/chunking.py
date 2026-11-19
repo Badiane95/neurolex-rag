@@ -72,6 +72,9 @@ def decouper_recursif(texte, taille, chevauchement):
                     break
                 reprise.insert(0, s)
                 lg += len(s)
+            # la reprise + le segment suivant ne doivent pas dépasser la taille
+            while reprise and lg + len(seg) > taille:
+                lg -= len(reprise.pop(0))
             courant, longueur = reprise, lg
         courant.append(seg)
         longueur += len(seg)

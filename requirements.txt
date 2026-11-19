@@ -26,3 +26,6 @@ httpx
 matplotlib
 plotly
 pandas
+
+# Étape 8 : tests
+pytest
