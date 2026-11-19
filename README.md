@@ -212,6 +212,30 @@ Lancer Streamlit depuis la racine du projet : le thème est lu dans `.streamlit/
 | Gradio | `gr.ChatInterface` donne un chat en quelques lignes ; partage d'une démo par lien | Pensé pour démontrer un modèle (entrée → sortie) : afficher des sources riches sous chaque réponse demande de sortir du composant standard ; thème moins simple à ajuster |
 | HTML/JS (fetch sur l'API) | Contrôle total de l'apparence ; aucune dépendance Python côté interface ; diffusion mot à mot facile | Une deuxième langue (JS) et plus de code à écrire : historique, état, gestion des erreurs ; CORS à ouvrir dans FastAPI |
 
+## Étape 7 - Analyse exploratoire et visualisations
+
+```bash
+python src/analyse.py        # chiffres en console
+streamlit run src/app.py     # onglet « Analyse du corpus »
+```
+
+`src/analyse.py` fait les calculs (pandas) à partir de `data/sources.json`, de la base Chroma (texte et métadonnées de chaque passage) et des évaluations : `data/evaluation_avant.json` (première évaluation, recopiée du tableau de l'étape 5) et `data/processed/evaluation_rag.json` (dernière sortie de `python src/evaluer_rag.py`). L'onglet « Analyse du corpus » de `src/app.py` les met en cache (`st.cache_data`, 10 min) et les trace en Plotly : chiffres clés, camemberts des formats (documents et passages), langues, passages par document, histogramme des tailles, 20 mots les plus fréquents, résultat de chaque question avant/après.
+
+![Onglet Analyse du corpus](docs/img/onglet_analyse.png)
+
+**Ce que montrent les graphiques.** Le corpus indexé compte 40 documents (46 sources prévues dans `sources.json`, 6 échecs de collecte) et 6 914 passages. Le PDF représente 17 documents sur 40 (43 %) mais 5 800 passages (84 %), alors que les 11 pages HTML ne donnent que 151 passages (2 %). Trois rapports (Conseil d'État 2022 : 1 498 passages, OPECST 2024 : 1 391, rapport Villani : 913) fournissent 55 % des passages ; le règlement sur l'IA en compte 587. Dans un document aussi long, une information citée une seule fois est noyée parmi des centaines de passages proches : c'est le cas des deux échecs de recherche (Q3 et Q5, dans le règlement). Les passages font 793 caractères en médiane (cible 1 000, 90 % sous 968, 5 % sous 300). Le corpus est français à 98 % des passages (5 documents anglais sur 40). Les mots les plus fréquents (« données » 4 272 occurrences, « systèmes » 3 962, « droit », « modèles », « risque ») reflètent le cœur du sujet, mais les comptes viennent surtout des gros rapports : « algorithmes » (1 058) n'apparaît que dans 16 documents. Enfin, l'évaluation passe de 3/10 à 6/10 : Q2, Q8 et Q10 deviennent correctes ; il reste deux échecs de recherche (Q3, Q5) et deux de génération (Q4, Q9).
+
+Les mots-clés sont comptés sur les passages : le chevauchement (150 caractères) compte certains mots deux fois, de la même façon pour tous. Les pluriels simples sont regroupés avec le singulier, sous la forme la plus fréquente.
+
+Le tableau de l'étape 1 (47 documents) date d'avant le nettoyage du corpus : les chiffres à jour sont ceux de cette étape.
+
+**Couleurs.** Une couleur par format, la même dans tous les graphiques, tirée d'une palette vérifiée pour les daltoniens (script de validation : écart minimal entre couleurs voisines 9,1 en protanopie). Les graphiques à une seule série prennent le bleu de l'interface. Les parts du camembert portent leur nom et leur pourcentage, et chaque case de l'évaluation porte ✓ ou ✗ : l'information ne repose jamais sur la couleur seule. Le détail des réponses est dans un tableau sous le graphique.
+
+| Bibliothèque | Pour | Contre |
+|---|---|---|
+| **Plotly** (retenu pour l'interface) | Graphiques interactifs : survol (titre du document, nombre de documents par mot, réponse obtenue), zoom ; `st.plotly_chart` les intègre directement ; style réglé en Python (couleurs, polices, marges) | Dépendance de plus ; rendu en JavaScript dans le navigateur ; export d'image statique moins direct (paquet `kaleido`) |
+| Matplotlib (gardé pour `docs/img/comparaison_chunking.png`) | Référence en Python, export PNG simple pour le README et les rapports, contrôle fin de chaque élément | Images statiques : pas de survol, donc il faut écrire les valeurs sur le graphique ; rendu moins net dans une page web ; style par défaut daté |
+
 ## Arborescence
 
 ```
@@ -221,6 +245,7 @@ neurolex-rag/
 │   ├── processed/                 sorties du parsing et du chunking
 │   ├── chroma/                    base vectorielle
 │   ├── sources.json               liste des sources
+│   ├── evaluation_avant.json      première évaluation (avant corrections)
 │   ├── questions_validation.md    10 questions de validation + 1 hors corpus
 │   └── questions_validation.json  mêmes questions, format machine
 ├── scripts/
@@ -238,7 +263,8 @@ neurolex-rag/
 │   ├── hybride.py                 étape 5 : recherche hybride BM25 + vecteurs
 │   ├── rag.py                     étape 5 : recherche + LLM
 │   ├── evaluer_rag.py             étape 5 : évaluation sur les questions de validation
-│   └── app.py                     étape 6 : interface Streamlit
+│   ├── analyse.py                 étape 7 : statistiques du corpus et de l'évaluation
+│   └── app.py                     étapes 6-7 : interface Streamlit (chat + analyse)
 ├── .streamlit/config.toml         thème de l'interface
 ├── docs/img/                      graphiques et captures du README
 └── requirements.txt

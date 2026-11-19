@@ -1,0 +1,13 @@
+[
+  {"id": 1, "correct": true, "note": "1er août 2024"},
+  {"id": 2, "correct": false, "note": "« cinq niveaux » (a lu le « point 5 b) » d'un passage)"},
+  {"id": 3, "correct": false, "note": "« 7 % » seul, sans source"},
+  {"id": 4, "correct": false, "note": "contresens"},
+  {"id": 5, "correct": false, "note": "réponse vide « [1] »"},
+  {"id": 6, "correct": true, "note": "43 contributions"},
+  {"id": 7, "correct": true, "note": "23 novembre 2021"},
+  {"id": 8, "correct": false, "note": "6 principes sur 7, sans source"},
+  {"id": 9, "correct": false, "note": "« adoptée le 17 mai 2024 » (autre question)"},
+  {"id": 10, "correct": false, "note": "« Je ne sais pas » (rapport Villani au 13e rang)"},
+  {"id": 11, "correct": null, "note": "question différente à l'époque (Japon, présent dans le corpus)"}
+]

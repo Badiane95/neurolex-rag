@@ -22,5 +22,7 @@ rank_bm25
 streamlit
 httpx
 
-# Étape 7 : graphiques
+# Étape 7 : graphiques et analyse
 matplotlib
+plotly
+pandas

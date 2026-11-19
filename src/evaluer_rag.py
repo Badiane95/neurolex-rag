@@ -190,6 +190,7 @@ def main():
             print(f"   info passages : {r['info_passages']}, info réponse : {r['info_reponse']}, "
                   f"doc cité : {r['attendu_cite']} -> {r['cause']}  ({r['duree_s']} s)")
 
+    config.PROCESSED.mkdir(parents=True, exist_ok=True)
     SORTIE_JSON.write_text(json.dumps(resultats, ensure_ascii=False, indent=2), encoding="utf-8")
     ecrire_rapport(resultats, absents)
     print(f"\nRapport : {SORTIE_MD.relative_to(config.ROOT)}")

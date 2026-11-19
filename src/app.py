@@ -1,7 +1,8 @@
 """
-Étape 6 - Interface de chat NeuroLex (Streamlit).
+Étapes 6 et 7 - Interface NeuroLex (Streamlit) : chat et analyse du corpus.
 
-L'interface ne charge ni le modèle ni la base : elle appelle l'API FastAPI avec httpx.
+Le chat ne charge ni le modèle ni la base : il appelle l'API FastAPI avec httpx.
+L'onglet « Analyse du corpus » affiche en Plotly les calculs de analyse.py.
 
 Lancement (depuis la racine du projet, venv activé, deux terminaux) :
     uvicorn api:app --app-dir src           # terminal 1 : API
@@ -15,7 +16,11 @@ import time
 from pathlib import Path
 
 import httpx
+import plotly.graph_objects as go
 import streamlit as st
+from plotly.subplots import make_subplots
+
+import analyse
 
 API_URL = os.getenv("NEUROLEX_API_URL", "http://127.0.0.1:8000")
 TIMEOUT_CHAT = 300
@@ -143,6 +148,208 @@ def poser(question, k, format_choisi):
             "format": corps.get("format"), "avertissement": r.get("erreur")}
 
 
+# ---------------------------------------------------------------- onglet « Analyse du corpus »
+
+# Couleurs : une par format, toujours la même dans tous les graphiques (palette validée daltonisme)
+COULEUR_FORMAT = {"pdf": "#2a78d6", "html": "#eb6834", "docx": "#1baf7a", "txt": "#eda100"}
+COULEUR_LANGUE = {"fr": "#2a78d6", "en": "#eb6834"}
+COULEUR_SERIE = "#1D4E89"       # graphiques à une seule série : couleur principale de l'interface
+ENCRE, ENCRE_2, GRILLE = "#1F2328", "#52514e", "#e1e0d9"
+STATUT = {"OK": ("#0ca30c", "✓"), "recherche": ("#d03b3b", "✗"), "génération": ("#ec835a", "✗"),
+          "échec": ("#7a7974", "✗"), "sans objet": ("#d6d4cc", "–")}
+
+
+@st.cache_data(ttl=600, show_spinner="Lecture de la base et calcul des statistiques…")
+def donnees_analyse():
+    passages, sources = analyse.charger_passages(), analyse.charger_sources()
+    if passages.empty:
+        return None
+    ev = analyse.evaluation()
+    return {
+        "nb_sources": len(sources), "nb_echecs": int((sources["collecte"] == "échec").sum()),
+        "nb_documents": passages["doc_id"].nunique(), "nb_passages": len(passages),
+        "formats": analyse.par_format(passages), "documents": analyse.par_document(passages),
+        "tailles": analyse.tailles(passages), "nb_caracteres": passages["nb_caracteres"].tolist(),
+        "mots": analyse.mots_cles(passages, 20), "langues": analyse.langues(passages),
+        "evaluation": ev, "score_avant": analyse.score(ev, "avant"), "score_apres": analyse.score(ev, "apres"),
+    }
+
+
+def mise_en_forme(fig, hauteur, legende=False):
+    fig.update_layout(
+        height=hauteur, margin=dict(l=8, r=8, t=8, b=8), paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)", font=dict(family="system-ui, -apple-system, Segoe UI, sans-serif",
+                                                 size=13, color=ENCRE),
+        showlegend=legende, legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, title_text=""),
+        hoverlabel=dict(bgcolor="white", font_size=13, bordercolor=GRILLE), bargap=0.25,
+    )
+    fig.update_xaxes(gridcolor=GRILLE, zeroline=False, linecolor=GRILLE, tickfont_color=ENCRE_2)
+    fig.update_yaxes(gridcolor=GRILLE, zeroline=False, linecolor=GRILLE, tickfont_color=ENCRE_2)
+    return fig
+
+
+def tracer(fig):
+    st.plotly_chart(fig, config={"displayModeBar": False}, width="stretch")
+
+
+def figure_formats(formats):
+    fig = make_subplots(rows=1, cols=2, specs=[[{"type": "domain"}, {"type": "domain"}]],
+                        subplot_titles=["Documents", "Passages"], horizontal_spacing=0.12)
+    couleurs = [COULEUR_FORMAT[f] for f in formats["format"]]
+    for col, mesure in [(1, "documents"), (2, "passages")]:
+        fig.add_trace(go.Pie(
+            labels=formats["format"].str.upper(), values=formats[mesure], hole=0.45, sort=False,
+            direction="clockwise", automargin=True, marker=dict(colors=couleurs, line=dict(color="#FAFAF7", width=2)),
+            textinfo="label+percent", textposition="outside", texttemplate="%{label} %{percent:.0%}",
+            hovertemplate="%{label} : %{value} " + mesure + " (%{percent:.1%})<extra></extra>",
+        ), 1, col)
+    fig.update_annotations(font=dict(size=14, color=ENCRE), yshift=24)
+    # pas de boîte de légende : chaque part porte son nom (étiquette directe)
+    return mise_en_forme(fig, 340).update_layout(margin=dict(l=60, r=60, t=50, b=30))
+
+
+def figure_langues(langues):
+    fig = go.Figure()
+    for _, ligne in langues.iterrows():
+        valeurs = [ligne["documents"] / langues["documents"].sum(), ligne["passages"] / langues["passages"].sum()]
+        bruts = [ligne["documents"], ligne["passages"]]
+        fig.add_bar(y=["Documents", "Passages"], x=valeurs, orientation="h", name=ligne["langue"].upper(),
+                    marker=dict(color=COULEUR_LANGUE.get(ligne["langue"], "#898781"), line=dict(color="#FAFAF7", width=2)),
+                    text=[f"{ligne['langue'].upper()} {v:.0%}" if v >= 0.06 else "" for v in valeurs],
+                    textposition="inside",
+                    insidetextanchor="middle", textfont_color="white", customdata=bruts,
+                    hovertemplate="%{y} en " + ligne["langue"].upper() + " : %{customdata} (%{x:.1%})<extra></extra>")
+    fig.update_layout(barmode="stack")
+    fig.update_xaxes(tickformat=".0%", range=[0, 1], showgrid=False)
+    return mise_en_forme(fig, 170, legende=True)
+
+
+def figure_documents(documents):
+    fig = go.Figure()
+    for f in analyse.FORMATS:
+        d = documents[documents["format"] == f]
+        fig.add_bar(y=d["doc_id"], x=d["passages"], orientation="h", name=f.upper(), customdata=d["titre"],
+                    marker=dict(color=COULEUR_FORMAT[f], cornerradius=3),
+                    hovertemplate="%{customdata}<br>%{x} passages<extra></extra>")
+    fig.update_yaxes(categoryorder="array", categoryarray=documents["doc_id"][::-1].tolist(),
+                     tickfont=dict(size=11), showgrid=False)
+    fig.update_xaxes(title_text="passages", title_font_color=ENCRE_2)
+    return mise_en_forme(fig, 22 * len(documents) + 60, legende=True).update_layout(bargap=0.3)
+
+
+def figure_tailles(nb_caracteres, tailles):
+    fig = go.Figure(go.Histogram(x=nb_caracteres, xbins=dict(start=0, end=1200, size=50),
+                                 marker=dict(color=COULEUR_SERIE, line=dict(color="#FAFAF7", width=2)),
+                                 hovertemplate="%{x} caractères : %{y} passages<extra></extra>"))
+    fig.add_vline(x=tailles["cible"], line=dict(color=ENCRE_2, width=1.5, dash="dash"),
+                  annotation_text=f"taille cible {tailles['cible']}", annotation_position="top right",
+                  annotation_font_color=ENCRE_2)
+    fig.add_vline(x=tailles["mediane"], line=dict(color=ENCRE_2, width=1.5, dash="dot"),
+                  annotation_text=f"médiane {tailles['mediane']}", annotation_position="top left",
+                  annotation_font_color=ENCRE_2, annotation_yshift=-18)
+    fig.update_xaxes(title_text="caractères par passage", title_font_color=ENCRE_2, showgrid=False)
+    fig.update_yaxes(title_text="passages", title_font_color=ENCRE_2)
+    return mise_en_forme(fig, 300)
+
+
+def figure_mots(mots):
+    mots = mots.iloc[::-1]
+    fig = go.Figure(go.Bar(y=mots["mot"], x=mots["occurrences"], orientation="h", customdata=mots["documents"],
+                           marker=dict(color=COULEUR_SERIE, cornerradius=3),
+                           hovertemplate="%{y} : %{x} occurrences, dans %{customdata} documents<extra></extra>"))
+    fig.update_yaxes(showgrid=False)
+    fig.update_xaxes(title_text="occurrences", title_font_color=ENCRE_2)
+    return mise_en_forme(fig, 22 * len(mots) + 50).update_layout(bargap=0.3)
+
+
+def statut(valeur, cause=None):
+    if valeur is None:
+        return "sans objet"
+    if valeur:
+        return "OK"
+    return cause if cause in STATUT else "échec"
+
+
+def figure_evaluation(ev):
+    lignes = [("Première évaluation", [statut(v) for v in ev["avant"]], ev["note_avant"]),
+              ("Maintenant", [statut(v, c) for v, c in zip(ev["apres"], ev["cause_apres"])], ev["reponse_apres"])]
+    x = [f"Q{i}" for i in ev["id"]]
+    fig = go.Figure()
+    for nom, statuts, details in lignes:
+        fig.add_scatter(
+            x=x, y=[nom] * len(x), mode="markers+text", text=[STATUT[s][1] for s in statuts],
+            textfont=dict(color="white", size=15), showlegend=False,
+            marker=dict(symbol="square", size=34, color=[STATUT[s][0] for s in statuts],
+                        line=dict(color="#FAFAF7", width=2)),
+            customdata=list(zip(ev["question"], statuts, [str(d)[:160] for d in details])),
+            hovertemplate="<b>%{x}</b> %{customdata[0]}<br>%{customdata[1]} · %{customdata[2]}<extra></extra>")
+    # légende : un exemple de chaque statut, avec son libellé
+    for s, libelle in [("OK", "correct"), ("recherche", "échec de recherche"), ("génération", "échec de génération"),
+                       ("échec", "échec (cause non classée)"), ("sans objet", "sans objet")]:
+        fig.add_scatter(x=[None], y=[None], mode="markers", name=libelle,
+                        marker=dict(symbol="square", size=12, color=STATUT[s][0]))
+    fig.update_yaxes(categoryorder="array", categoryarray=["Maintenant", "Première évaluation"], showgrid=False)
+    fig.update_xaxes(showgrid=False, side="top")
+    return mise_en_forme(fig, 230, legende=True).update_layout(legend=dict(y=-0.12, yanchor="top"))
+
+
+def afficher_analyse():
+    try:
+        d = donnees_analyse()
+    except Exception as e:  # base absente ou fichier illisible
+        st.error(f"Analyse impossible : {e}")
+        return
+    if d is None:
+        st.warning("Base vide : indexe le corpus (`python src/indexation.py` ou `POST /index`).")
+        return
+    formats, t = d["formats"], d["tailles"]
+    (bon_avant, total_avant), (bon_apres, total_apres) = d["score_avant"], d["score_apres"]
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Documents", d["nb_documents"], help=f"{d['nb_sources']} sources prévues, {d['nb_echecs']} échecs de collecte")
+    c2.metric("Passages", nombre(d["nb_passages"]))
+    c3.metric("Taille médiane", f"{t['mediane']} car.")
+    if total_apres:
+        c4.metric("Évaluation", f"{bon_apres}/{total_apres}", f"{bon_apres - bon_avant:+d} vs première",
+                  help="questions correctes : bonne information et document attendu cité")
+
+    st.subheader("Formats")
+    pdf = formats.set_index("format").loc["pdf"]
+    st.caption(f"Le PDF compte {int(pdf['documents'])} documents sur {d['nb_documents']} mais {nombre(int(pdf['passages']))} "
+               f"passages sur {nombre(d['nb_passages'])} : les rapports officiels sont longs, les pages HTML courtes.")
+    tracer(figure_formats(formats))
+
+    st.subheader("Langues")
+    tracer(figure_langues(d["langues"]))
+
+    st.subheader("Passages par document")
+    top = d["documents"].head(3)
+    part_top = top["passages"].sum() / d["nb_passages"]
+    st.caption(f"Les 3 plus gros documents fournissent {part_top:.0%} des passages. Survoler une barre pour le titre.")
+    tracer(figure_documents(d["documents"]))
+
+    st.subheader("Taille des passages")
+    st.caption(f"Découpage récursif, cible {t['cible']} caractères : médiane {t['mediane']}, 90 % sous {t['p90']}, "
+               f"{t['part_moins_300']:.0%} de passages courts (moins de 300, fins de section ou pages HTML).")
+    tracer(figure_tailles(d["nb_caracteres"], t))
+
+    st.subheader("Mots les plus fréquents")
+    st.caption("Hors mots vides français et anglais, pluriels regroupés. Le survol donne le nombre de documents.")
+    tracer(figure_mots(d["mots"]))
+
+    st.subheader("Évaluation, question par question")
+    if not total_apres:
+        st.info("Pas encore d'évaluation récente : lance `python src/evaluer_rag.py`.")
+    st.caption(f"Première évaluation {bon_avant}/{total_avant}, maintenant {bon_apres}/{total_apres}. "
+               "Q11 est la question hors corpus (réponse attendue : « Je ne sais pas »).")
+    ev = d["evaluation"]
+    tracer(figure_evaluation(ev))
+    with st.expander("Tableau détaillé"):
+        tableau = ev[["id", "question", "note_avant", "cause_apres"]].rename(columns={
+            "id": "Q", "question": "Question", "note_avant": "Première évaluation", "cause_apres": "Maintenant"})
+        st.dataframe(tableau, hide_index=True, width="stretch")
+
+
 # ---------------------------------------------------------------- page
 
 st.set_page_config(page_title="NeuroLex RAG", page_icon="⚖️", layout="centered")
@@ -191,17 +398,23 @@ st.title("Réglementation de l'IA")
 st.caption("Questions sur l'AI Act, la CNIL, les rapports français, l'UNESCO et le Conseil de l'Europe. "
            "Réponses générées en local, chaque affirmation renvoie à un passage du corpus.")
 
-for m in st.session_state.messages:
-    afficher_message(m)
+onglet_chat, onglet_analyse = st.tabs(["Chat", "Analyse du corpus"])
 
-question = st.chat_input("Pose une question sur la réglementation de l'IA…") or exemple
-if question:
-    message_utilisateur = {"role": "user", "texte": question}
-    st.session_state.messages.append(message_utilisateur)
-    afficher_message(message_utilisateur)
-    with st.chat_message("assistant", avatar="⚖️"):
-        with st.spinner("Recherche des passages puis rédaction par le modèle local. "
-                        "Compter environ 70 s sur CPU…", show_time=True):
-            reponse = poser(question, k, format_choisi)
-    st.session_state.messages.append(reponse)
-    st.rerun()
+with onglet_analyse:
+    afficher_analyse()
+
+with onglet_chat:
+    for m in st.session_state.messages:
+        afficher_message(m)
+
+    question = st.chat_input("Pose une question sur la réglementation de l'IA…") or exemple
+    if question:
+        message_utilisateur = {"role": "user", "texte": question}
+        st.session_state.messages.append(message_utilisateur)
+        afficher_message(message_utilisateur)
+        with st.chat_message("assistant", avatar="⚖️"):
+            with st.spinner("Recherche des passages puis rédaction par le modèle local. "
+                            "Compter environ 70 s sur CPU…", show_time=True):
+                reponse = poser(question, k, format_choisi)
+        st.session_state.messages.append(reponse)
+        st.rerun()
