@@ -9,7 +9,7 @@ Chaque question a une réponse attendue et un document source. La colonne **Page
 | # | Question | Réponse attendue | Document source | Page / passage |
 |---|---|---|---|---|
 | 1 | À quelle date le règlement européen sur l'IA est-il entré en vigueur ? | Le 1er août 2024 | `cnil_qr_entree_vigueur_ria.html` (aussi `ce_actu_entree_vigueur_ria.html`) | |
-| 2 | En combien de niveaux de risque le règlement sur l'IA classe-t-il les systèmes d'IA ? | Quatre niveaux, du risque inacceptable au risque minimal | `cnil_qr_entree_vigueur_ria.html` | |
+| 2 | En combien de niveaux de risque le règlement sur l'IA classe-t-il les systèmes d'IA ? | Quatre niveaux, du risque inacceptable au risque minimal | `cnil_qr_entree_vigueur_ria.html` (aussi `ue_rapport_art112_2026.pdf` p. 3) | |
 | 3 | Quel est le montant maximal de l'amende pour une pratique d'IA interdite ? | 35 millions d'euros ou 7 % du chiffre d'affaires annuel mondial, le montant le plus élevé étant retenu (art. 99, § 3) | `ue_ria_consolide_2026.pdf` | |
 | 4 | Depuis quand les interdictions de l'article 5 s'appliquent-elles ? | Depuis le 2 février 2025 | `ue_rapport_art112_2026.pdf` (aussi `ce_premieres_regles_applicables_2025.html`) | |
 | 5 | Quel règlement a modifié le règlement sur l'IA en 2026, et à quelle date a-t-il été adopté ? | Le règlement (UE) 2026/1744 du 8 juillet 2026 (train de mesures omnibus numérique sur l'IA) | `ue_ria_consolide_2026.pdf` (en-tête « Modifié par ») | |
@@ -17,7 +17,7 @@ Chaque question a une réponse attendue et un document source. La colonne **Page
 | 7 | Quand la Recommandation de l'UNESCO sur l'éthique de l'IA a-t-elle été adoptée ? | Le 23 novembre 2021, lors de la 41e session de la Conférence générale | `unesco_recommandation_ethique_ia_2021.pdf` (aussi `wiki_ethique_ia.txt`, `fr_opecst_rapport_ia_2024.pdf`) | |
 | 8 | Sur quels principes le Conseil d'État fonde-t-il une « IA publique de confiance » ? | Sept principes : primauté humaine, performance, équité et non-discrimination, transparence, sûreté (cybersécurité), soutenabilité environnementale, autonomie stratégique | `conseil_etat_actu_ia_service_public.html` (détail dans `fr_conseil_etat_ia_action_publique_2022.pdf`) | |
 | 9 | Où et quand la Convention-cadre du Conseil de l'Europe sur l'IA a-t-elle été ouverte à la signature ? | À Vilnius, le 5 septembre 2024 (adoptée par le Comité des Ministres le 17 mai 2024) | `coe_convention_cadre_ia_2024.pdf` (date d'adoption : `coe_page_cai_convention.html`) | |
-| 10 | Quels secteurs prioritaires le rapport Villani propose-t-il pour la stratégie française en IA ? | Santé, transports, environnement, défense et sécurité | `fr_rapport_villani_2018.pdf` | |
+| 10 | Quels secteurs prioritaires le rapport Villani propose-t-il pour la stratégie française en IA ? | Santé, écologie, transports-mobilités, défense-sécurité | `fr_rapport_villani_2018.pdf` (p. 12) | |
 
 ## Question hors corpus (test du « je ne sais pas »)
 

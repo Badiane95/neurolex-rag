@@ -10,8 +10,8 @@ CHROMA_DIR = ROOT / "data" / "chroma"
 
 # Étape 3 : découpage
 CHUNK_STRATEGIE = os.getenv("NEUROLEX_CHUNK_STRATEGIE", "recursif")
-CHUNK_TAILLE = int(os.getenv("NEUROLEX_CHUNK_TAILLE", "600"))
-CHUNK_CHEVAUCHEMENT = int(os.getenv("NEUROLEX_CHUNK_CHEVAUCHEMENT", "100"))
+CHUNK_TAILLE = int(os.getenv("NEUROLEX_CHUNK_TAILLE", "1000"))
+CHUNK_CHEVAUCHEMENT = int(os.getenv("NEUROLEX_CHUNK_CHEVAUCHEMENT", "150"))
 CHUNK_MIN = 50
 
 # Étape 3 : modèle d'embedding
@@ -28,6 +28,6 @@ LLM_MODELE = os.getenv("NEUROLEX_LLM", "qwen2.5:3b")
 LLM_TEMPERATURE = float(os.getenv("NEUROLEX_LLM_TEMPERATURE", "0.1"))
 
 # Étape 5 : recherche hybride BM25 + vecteurs, fusion RRF (NEUROLEX_HYBRIDE=0 : vecteurs seuls)
-RECHERCHE_HYBRIDE = os.getenv("NEUROLEX_HYBRIDE", "0") == "1"
+RECHERCHE_HYBRIDE = os.getenv("NEUROLEX_HYBRIDE", "1") == "1"
 HYBRIDE_CANDIDATS = int(os.getenv("NEUROLEX_HYBRIDE_CANDIDATS", "30"))
 RRF_K = int(os.getenv("NEUROLEX_RRF_K", "60"))

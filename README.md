@@ -70,7 +70,7 @@ python src/comparer_chunking.py   # comparaison des tailles (long : plusieurs mi
 - `fixe` : fenêtres de N caractères. Sert de référence : coupe au milieu des mots et des phrases ;
 - `recursif` (retenue) : coupe d'abord sur les sauts de ligne, puis les fins de phrase, puis les virgules, puis les espaces, et regroupe les segments jusqu'à la taille cible. Le chevauchement reprend les dernières phrases entières du passage précédent.
 
-Paramètres retenus : **600 caractères, 100 de chevauchement** (environ 150 tokens). Chaque passage garde son fichier, sa page et son format. Les passages de moins de 50 caractères (restes de mise en page) sont écartés.
+Paramètres retenus : **1000 caractères, 150 de chevauchement** (environ 250 tokens), choisis par la comparaison ci-dessous (600/100 avant). Chaque passage garde son fichier, sa page et son format. Les passages de moins de 50 caractères (restes de mise en page) sont écartés.
 
 **Titre du document dans le texte vectorisé.** Un passage ne nomme presque jamais son document : aucun passage du rapport Villani ne contient le mot « Villani », et la question « Quels secteurs le rapport Villani propose-t-il ? » ne le retrouvait qu'au 13e rang. Le texte vectorisé (embedding et BM25) est donc `titre du document + passage` (`texte_a_vectoriser()` dans `src/chunking.py`). Le passage d'origine reste seul pour l'affichage et le prompt.
 
@@ -141,9 +141,9 @@ ollama pull qwen2.5:3b
 python src/rag.py "Quel est le montant maximal de l'amende pour une pratique d'IA interdite ?"
 ```
 
-Fonctionnement (`src/rag.py`) : la question est vectorisée, Chroma renvoie les K = 5 passages les plus proches par similarité cosinus, ils sont numérotés `[1]`…`[5]` avec leur fichier et leur page et injectés dans le prompt. Le prompt système impose de répondre uniquement à partir du contexte, de répondre « Je ne sais pas : l'information n'est pas dans les documents du corpus. » sinon, de citer les numéros de sources et de recopier exactement chiffres et dates. Température 0,1 pour limiter les variations. La réponse indique quelles sources ont été citées.
+Fonctionnement (`src/rag.py`) : la question est vectorisée, la recherche hybride (ci-dessous) renvoie les K = 5 meilleurs passages, ils sont numérotés `[1]`…`[5]` avec leur fichier et leur page et injectés dans le prompt. Le prompt système impose de répondre uniquement à partir du contexte, de répondre « Je ne sais pas : l'information n'est pas dans les documents du corpus. » sinon, de citer les numéros de sources et de recopier exactement chiffres et dates. Un exemple de réponse bien formatée figure dans le prompt. Température 0,1 pour limiter les variations. La réponse indique quelles sources ont été citées. Une réponse sans citation `[n]` valide, ou faite uniquement de citations, est remplacée par « Je ne sais pas » : une affirmation non sourcée n'est jamais affichée (la réponse brute reste dans `reponse_brute`).
 
-**Recherche hybride** (`src/hybride.py`, activée par `NEUROLEX_HYBRIDE=1` ou `RECHERCHE_HYBRIDE` dans `src/config.py`). BM25 (`rank_bm25`) classe les passages sur les mots exacts de la question, Chroma sur le sens. On prend les 30 premiers de chaque méthode et on les fusionne par Reciprocal Rank Fusion : `score = Σ 1 / (60 + rang)`. RRF ne compare que des rangs : inutile de rendre comparables un score BM25 et une similarité cosinus. L'index BM25 est construit en mémoire depuis Chroma à la première question, puis reconstruit si la base change.
+**Recherche hybride** (`src/hybride.py`, activée par défaut ; `NEUROLEX_HYBRIDE=0` pour revenir aux vecteurs seuls). BM25 (`rank_bm25`) classe les passages sur les mots exacts de la question, Chroma sur le sens. On prend les 30 premiers de chaque méthode et on les fusionne par Reciprocal Rank Fusion : `score = Σ 1 / (60 + rang)`. RRF ne compare que des rangs : inutile de rendre comparables un score BM25 et une similarité cosinus. L'index BM25 est construit en mémoire depuis Chroma à la première question, puis reconstruit si la base change.
 
 | Méthode | Pour | Contre |
 |---|---|---|
@@ -153,6 +153,33 @@ Fonctionnement (`src/rag.py`) : la question est vectorisée, Chroma renvoie les 
 **LLM : `qwen2.5:3b` via Ollama** (environ 2 Go de RAM, réponses en quelques secondes sur CPU, bon niveau en français). Alternative plus précise mais plus lente : `mistral` (7B, environ 5 Go), via `NEUROLEX_LLM=mistral`.
 
 Tous les paramètres sont dans `src/config.py` et modifiables par variables d'environnement.
+
+### Évaluation
+
+```bash
+python src/evaluer_rag.py     # -> data/processed/evaluation_rag.md (+ .json)
+```
+
+`src/evaluer_rag.py` pose les 11 questions de `data/questions_validation.json` à `rag.repondre()`. Une réponse est **correcte** si elle contient l'information attendue (tous les motifs regex de la question) **et** cite un document attendu. Pour la question hors corpus, la réponse doit être « Je ne sais pas ». Chaque échec est classé : **recherche** si l'information n'est pas dans les 5 passages, **génération** si elle y est mais que la réponse est fausse ou non sourcée.
+
+**Avant / après.** « Ce matin » : première évaluation (vecteurs seuls, passages de 600 caractères, AI Act absent du corpus, pas de règle anti-réponse vide). « Maintenant » : corpus corrigé, titre dans le texte vectorisé, recherche hybride, passages `recursif:1000:150`, règle anti-réponse vide. Les deux colonnes sont notées avec le même barème, celui de `questions_validation.json` aujourd'hui.
+
+| Q | Ce matin | Maintenant | Ce qui a changé |
+|---|---|---|---|
+| 1 | ✅ 1er août 2024 | ✅ 1er août 2024 | - |
+| 2 | ❌ « cinq niveaux » (a lu le « point 5 b) » d'un passage) | ✅ « quatre niveaux » [rapport art. 112, p. 3] | génération plus fidèle |
+| 3 | ❌ « 7 % » seul, sans source | ❌ « Je ne sais pas » | recherche : l'AI Act est indexé et sa page 116 est récupérée, mais pas le passage de cette page qui contient l'amende |
+| 4 | ❌ contresens | ❌ « Je ne sais pas » | génération : « 2 février 2025 » est dans les passages, le modèle ne le reprend pas |
+| 5 | ❌ réponse vide « [1] » | ❌ « Je ne sais pas » | recherche : « 2026/1744 » n'apparaît qu'une fois, dans l'en-tête de l'AI Act ; la réponse vide est maintenant remplacée |
+| 6 | ✅ 43 contributions | ✅ 43 contributions | - |
+| 7 | ✅ 23 novembre 2021 | ✅ 23 novembre 2021 | - |
+| 8 | ❌ 6 principes sur 7, sans source | ✅ les 7 principes, sourcés | passages de 1000 caractères : la liste tient dans le Top-5 |
+| 9 | ❌ « adoptée le 17 mai 2024 » (autre question) | ❌ « Je ne sais pas » | génération : le modèle trouve Vilnius mais ne cite pas sa source, la règle anti-réponse vide écarte la réponse |
+| 10 | ❌ « Je ne sais pas » (rapport Villani au 13e rang) | ✅ santé, écologie, transports-mobilités, défense-sécurité | titre dans le texte vectorisé + BM25 : les 5 passages viennent du rapport Villani |
+| 11 | question différente (Japon, présent dans le corpus) | ✅ « Je ne sais pas » (Tour de France 2024) | vraie question hors corpus |
+| **Total** | **3/10** | **6/10** + hors corpus réussi | |
+
+Deux corrections du jeu de validation ont été faites après lecture des sources, et s'appliquent aux deux colonnes : le rapport art. 112 (p. 3) est accepté pour Q2, et Q10 attend « écologie » (le mot du rapport Villani, p. 12) au lieu d'« environnement ». Sans elles, le score de maintenant est de 4/10. Il reste deux échecs de recherche (Q3, Q5 : une information présente une seule fois, dans un long document) et deux échecs de génération (Q4, Q9) propres au modèle 3B. Le temps moyen passe de 75 à 85 s par question sur CPU : les passages sont plus longs, malgré `num_ctx` réduit à 4096.
 
 ### Arborescence
 
@@ -173,6 +200,7 @@ neurolex-rag/
 │   ├── chunking.py                étape 3 : découpage
 │   ├── embeddings.py              étape 3 : vectorisation
 │   ├── comparer_chunking.py       étape 3 : comparaison des tailles
+│   ├── graphique_chunking.py      étape 3 : graphique de la comparaison
 │   ├── vectorstore.py             étape 4 : Chroma
 │   ├── indexation.py              étape 4 : pipeline complet
 │   ├── api.py                     étapes 4-5 : API FastAPI
