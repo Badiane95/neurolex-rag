@@ -36,14 +36,14 @@ français, UNESCO, Conseil de l'Europe). Validation : 5 séances présentées, d
 | 8 Finalisation | `tests/` (pytest), README | tests, README final ; reste la démo du 3 décembre |
 
 Paramètres centralisés dans `src/config.py` (taille des chunks, modèles, Top-K, recherche hybride), modifiables par variables d'environnement.
-Configuration retenue : `recursif:1000:150`, `multilingual-e5-small`, hybride 30 candidats, K = 5, `qwen2.5:3b` à température 0,1.
+Configuration retenue : `recursif:600:100`, `multilingual-e5-small`, hybride 30 candidats, K = 5, `qwen2.5:3b` à température 0,1.
 
 ## Évaluation
 
 - `data/questions_validation.json` : 10 questions avec `documents_attendus` + 1 question hors corpus (réponse attendue : « Je ne sais pas »).
 - Une réponse est correcte si elle contient l'information attendue ET cite un document attendu.
-- `data/evaluation_avant.json` : première évaluation (3/10). Score actuel : 5 ou 6/10 selon l'exécution (Q2 instable).
-- Limites connues : Q3 et Q5 (information unique dans le règlement, 587 passages), Q4 et Q9 (génération du modèle 3B).
+- `data/evaluation_avant.json` : première évaluation (3/10). Score actuel : 6 ou 7/10 selon l'exécution (Q4 instable).
+- Limites connues : Q3 (amende, page 116 du règlement hors des candidats BM25), Q8 (liste de 7 principes coupée par les passages de 600 caractères), Q2 et Q4 (génération du modèle 3B : mauvais document cité).
 
 ## Style
 

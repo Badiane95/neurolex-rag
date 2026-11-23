@@ -29,7 +29,7 @@ Le principe est celui d'un RAG (retrieval-augmented generation). On cherche d'ab
 ```mermaid
 flowchart LR
     A[data/raw<br>PDF, HTML, DOCX, TXT] --> B[parsing.py<br>texte nettoyé par page]
-    B --> C[chunking.py<br>passages de 1000 caractères]
+    B --> C[chunking.py<br>passages de 600 caractères]
     C --> D[embeddings.py<br>multilingual-e5-small]
     D --> E[(Chroma<br>data/chroma)]
     Q[Question] --> R[hybride.py<br>BM25 + vecteurs, fusion RRF]
@@ -109,7 +109,7 @@ Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU. Il faut environ 4,5 Go sur
    python src/evaluer_rag.py     # 11 questions de validation -> data/processed/evaluation_rag.md
    ```
 
-Cette procédure a été suivie de bout en bout dans un clone neuf, avec le corpus déjà téléchargé, car le réseau de la machine de test bloquait les sites sources. Résultat : 6 914 passages indexés et une réponse correcte et sourcée de l'API et de l'interface.
+Cette procédure a été suivie de bout en bout dans un clone neuf, avec le corpus déjà téléchargé, car le réseau de la machine de test bloquait les sites sources. Résultat : le corpus entier indexé et une réponse correcte et sourcée de l'API et de l'interface.
 
 ## Corpus
 
@@ -153,7 +153,7 @@ Deux stratégies sont codées sans bibliothèque externe dans `src/chunking.py` 
 - `fixe` : des fenêtres de N caractères. Elle sert de référence et coupe au milieu des mots.
 - `recursif` (retenue) : on coupe d'abord sur les sauts de ligne, puis sur les fins de phrase, les virgules et les espaces, et on regroupe les morceaux jusqu'à la taille voulue. Le chevauchement reprend les dernières phrases entières du passage précédent, sans jamais dépasser la taille.
 
-Réglage retenu : 1 000 caractères avec 150 de chevauchement (environ 250 tokens). Chaque passage garde son fichier, sa page et son format. Les passages de moins de 50 caractères (restes de mise en page) sont écartés.
+Réglage retenu : 600 caractères avec 100 de chevauchement (environ 150 tokens), choisi par la comparaison et l'évaluation décrites dans [Résultats](#résultats). Chaque passage garde son fichier, sa page et son format. Les passages de moins de 50 caractères (restes de mise en page) sont écartés.
 
 Un passage nomme rarement son document. Aucun passage du rapport Villani ne contient le mot « Villani », et la question sur ce rapport ne le trouvait qu'au 13e rang. Le texte vectorisé (et indexé par BM25) est donc `titre du document + passage`. Le passage seul sert à l'affichage et au prompt.
 
@@ -162,7 +162,7 @@ Modèle d'embedding : `intfloat/multilingual-e5-small`.
 | Modèle | Dimensions | Taille | Pour | Contre |
 |---|---|---|---|---|
 | all-MiniLM-L6-v2 | 384 | 23 M paramètres | Très rapide | Entraîné sur l'anglais, alors que le corpus est surtout en français |
-| multilingual-e5-small (retenu) | 384 | 118 M | Multilingue, vectorise les 6 914 passages en quelques minutes sur CPU | Moins précis que les grands modèles |
+| multilingual-e5-small (retenu) | 384 | 118 M | Multilingue, vectorise les 11 374 passages en quelques minutes sur CPU | Moins précis que les grands modèles |
 | bge-m3 | 1024 | 568 M | Meilleure qualité | Environ 5 fois plus lent sans GPU ; utilisable avec `NEUROLEX_EMBEDDING=BAAI/bge-m3` |
 
 Les vecteurs sont normalisés, donc le produit scalaire est égal à la similarité cosinus. Les préfixes `query:` et `passage:` attendus par les modèles e5 sont ajoutés dans `src/embeddings.py`. La comparaison des tailles de passages est dans [Résultats](#résultats).
@@ -173,7 +173,7 @@ Base : Chroma en mode persistant (`data/chroma/`). Chaque passage a un identifia
 
 | Base | Pour | Contre |
 |---|---|---|
-| Chroma (retenue) | `pip install` et rien d'autre, aucun serveur, stocke vecteurs, texte et métadonnées, filtres `where` (par format, par document) | Moins performante au-delà de plusieurs millions de vecteurs, loin de nos 6 914 passages |
+| Chroma (retenue) | `pip install` et rien d'autre, aucun serveur, stocke vecteurs, texte et métadonnées, filtres `where` (par format, par document) | Moins performante au-delà de plusieurs millions de vecteurs, loin de nos 11 374 passages |
 | FAISS | Très rapide | Ne stocke que les vecteurs : texte et métadonnées à gérer à part |
 | Qdrant | Complet, filtres riches | Un serveur à lancer (Docker) |
 | pgvector | SQL et vecteurs dans la même base | Demande PostgreSQL |
@@ -231,11 +231,11 @@ Une réponse sans citation valide, ou faite seulement de numéros entre crochets
 
 Ce que montrent les graphiques :
 
-- Le PDF représente 17 documents sur 40 (43 %) mais 5 800 passages sur 6 914 (84 %). Les 11 pages HTML ne donnent que 151 passages (2 %).
-- Trois rapports fournissent 55 % des passages : Conseil d'État 2022 (1 498), OPECST 2024 (1 391) et Villani (913). Le règlement sur l'IA en compte 587, et c'est dans ce long texte que se trouvent les deux échecs de recherche (Q3, Q5).
-- Les passages font 793 caractères en médiane, pour une cible de 1 000. 90 % font moins de 967 caractères et 5 % moins de 300 (fins de section, pages HTML courtes).
+- Le PDF représente 17 documents sur 40 (43 %) mais 9 479 passages sur 11 374 (83 %). Les 11 pages HTML ne donnent que 266 passages (2 %).
+- Trois rapports fournissent 54 % des passages : Conseil d'État 2022 (2 438), OPECST 2024 (2 245) et Villani (1 497). Le règlement sur l'IA en compte 970, et c'est dans ce long texte que se trouve l'échec de recherche de Q3.
+- Les passages font 472 caractères en médiane, pour une cible de 600. 90 % font moins de 579 caractères et 13 % moins de 300 (fins de section, pages HTML courtes).
 - 98 % des passages sont en français, avec 5 documents anglais sur 40.
-- Les mots les plus fréquents, hors mots vides, sont « données » (4 269 occurrences), « systèmes » (3 959), « droit », « modèles » et « risque ». Les gros rapports pèsent lourd dans ces comptes : « algorithmes » (1 057) n'apparaît que dans 16 documents. Les pluriels simples sont regroupés avec le singulier. Le chevauchement compte certains mots deux fois, de la même façon pour tous.
+- Les mots les plus fréquents, hors mots vides, sont « données » (4 268 occurrences), « systèmes » (3 956), « droit », « intelligence » et « modèles ». Les gros rapports pèsent lourd dans ces comptes : « algorithmes » (1 064) n'apparaît que dans 16 documents. Les pluriels simples sont regroupés avec le singulier. Le chevauchement compte certains mots deux fois, de la même façon pour tous.
 - Le dernier graphique compare, question par question, la première évaluation et la dernière.
 
 Chaque format garde la même couleur dans tous les graphiques. La palette a été vérifiée pour les daltoniens avec un script de validation (écart minimal de 9,1 entre couleurs voisines en protanopie). Les parts du camembert portent leur nom et leur pourcentage, et les cases de l'évaluation portent ✓ ou ✗, pour ne pas dépendre de la couleur seule.
@@ -254,21 +254,21 @@ Chaque format garde la même couleur dans tous les graphiques. La palette a ét�
 | Q | Question | Première évaluation | Maintenant | Ce qui a changé |
 |---|---|---|---|---|
 | 1 | Entrée en vigueur du règlement | ✓ 1er août 2024 | ✓ | |
-| 2 | Niveaux de risque | ✗ « cinq niveaux » (a lu le « point 5 b) » d'un passage) | ✓ ou ✗ selon l'exécution | Réponse juste, mais la citation manque une fois sur deux |
+| 2 | Niveaux de risque | ✗ « cinq niveaux » (a lu le « point 5 b) » d'un passage) | ✗ génération | « quatre niveaux », mais attribué au règlement lui-même plutôt qu'à la CNIL ou au rapport de l'article 112, pourtant dans les passages |
 | 3 | Amende maximale | ✗ « 7 % » seul, sans source | ✗ recherche | Voir [Limites](#limites) |
-| 4 | Date des interdictions de l'article 5 | ✗ contresens | ✗ génération | « 2 février 2025 » est dans les passages, le modèle ne le reprend pas |
-| 5 | Règlement modificatif de 2026 | ✗ réponse vide « [1] » | ✗ recherche | Voir [Limites](#limites) ; la réponse vide est maintenant remplacée |
+| 4 | Date des interdictions de l'article 5 | ✗ contresens | ✓ ou ✗ selon l'exécution | « 2 février 2025 » est bien donné ; une fois sur deux, la source citée n'est pas un document attendu |
+| 5 | Règlement modificatif de 2026 | ✗ réponse vide « [1] » | ✓ règlement (UE) 2026/1744 du 8 juillet 2026 | Passages de 600 caractères : l'en-tête du règlement arrive 1er en BM25 |
 | 6 | Contributions à la consultation CNIL | ✓ 43 | ✓ | |
 | 7 | Adoption de la Recommandation UNESCO | ✓ 23 novembre 2021 | ✓ | |
-| 8 | Principes du Conseil d'État | ✗ 6 principes sur 7, sans source | ✓ les 7 principes, sourcés | Passages de 1 000 caractères : la liste tient dans le Top-5 |
-| 9 | Lieu de signature de la Convention-cadre | ✗ « adoptée le 17 mai 2024 » | ✗ génération | Le modèle trouve Vilnius mais ne cite pas sa source |
+| 8 | Principes du Conseil d'État | ✗ 6 principes sur 7, sans source | ✗ recherche : 6 principes sur 7, sourcés | La liste est coupée entre deux passages (voir [Limites](#limites)) |
+| 9 | Lieu de signature de la Convention-cadre | ✗ « adoptée le 17 mai 2024 » | ✓ Vilnius, sourcé | |
 | 10 | Secteurs du rapport Villani | ✗ « Je ne sais pas » (rapport au 13e rang) | ✓ santé, écologie, transports-mobilités, défense-sécurité | Titre dans le texte vectorisé et BM25 |
 | 11 | Tour de France 2024 (hors corpus) | autre question à l'époque | ✓ « Je ne sais pas » | |
-| | Total | 3/10 | 6/10 (5/10 quand Q2 échoue) | |
+| | Total | 3/10 | 7/10 (6/10 quand Q4 échoue) | |
 
-« Première évaluation » : recherche vectorielle seule, passages de 600 caractères, règlement sur l'IA absent du corpus à cause d'un PDF mal étiqueté, pas de règle contre les réponses sans source. « Maintenant » : corpus corrigé, titre dans le texte vectorisé, recherche hybride, passages de 1 000 caractères, règle anti-réponse non sourcée. Les deux colonnes sont notées avec le même barème. Deux corrections du barème ont été faites après lecture des sources et valent pour les deux colonnes : le rapport de l'article 112 (p. 3) est accepté pour Q2, et Q10 attend « écologie », le mot du rapport Villani, au lieu d'« environnement ».
+« Première évaluation » : recherche vectorielle seule, passages de 600 caractères, règlement sur l'IA absent du corpus à cause d'un PDF mal étiqueté, pas de règle contre les réponses sans source. « Maintenant » : corpus corrigé, titre dans le texte vectorisé, recherche hybride, découpage récursif corrigé (passages de 600 caractères au plus), règle anti-réponse non sourcée. Les deux colonnes sont notées avec le même barème. Deux corrections du barème ont été faites après lecture des sources et valent pour les deux colonnes : le rapport de l'article 112 (p. 3) est accepté pour Q2, et Q10 attend « écologie », le mot du rapport Villani, au lieu d'« environnement ».
 
-Le LLM ne donne pas toujours la même réponse, même à température 0,1. Sur 6 exécutions de la configuration retenue, le score a été 5, 5, 5, 6, 6 et 5 sur 10. Seule Q2 change d'une fois à l'autre.
+Le LLM ne donne pas toujours la même réponse, même à température 0,1. Sur 6 exécutions de la configuration retenue, le score a été 6, 7, 7, 6, 6 et 7 sur 10. Seule Q4 change d'une fois à l'autre. Avec l'ancienne configuration (passages de 1 000 caractères), il était de 5, 5, 5, 6, 6 et 5.
 
 ### Comparaison des découpages
 
@@ -283,13 +283,13 @@ Le bon document ne suffit pas : un rapport de 300 pages peut être retrouvé par
 | Configuration | Passages | Longueur moyenne | Coupés en milieu de phrase | Vecteurs doc@5 | Vecteurs réponse@5 | Vecteurs MRR | Hybride doc@5 | Hybride réponse@5 | Hybride MRR |
 |---|---|---|---|---|---|---|---|---|---|
 | recursif:300:50 | 22 506 | 226 | 31,4 % | 0,90 | 0,60 | 0,40 | 1,00 | 0,60 | 0,40 |
-| recursif:600:100 | 11 374 | 447 | 13,2 % | 1,00 | 0,60 | 0,50 | 1,00 | 0,80 | 0,62 |
-| recursif:1000:150 (retenue) | 6 914 | 737 | 15,2 % | 1,00 | 0,70 | 0,45 | 1,00 | 0,80 | 0,53 |
+| recursif:600:100 (retenue) | 11 374 | 447 | 13,2 % | 1,00 | 0,60 | 0,50 | 1,00 | 0,80 | 0,62 |
+| recursif:1000:150 | 6 914 | 737 | 15,2 % | 1,00 | 0,70 | 0,45 | 1,00 | 0,80 | 0,53 |
 | fixe:600:100 | 10 478 | 559 | 88,4 % | 0,90 | 0,60 | 0,42 | 1,00 | 0,80 | 0,61 |
 
 ![Comparaison des découpages](docs/img/comparaison_chunking.png)
 
-La recherche hybride trouve la réponse plus souvent que les vecteurs seuls, sauf avec les passages de 300 caractères. Elle rattrape surtout les termes exacts : le rapport Villani (Q10) et la liste du Conseil d'État (Q8). Les passages de 300 caractères coupent les listes et les phrases et donnent les plus mauvais scores. Trois configurations font jeu égal à 0,80 en hybride. Le découpage fixe coupe 88 % des passages au milieu d'une phrase, ce qui gêne la lecture par le LLM. Entre 600 et 1 000 caractères, le détail par question départage : 600 trouve Q5 au premier rang mais perd Q8, dont la liste de 7 principes ne tient plus dans le Top-5 ; 1 000 fait l'inverse. `recursif:1000:150` est retenue. Sur 10 questions, un écart de 0,10 représente une seule question : ces chiffres orientent le choix sans le démontrer.
+La recherche hybride trouve la réponse plus souvent que les vecteurs seuls, sauf avec les passages de 300 caractères. Elle rattrape surtout les termes exacts : le rapport Villani (Q10) et la liste du Conseil d'État (Q8). Les passages de 300 caractères coupent les listes et les phrases et donnent les plus mauvais scores. Trois configurations font jeu égal à 0,80 en hybride. Le découpage fixe coupe 88 % des passages au milieu d'une phrase, ce qui gêne la lecture par le LLM. Entre 600 et 1 000 caractères, le détail par question départage : 600 trouve Q5 au premier rang mais perd Q8, dont la liste de 7 principes ne tient plus dans le Top-5 ; 1 000 fait l'inverse. `recursif:600:100` est retenue : elle a le meilleur MRR (0,62), et l'évaluation complète avec le LLM lui donne 6 ou 7/10, contre 5 ou 6/10 pour `recursif:1000:150`, avec des réponses un peu plus rapides (prompt plus court). Sur 10 questions, un écart de 0,10 représente une seule question : ces chiffres orientent le choix sans le démontrer.
 
 ## Tests
 
@@ -311,20 +311,22 @@ Le test de taille maximale a trouvé un vrai défaut : la reprise du chevaucheme
 
 ## Limites
 
-Temps de réponse. Sur un portable sans GPU, une réponse prend 70 à 85 secondes. La recherche n'en prend que 0,03 (8 secondes à la première question, le temps de charger le modèle d'embedding et l'index BM25) : presque tout le temps part dans la génération. Sur la machine de test, un serveur à 4 cœurs, la moyenne tombe à 6,6 secondes. L'interface affiche le temps écoulé pour que l'attente ne passe pas pour une panne.
+Temps de réponse. Sur un portable sans GPU, une réponse prend 70 à 85 secondes. La recherche n'en prend que 0,03 (8 secondes à la première question, le temps de charger le modèle d'embedding et l'index BM25) : presque tout le temps part dans la génération. Sur la machine de test, un serveur à 4 cœurs, la moyenne tombe à 5 secondes environ. L'interface affiche le temps écoulé pour que l'attente ne passe pas pour une panne.
 
-Modèle de 3 milliards de paramètres. Les quatre échecs restants viennent de lui ou de la recherche dans un texte très long. Pour Q4 et Q9, l'information est dans les passages mais le modèle ne la reprend pas, ou ne cite pas sa source. Pour Q2, il oublie la citation une fois sur deux. Un modèle de 7B (`NEUROLEX_LLM=mistral`) reste à essayer, avec un temps de réponse plus long.
+Modèle de 3 milliards de paramètres. Deux des échecs restants viennent de lui. Pour Q2, la réponse est juste mais attribuée au mauvais document. Pour Q4, la date est juste mais la source citée change d'une exécution à l'autre. Un modèle de 7B (`NEUROLEX_LLM=mistral`) reste à essayer, avec un temps de réponse plus long.
 
-Q3 et Q5, dans le règlement sur l'IA (587 passages). Pour Q3, le passage de la page 116 (amende de 35 millions d'euros ou 7 % du chiffre d'affaires) arrive 2e côté vecteurs, mais 54e côté BM25. Comme il n'est pas dans les 30 candidats BM25, il ne reçoit que la moitié du score RRF et sort du Top-5. Pour Q5, l'en-tête du règlement qui cite « 2026/1744 » arrive 16e en vecteurs et 32e en BM25. Plusieurs réglages simples ont été évalués, avec plusieurs exécutions chacun :
+Q8 et la taille des passages. Le Conseil d'État énonce ses sept principes sous forme de liste, page 98 de son rapport. Avec des passages de 600 caractères, la liste est coupée en deux : le passage retrouvé s'arrête après le sixième principe, et le septième (« autonomie stratégique ») ouvre le passage suivant, qui n'arrive pas dans le Top-5. Le modèle cite donc correctement six principes sur sept. Avec 1 000 caractères, la liste tenait dans un seul passage et Q8 réussissait, mais Q5 échouait (voir ci-dessous). C'est la limite de tout découpage de taille fixe : une liste ou un tableau plus long qu'un passage est toujours coupé. Pistes : découper sur la structure du document (titres, listes numérotées), ou ajouter au contexte le passage qui suit chaque passage trouvé.
+
+Q3, dans le règlement sur l'IA (970 passages). Le passage de la page 116 (amende de 35 millions d'euros ou 7 % du chiffre d'affaires) arrive 1er côté vecteurs, mais 35e côté BM25. Comme il n'est pas dans les 30 candidats BM25, il ne reçoit que la moitié du score RRF et sort du Top-5. Avant le choix des passages de 600 caractères, plusieurs réglages ont été évalués avec des passages de 1 000 caractères, avec plusieurs exécutions chacun :
 
 | Réglage | Scores sur 10 | Q3 et Q5 | Temps moyen par réponse (machine de test) |
 |---|---|---|---|
-| Retenu : 30 candidats, K = 5 | 5, 5, 5, 6, 6, 5 | Non retrouvées | 6,6 s |
-| 50 candidats | 6, 6, 6, 5, 6, 6 | Q5 retrouvée, puis mal reprise par le LLM | comparable (K = 5) |
-| 100 candidats, poids BM25 0,5, K = 8 | 7, 6, 7, 7, 7, 6 | Toutes deux retrouvées, puis mal reprises | 12,9 s |
-| Passages de 600 caractères | 6, 7, 7, 6 | Q5 corrigée, mais Q8 perdue à chaque fois | 4,3 s |
+| 1 000 caractères, 30 candidats, K = 5 (ancienne configuration) | 5, 5, 5, 6, 6, 5 | Non retrouvées | 6,6 s |
+| 1 000 caractères, 50 candidats | 6, 6, 6, 5, 6, 6 | Q5 retrouvée, puis mal reprise par le LLM | comparable (K = 5) |
+| 1 000 caractères, 100 candidats, poids BM25 0,5, K = 8 | 7, 6, 7, 7, 7, 6 | Toutes deux retrouvées, puis mal reprises | 12,9 s |
+| 600 caractères, 30 candidats, K = 5 (retenue) | 6, 7, 7, 6, 6, 7 | Q5 corrigée, Q3 non retrouvée, Q8 perdue | 4,3 à 5,8 s |
 
-Aucun réglage ne corrige Q3 et Q5 sans en faire perdre une autre ou sans doubler le temps de réponse. Quand le bon passage arrive dans le contexte, le modèle 3B répond « Je ne sais pas » ou ne donne qu'une partie de l'amende (35 millions sans les 7 %, ou l'inverse). La configuration de départ est donc gardée. Les autres se testent sans toucher au code, par exemple `NEUROLEX_HYBRIDE_CANDIDATS=100 NEUROLEX_BM25_POIDS=0.5 NEUROLEX_TOP_K=8`, ou `NEUROLEX_CHUNK_TAILLE=600 NEUROLEX_CHUNK_CHEVAUCHEMENT=100` suivi d'une réindexation. Une piste non essayée : ajouter le titre de l'article de loi (« Article 99 - Sanctions ») au texte vectorisé de chaque passage du règlement, comme on l'a fait pour le titre du document.
+Quand le passage de l'amende arrive dans le contexte (troisième ligne), le modèle 3B ne donne qu'une partie du montant (35 millions sans les 7 %, ou l'inverse). Les autres réglages se testent sans toucher au code, par exemple `NEUROLEX_HYBRIDE_CANDIDATS=100 NEUROLEX_BM25_POIDS=0.5 NEUROLEX_TOP_K=8`. Une piste non essayée : ajouter le titre de l'article de loi (« Article 99 - Sanctions ») au texte vectorisé de chaque passage du règlement, comme on l'a fait pour le titre du document.
 
 Seulement 10 questions. Une question vaut 10 points de pourcentage, et le score varie déjà d'une question entre deux exécutions. Les comparaisons de ce README donnent donc une tendance. Pour départager deux réglages proches, il faudrait un jeu de 50 questions ou plus.
 

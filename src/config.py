@@ -10,8 +10,8 @@ CHROMA_DIR = ROOT / "data" / "chroma"
 
 # Étape 3 : découpage
 CHUNK_STRATEGIE = os.getenv("NEUROLEX_CHUNK_STRATEGIE", "recursif")
-CHUNK_TAILLE = int(os.getenv("NEUROLEX_CHUNK_TAILLE", "1000"))
-CHUNK_CHEVAUCHEMENT = int(os.getenv("NEUROLEX_CHUNK_CHEVAUCHEMENT", "150"))
+CHUNK_TAILLE = int(os.getenv("NEUROLEX_CHUNK_TAILLE", "600"))
+CHUNK_CHEVAUCHEMENT = int(os.getenv("NEUROLEX_CHUNK_CHEVAUCHEMENT", "100"))
 CHUNK_MIN = 50
 
 # Étape 3 : modèle d'embedding
