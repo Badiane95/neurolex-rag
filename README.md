@@ -105,7 +105,7 @@ Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU. Il faut environ 4,5 Go sur
 8. Facultatif : vérifier l'installation et mesurer la qualité.
 
    ```bash
-   python -m pytest              # 35 tests, 3 secondes, sans modèle ni Ollama
+   python -m pytest              # 36 tests, 3 secondes, sans modèle ni Ollama
    python src/evaluer_rag.py     # 11 questions de validation -> data/processed/evaluation_rag.md
    ```
 
@@ -236,6 +236,7 @@ Ce que montrent les graphiques :
 - Les passages font 472 caractères en médiane, pour une cible de 600. 90 % font moins de 579 caractères et 13 % moins de 300 (fins de section, pages HTML courtes).
 - 98 % des passages sont en français, avec 5 documents anglais sur 40.
 - Les mots les plus fréquents, hors mots vides, sont « données » (4 268 occurrences), « systèmes » (3 956), « droit », « intelligence » et « modèles ». Les gros rapports pèsent lourd dans ces comptes : « algorithmes » (1 064) n'apparaît que dans 16 documents. Les pluriels simples sont regroupés avec le singulier. Le chevauchement compte certains mots deux fois, de la même façon pour tous.
+- Thématiques par document (7 thématiques définies dans `analyse.py` avec des mots-clés en français et en anglais, comptés pour 1 000 mots de chaque document) : sur l'ensemble du corpus, la gouvernance (2,6 occurrences pour 1 000 mots) et l'éthique (2,2) dominent, et les sanctions sont le thème le plus rare (0,7). Chaque document spécialisé a un profil net (27,9 pour les données personnelles dans l'article Wikipédia sur le RGPD, 11,2 pour l'éthique dans la recommandation de l'UNESCO, 10,3 pour la propriété intellectuelle dans le rapport du Sénat sur la création), alors que les rapports généraux parlent de tout un peu (Villani 4,0, Conseil d'État 6,5) et que les pages très courtes donnent des valeurs instables (98 mots pour une page CNIL, d'où le nombre de mots affiché au survol).
 - Le dernier graphique compare, question par question, la première évaluation et la dernière.
 
 Chaque format garde la même couleur dans tous les graphiques. La palette a été vérifiée pour les daltoniens avec un script de validation (écart minimal de 9,1 entre couleurs voisines en protanopie). Les parts du camembert portent leur nom et leur pourcentage, et les cases de l'évaluation portent ✓ ou ✗, pour ne pas dépendre de la couleur seule.
@@ -297,7 +298,7 @@ La recherche hybride trouve la réponse plus souvent que les vecteurs seuls, sau
 python -m pytest
 ```
 
-35 tests dans `tests/`, en 3 secondes, sans télécharger de modèle ni appeler Ollama. Un faux modèle d'embedding (sac de mots haché) et un faux LLM remplacent les vrais par `monkeypatch`, et la base Chroma est créée dans un dossier temporaire.
+36 tests dans `tests/`, en 3 secondes, sans télécharger de modèle ni appeler Ollama. Un faux modèle d'embedding (sac de mots haché) et un faux LLM remplacent les vrais par `monkeypatch`, et la base Chroma est créée dans un dossier temporaire.
 
 | Fichier | Ce qui est vérifié |
 |---|---|
@@ -306,6 +307,7 @@ python -m pytest
 | `test_hybride.py` | Tokenisation, BM25 sur un mot exact, fusion RRF avec et sans poids, filtre par format |
 | `test_rag.py` | Sources citées, règle « Je ne sais pas » (sans citation, citation seule, numéro inexistant), base vide, prompt numéroté |
 | `test_api.py` | Routes `/index`, `/stats`, `/search`, `/chat`, erreurs 404, 422 et 503 |
+| `test_analyse.py` | Calcul des thématiques pour 1 000 mots et tri des documents |
 
 Le test de taille maximale a trouvé un vrai défaut : la reprise du chevauchement pouvait faire dépasser la taille cible (jusqu'à 1 130 caractères pour 1 000). Le découpage a été corrigé et le corpus réindexé.
 

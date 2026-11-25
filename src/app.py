@@ -154,6 +154,8 @@ def poser(question, k, format_choisi):
 COULEUR_FORMAT = {"pdf": "#2a78d6", "html": "#eb6834", "docx": "#1baf7a", "txt": "#eda100"}
 COULEUR_LANGUE = {"fr": "#2a78d6", "en": "#eb6834"}
 COULEUR_SERIE = "#1D4E89"       # graphiques à une seule série : couleur principale de l'interface
+# Thématiques : les 7 premières couleurs de la même palette, dans l'ordre validé (couleurs voisines distinctes)
+COULEURS_THEMES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6"]
 ENCRE, ENCRE_2, GRILLE = "#1F2328", "#52514e", "#e1e0d9"
 STATUT = {"OK": ("#0ca30c", "✓"), "recherche": ("#d03b3b", "✗"), "génération": ("#ec835a", "✗"),
           "échec": ("#7a7974", "✗"), "sans objet": ("#d6d4cc", "–")}
@@ -171,6 +173,7 @@ def donnees_analyse():
         "formats": analyse.par_format(passages), "documents": analyse.par_document(passages),
         "tailles": analyse.tailles(passages), "nb_caracteres": passages["nb_caracteres"].tolist(),
         "mots": analyse.mots_cles(passages, 20), "langues": analyse.langues(passages),
+        "thematiques": analyse.thematiques(passages),
         "evaluation": ev, "score_avant": analyse.score(ev, "avant"), "score_apres": analyse.score(ev, "apres"),
     }
 
@@ -250,6 +253,22 @@ def figure_tailles(nb_caracteres, tailles):
     fig.update_xaxes(title_text="caractères par passage", title_font_color=ENCRE_2, showgrid=False)
     fig.update_yaxes(title_text="passages", title_font_color=ENCRE_2)
     return mise_en_forme(fig, 300)
+
+
+def figure_thematiques(t):
+    fig = go.Figure()
+    for theme, couleur in zip(analyse.THEMATIQUES, COULEURS_THEMES):
+        fig.add_bar(y=t["doc_id"], x=t[theme], orientation="h", name=theme,
+                    marker=dict(color=couleur, line=dict(color="#FAFAF7", width=1)),
+                    customdata=list(zip(t["titre"], t["nb_mots"])),
+                    hovertemplate="%{customdata[0]}<br>" + theme + " : %{x:.1f} pour 1 000 mots"
+                                  "<br>(%{customdata[1]} mots)<extra></extra>")
+    fig.update_layout(barmode="stack")
+    fig.update_yaxes(categoryorder="array", categoryarray=t["doc_id"][::-1].tolist(),
+                     tickfont=dict(size=11), showgrid=False)
+    fig.update_xaxes(title_text="occurrences pour 1 000 mots", title_font_color=ENCRE_2)
+    fig = mise_en_forme(fig, 22 * len(t) + 110, legende=True)
+    return fig.update_layout(bargap=0.3, legend=dict(traceorder="normal"))
 
 
 def figure_mots(mots):
@@ -336,6 +355,16 @@ def afficher_analyse():
     st.subheader("Mots les plus fréquents")
     st.caption("Hors mots vides français et anglais, pluriels regroupés. Le survol donne le nombre de documents.")
     tracer(figure_mots(d["mots"]))
+
+    st.subheader("Thématiques par document")
+    t = d["thematiques"]
+    st.caption("Occurrences des mots-clés de chaque thématique (français et anglais) pour 1 000 mots du document, "
+               "documents triés par total. Survoler une barre pour le titre et la taille du document : "
+               "sur les pages très courtes, quelques mots suffisent à faire monter les valeurs.")
+    tracer(figure_thematiques(t))
+    with st.expander("Tableau des thématiques"):
+        colonnes = ["doc_id", "nb_mots"] + list(analyse.THEMATIQUES)
+        st.dataframe(t[colonnes].round(1), hide_index=True, width="stretch")
 
     st.subheader("Évaluation, question par question")
     if not total_apres:

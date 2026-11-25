@@ -26,6 +26,34 @@ EVAL_APRES = config.PROCESSED / "evaluation_rag.json"
 QUESTIONS = config.ROOT / "data" / "questions_validation.json"
 FORMATS = ["pdf", "html", "docx", "txt"]
 
+# Thématiques du corpus : expressions régulières en français et en anglais, cherchées en minuscules.
+# Un mot compté dans une thématique n'est compté qu'une fois (pas de recouvrement entre les listes).
+THEMATIQUES = {
+    "Classification des risques": [
+        r"haut risque", r"high[- ]risk", r"risques? inacceptables?", r"unacceptable risk", r"risques? limités?",
+        r"limited risk", r"risques? minimal", r"minimal risk", r"niveaux? de risque", r"pratiques? interdites?",
+        r"prohibited (ai )?practices?", r"approche (fondée )?sur les risques", r"risk[- ]based"],
+    "Données personnelles et RGPD": [
+        r"données personnelles", r"données à caractère personnel", r"personal data", r"\brgpd\b", r"\bgdpr\b",
+        r"vie privée", r"privacy", r"protection des données", r"data protection", r"consentement", r"\bconsent\b"],
+    "Sanctions": [
+        r"\bsanctions?\b", r"\bamendes?\b", r"\bfines?\b", r"pénalités?", r"\bpenalt(y|ies)\b", r"infractions?",
+        r"\binfringements?\b", r"non-conformité", r"non-compliance"],
+    "Éthique": [
+        r"éthiques?", r"\bethic(s|al)?\b", r"équité", r"fairness", r"discriminations?", r"\bbiais\b", r"\bbias(es)?\b",
+        r"droits fondamentaux", r"fundamental rights", r"droits de l'homme", r"human rights", r"dignité", r"\bdignity\b", r"digne de confiance", r"trustworthy"],
+    "Gouvernance et autorités": [
+        r"autorités?", r"\bauthorit(y|ies)\b", r"gouvernance", r"governance", r"bureau de l'ia", r"ai office",
+        r"surveillance du marché", r"market surveillance", r"régulateurs?", r"\bregulators?\b"],
+    "IA générative": [
+        r"génératives?", r"\bgenerative\b", r"modèles? de fondation", r"foundation models?", r"usage général",
+        r"general[- ]purpose", r"\bgpai\b", r"\bllms?\b", r"modèles? de langage", r"language models?", r"chatgpt",
+        r"deepfakes?", r"hypertrucages?"],
+    "Propriété intellectuelle et création": [
+        r"droits? d'auteur", r"copyright", r"propriété intellectuelle", r"intellectual property", r"ayants droit",
+        r"\bœuvres?\b", r"créateurs?", r"artistes?", r"\bartists?\b", r"fouille de textes", r"text and data mining"],
+}
+
 MOTS_VIDES = set("""
 a à afin ai aie aient ainsi alors après assez au aucun aucune aujourd auprès aussi autre autres aux avaient avait
 avant avec avoir ayant bien c ça car ce ceci cela celle celles celui cependant certain certaines certains ces cet
@@ -109,6 +137,23 @@ def mots_cles(passages, n=20):
                          for m, f in frequences.most_common(n)])
 
 
+def thematiques(passages):
+    """Pour chaque document : occurrences de chaque thématique pour 1 000 mots."""
+    motifs = {nom: re.compile("|".join(liste)) for nom, liste in THEMATIQUES.items()}
+    lignes = []
+    for doc_id, groupe in passages.groupby("doc_id"):
+        texte = " ".join(groupe["texte"]).lower().replace("’", "'")
+        nb_mots = len(texte.split())
+        ligne = {"doc_id": doc_id, "format": groupe["format"].iloc[0], "titre": groupe["titre"].iloc[0],
+                 "nb_mots": nb_mots}
+        for nom, motif in motifs.items():
+            ligne[nom] = 1000 * len(motif.findall(texte)) / nb_mots
+        lignes.append(ligne)
+    t = pd.DataFrame(lignes)
+    t["total"] = t[list(THEMATIQUES)].sum(axis=1)
+    return t.sort_values("total", ascending=False).reset_index(drop=True)
+
+
 def langues(passages):
     t = passages.groupby("langue").agg(documents=("doc_id", "nunique"), passages=("doc_id", "size"))
     return t.sort_values("documents", ascending=False).reset_index()
@@ -152,6 +197,7 @@ def main():
     print(par_document(passages)[["doc_id", "format", "passages"]].to_string(index=False), "\n")
     print("Tailles :", tailles(passages), "\n")
     print(mots_cles(passages).to_string(index=False), "\n")
+    print(thematiques(passages)[["doc_id", "total"] + list(THEMATIQUES)].round(1).to_string(index=False), "\n")
     ev = evaluation()
     print(ev[["id", "avant", "apres", "cause_apres"]].to_string(index=False))
     print("Score avant : {}/{}, après : {}/{}".format(*score(ev, "avant"), *score(ev, "apres")))
