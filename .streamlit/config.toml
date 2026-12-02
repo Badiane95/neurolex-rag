@@ -1,9 +1,10 @@
-# Thème de l'interface NeuroLex : papier clair, bleu institutionnel, titres en serif.
+# Thème de base de NeuroLex. Les couleurs clair / sombre sont appliquées par src/interface.py (variables CSS) ;
+# ici, l'accent bronze sert aux widgets natifs (interrupteur, curseur) dans les deux thèmes.
 # Polices système uniquement : rien n'est téléchargé (projet 100 % local).
 
 [theme]
 base = "light"
-primaryColor = "#1D4E89"
+primaryColor = "#B07A12"
 backgroundColor = "#FAFAF7"
 secondaryBackgroundColor = "#F0EEE8"
 textColor = "#1F2328"
@@ -12,7 +13,7 @@ borderColor = "#DCD9D0"
 showWidgetBorder = true
 baseRadius = "small"
 font = "sans-serif"
-headingFont = "serif"
+headingFont = "sans-serif"
 blueColor = "#1D4E89"
 greenColor = "#2E7D4F"
 

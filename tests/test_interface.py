@@ -15,6 +15,13 @@ def test_contraste_des_deux_themes():
                 assert ratio >= 4.5, f"{nom} : {texte} sur {fond} = {ratio:.2f}"
 
 
+def test_contraste_des_messages_d_etat():
+    for nom, t in interface.THEMES.items():
+        for type_ in ["erreur", "alerte", "succes", "info"]:
+            ratio = interface.contraste(t[f"{type_}_texte"], t[f"{type_}_fond"])
+            assert ratio >= 4.5, f"{nom} : {type_} = {ratio:.2f}"
+
+
 def test_contraste_connu():
     assert round(interface.contraste("#000000", "#FFFFFF"), 1) == 21.0
 
