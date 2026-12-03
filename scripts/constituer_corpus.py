@@ -71,7 +71,9 @@ SOURCES = [
          url="https://www.vie-publique.fr/files/rapport/pdf/184000159.pdf"),
     dict(id="fr_conseil_etat_ia_action_publique_2022", fmt="pdf", src="pdf", lic=LIC_FR,
          titre="Conseil d'État - IA et action publique : construire la confiance, servir la performance (2022)",
-         url="https://medias.vie-publique.fr/data_storage_s3/rapport/pdf/288900.pdf"),
+         url="https://medias.vie-publique.fr/data_storage_s3/rapport/pdf/288900.pdf",
+         # lien affiché dans le chat : medias.vie-publique.fr ne répond pas sur certains réseaux
+         page="https://www.conseil-etat.fr/publications-colloques/etudes/intelligence-artificielle-et-action-publique-construire-la-confiance-servir-la-performance"),
     dict(id="fr_an_audition_commission_ia_2024", fmt="pdf", src="pdf", lic=LIC_FR,
          titre="OPECST - Audition des co-présidents de la Commission de l'IA (26 mars 2024)",
          url="https://questions.assemblee-nationale.fr/dyn/16/comptes-rendus/ots/l16ots2324188_compte-rendu.pdf"),
@@ -364,6 +366,7 @@ def main():
             "titre": s["titre"],
             "url": s.get("url"),
             "url_pdf_converti": s.get("url_pdf"),
+            "url_page": s.get("page"),
             "langue": s.get("lang", "fr"),
             "format": s["fmt"],
             "format_origine": s["src"] if s["src"] != "wiki" else "wikipedia-api",
