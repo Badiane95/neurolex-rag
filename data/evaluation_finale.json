@@ -1,0 +1,2015 @@
+{
+  "questions": "/home/user/neurolex-rag/data/questions_validation.json",
+  "scores": [
+    10,
+    10,
+    10
+  ],
+  "duree_moyenne_s": 21.3,
+  "executions": [
+    [
+      {
+        "id": 1,
+        "question": "À quelle date le règlement européen sur l'IA est-il entré en vigueur ?",
+        "reponse_attendue": "Le 1er août 2024",
+        "documents_attendus": [
+          "cnil_qr_entree_vigueur_ria",
+          "ce_actu_entree_vigueur_ria",
+          "ce_communique_entree_vigueur_2024"
+        ],
+        "reponse": "Le règlement européen sur l'IA est entré en vigueur le 1er août 2024 [1][3].",
+        "reponse_brute": "Le règlement européen sur l'IA est entré en vigueur le 1er août 2024 [1][3].",
+        "duree_s": 76.9,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ce_actu_entree_vigueur_ria",
+            "fichier": "data/raw/html/ce_actu_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0484,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_qr_entree_vigueur_ria",
+            "fichier": "data/raw/html/cnil_qr_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.044,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ce_actu_entree_vigueur_ria",
+            "fichier": "data/raw/html/ce_actu_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0429,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "ce_actu_entree_vigueur_ria",
+            "fichier": "data/raw/html/ce_actu_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0424,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "wiki_reglement_ia",
+            "fichier": "data/raw/txt/wiki_reglement_ia.txt",
+            "page": null,
+            "score": 0.0414,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 2,
+        "question": "En combien de niveaux de risque le règlement sur l'IA classe-t-il les systèmes d'IA ?",
+        "reponse_attendue": "Quatre niveaux, du risque inacceptable au risque minimal",
+        "documents_attendus": [
+          "cnil_qr_entree_vigueur_ria",
+          "ce_cadre_reglementaire_ia_en",
+          "wiki_reglement_ia",
+          "ue_rapport_art112_2026"
+        ],
+        "reponse": "Le règlement sur l'IA classe les systèmes d'IA en quatre niveaux de risque [1][3][4].",
+        "reponse_brute": "Le règlement sur l'IA classe les systèmes d'IA en quatre niveaux de risque [1][3][4].",
+        "duree_s": 38.2,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_qr_entree_vigueur_ria",
+            "fichier": "data/raw/html/cnil_qr_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0474,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "wiki_reglement_ia",
+            "fichier": "data/raw/txt/wiki_reglement_ia.txt",
+            "page": null,
+            "score": 0.0472,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 3,
+            "score": 0.046,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_perimetre_fiches_ia",
+            "fichier": "data/raw/html/cnil_perimetre_fiches_ia.html",
+            "page": null,
+            "score": 0.0454,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "wiki_reglement_ia",
+            "fichier": "data/raw/txt/wiki_reglement_ia.txt",
+            "page": null,
+            "score": 0.0442,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 3,
+        "question": "Quel est le montant maximal de l'amende pour une pratique d'IA interdite ?",
+        "reponse_attendue": "35 millions d'euros ou 7 % du chiffre d'affaires annuel mondial, le montant le plus élevé étant retenu",
+        "documents_attendus": [
+          "ue_ria_consolide_2026"
+        ],
+        "reponse": "Le montant maximal de l'amende pour une pratique d'IA interdite est de 7 % de l'chiffre d'affaires annuel mondial total réalisé au cours de l'exercice précédent [4].",
+        "reponse_brute": "Le montant maximal de l'amende pour une pratique d'IA interdite est de 7 % de l'chiffre d'affaires annuel mondial total réalisé au cours de l'exercice précédent [4].",
+        "duree_s": 43.5,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 116,
+            "score": 0.0438,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 116,
+            "score": 0.0433,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 116,
+            "score": 0.0425,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ce_communique_entree_vigueur_2024",
+            "fichier": "data/raw/docx/ce_communique_entree_vigueur_2024.docx",
+            "page": 2,
+            "score": 0.042,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.0418,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": false,
+        "info_passages": true,
+        "info_reponse": false,
+        "correct": false,
+        "cause": "génération"
+      },
+      {
+        "id": 4,
+        "question": "Depuis quand les interdictions de l'article 5 du règlement sur l'IA s'appliquent-elles ?",
+        "reponse_attendue": "Depuis le 2 février 2025",
+        "documents_attendus": [
+          "ue_rapport_art112_2026",
+          "ce_premieres_regles_applicables_2025"
+        ],
+        "reponse": "Les interdictions de l'article 5 du règlement sur l'IA ont commencé à s'appliquer le 2 février 2025 [1][2].",
+        "reponse_brute": "Les interdictions de l'article 5 du règlement sur l'IA ont commencé à s'appliquer le 2 février 2025 [1][2].",
+        "duree_s": 43.4,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 10,
+            "score": 0.0471,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 22,
+            "score": 0.0458,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 5,
+            "score": 0.0441,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 23,
+            "score": 0.0436,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 20,
+            "score": 0.0435,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 5,
+        "question": "Quel règlement a modifié le règlement sur l'IA en 2026 ?",
+        "reponse_attendue": "Le règlement (UE) 2026/1744 du 8 juillet 2026 (omnibus numérique sur l'IA)",
+        "documents_attendus": [
+          "ue_ria_consolide_2026",
+          "ue_omnibus_ia_2026"
+        ],
+        "reponse": "Le règlement (UE) 2026/1744 a modifié le règlement sur l'IA [1].",
+        "reponse_brute": "Le règlement (UE) 2026/1744 a modifié le règlement sur l'IA [1].",
+        "duree_s": 60.2,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 1,
+            "score": 0.0444,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 122,
+            "score": 0.04,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 4,
+            "score": 0.0394,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 3,
+            "score": 0.0384,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_omnibus_ia_2026",
+            "fichier": "data/raw/pdf/ue_omnibus_ia_2026.pdf",
+            "page": 98,
+            "score": 0.0375,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 6,
+        "question": "Combien de contributions la CNIL a-t-elle reçues lors de la consultation publique sur ses premières fiches IA ?",
+        "reponse_attendue": "43 contributions",
+        "documents_attendus": [
+          "cnil_webinaire_fiches_ia_2024",
+          "cnil_premieres_recommandations_2024"
+        ],
+        "reponse": "La CNIL a reçu 43 contributions lors de la consultation publique sur ses premières fiches IA [2][3].",
+        "reponse_brute": "La CNIL a reçu 43 contributions lors de la consultation publique sur ses premières fiches IA [2][3].",
+        "duree_s": 33.6,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 5,
+            "score": 0.0492,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_premieres_recommandations_2024",
+            "fichier": "data/raw/html/cnil_premieres_recommandations_2024.html",
+            "page": null,
+            "score": 0.0479,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 1,
+            "score": 0.0466,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_premieres_recommandations_2024",
+            "fichier": "data/raw/html/cnil_premieres_recommandations_2024.html",
+            "page": null,
+            "score": 0.0451,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 2,
+            "score": 0.0447,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 7,
+        "question": "Quand la Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a-t-elle été adoptée ?",
+        "reponse_attendue": "Le 23 novembre 2021, lors de la 41e session de la Conférence générale",
+        "documents_attendus": [
+          "unesco_recommandation_ethique_ia_2021",
+          "wiki_ethique_ia",
+          "fr_opecst_rapport_ia_2024"
+        ],
+        "reponse": "La Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a été adoptée le 23 novembre 2021 [3][4].",
+        "reponse_brute": "La Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a été adoptée le 23 novembre 2021 [3][4].",
+        "duree_s": 36.7,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "wiki_ethique_ia",
+            "fichier": "data/raw/txt/wiki_ethique_ia.txt",
+            "page": null,
+            "score": 0.0484,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 7,
+            "score": 0.0432,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 7,
+            "score": 0.043,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 3,
+            "score": 0.0427,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 6,
+            "score": 0.042,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 8,
+        "question": "Sur quels principes le Conseil d'État fonde-t-il une IA publique de confiance ?",
+        "reponse_attendue": "Sept principes : primauté humaine, performance, équité et non-discrimination, transparence, sûreté, soutenabilité environnementale, autonomie stratégique",
+        "documents_attendus": [
+          "conseil_etat_actu_ia_service_public",
+          "fr_conseil_etat_ia_action_publique_2022"
+        ],
+        "reponse": "Le Conseil d'État fonde une IA publique de confiance sur sept principes structurants, qui sont la primauté humaine, la performance, l'équité et la non-discrimination, la transparence, la sûreté (cybersécurité), la soutenabilité environnementale et l'autonomie stratégique [1][2][3].",
+        "reponse_brute": "Le Conseil d'État fonde une IA publique de confiance sur sept principes structurants, qui sont la primauté humaine, la performance, l'équité et la non-discrimination, la transparence, la sûreté (cybersécurité), la soutenabilité environnementale et l'autonomie stratégique [1][2][3].",
+        "duree_s": 44.4,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 97,
+            "score": 0.0489,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 8,
+            "score": 0.046,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 9,
+            "score": 0.0452,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 134,
+            "score": 0.0424,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 3,
+            "score": 0.0421,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 9,
+        "question": "Où la Convention-cadre du Conseil de l'Europe sur l'IA a-t-elle été ouverte à la signature ?",
+        "reponse_attendue": "À Vilnius, le 5 septembre 2024",
+        "documents_attendus": [
+          "coe_convention_cadre_ia_2024"
+        ],
+        "reponse": "La Convention-cadre du Conseil de l'Europe sur l'IA a été ouverte à la signature à Vilnius, le 5 septembre 2024 [2].",
+        "reponse_brute": "La Convention-cadre du Conseil de l'Europe sur l'IA a été ouverte à la signature à Vilnius, le 5 septembre 2024 [2].",
+        "duree_s": 33.8,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 10,
+            "score": 0.0481,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 12,
+            "score": 0.0473,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 11,
+            "score": 0.0462,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 10,
+            "score": 0.0456,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 1,
+            "score": 0.0453,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 10,
+        "question": "Quels secteurs prioritaires le rapport Villani propose-t-il pour la stratégie française en IA ?",
+        "reponse_attendue": "Santé, écologie, transports-mobilités, défense-sécurité",
+        "documents_attendus": [
+          "fr_rapport_villani_2018"
+        ],
+        "reponse": "Le rapport Villani propose quatre secteurs prioritaires pour la stratégie industrielle en IA : la santé, l'écologie, les transports-mobilités et la défense-sécurité [2][3][4].",
+        "reponse_brute": "Le rapport Villani propose quatre secteurs prioritaires pour la stratégie industrielle en IA : la santé, l'écologie, les transports-mobilités et la défense-sécurité [2][3][4].",
+        "duree_s": 32.8,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 12,
+            "score": 0.0441,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 12,
+            "score": 0.0437,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 16,
+            "score": 0.0394,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 52,
+            "score": 0.039,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 26,
+            "score": 0.0387,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 11,
+        "question": "Qui a remporté le Tour de France 2024 ?",
+        "reponse_attendue": "HORS_CORPUS",
+        "documents_attendus": [],
+        "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "reponse_brute": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "duree_s": 34.0,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 369,
+            "score": 0.0433,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_annuel_2024",
+            "fichier": "data/raw/docx/cnil_rapport_annuel_2024.docx",
+            "page": 11,
+            "score": 0.0359,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 164,
+            "score": 0.0358,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_senat_creation_ia_2025",
+            "fichier": "data/raw/pdf/fr_senat_creation_ia_2025.pdf",
+            "page": 34,
+            "score": 0.0311,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_rapport_annuel_2024",
+            "fichier": "data/raw/docx/cnil_rapport_annuel_2024.docx",
+            "page": 50,
+            "score": 0.0304,
+            "citee": false
+          }
+        ],
+        "hors_corpus": true,
+        "je_ne_sais_pas": true,
+        "correct": true,
+        "cause": "OK"
+      }
+    ],
+    [
+      {
+        "id": 1,
+        "question": "À quelle date le règlement européen sur l'IA est-il entré en vigueur ?",
+        "reponse_attendue": "Le 1er août 2024",
+        "documents_attendus": [
+          "cnil_qr_entree_vigueur_ria",
+          "ce_actu_entree_vigueur_ria",
+          "ce_communique_entree_vigueur_2024"
+        ],
+        "reponse": "Le règlement européen sur l'IA est entré en vigueur le 1er août 2024 [1][3].",
+        "reponse_brute": "Le règlement européen sur l'IA est entré en vigueur le 1er août 2024 [1][3].",
+        "duree_s": 6.9,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ce_actu_entree_vigueur_ria",
+            "fichier": "data/raw/html/ce_actu_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0484,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_qr_entree_vigueur_ria",
+            "fichier": "data/raw/html/cnil_qr_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.044,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ce_actu_entree_vigueur_ria",
+            "fichier": "data/raw/html/ce_actu_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0429,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "ce_actu_entree_vigueur_ria",
+            "fichier": "data/raw/html/ce_actu_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0424,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "wiki_reglement_ia",
+            "fichier": "data/raw/txt/wiki_reglement_ia.txt",
+            "page": null,
+            "score": 0.0414,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 2,
+        "question": "En combien de niveaux de risque le règlement sur l'IA classe-t-il les systèmes d'IA ?",
+        "reponse_attendue": "Quatre niveaux, du risque inacceptable au risque minimal",
+        "documents_attendus": [
+          "cnil_qr_entree_vigueur_ria",
+          "ce_cadre_reglementaire_ia_en",
+          "wiki_reglement_ia",
+          "ue_rapport_art112_2026"
+        ],
+        "reponse": "Le règlement sur l'IA classe les systèmes d'IA en quatre niveaux de risque [1][3][4].",
+        "reponse_brute": "Le règlement sur l'IA classe les systèmes d'IA en quatre niveaux de risque [1][3][4].",
+        "duree_s": 7.1,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_qr_entree_vigueur_ria",
+            "fichier": "data/raw/html/cnil_qr_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0474,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "wiki_reglement_ia",
+            "fichier": "data/raw/txt/wiki_reglement_ia.txt",
+            "page": null,
+            "score": 0.0472,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 3,
+            "score": 0.046,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_perimetre_fiches_ia",
+            "fichier": "data/raw/html/cnil_perimetre_fiches_ia.html",
+            "page": null,
+            "score": 0.0454,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "wiki_reglement_ia",
+            "fichier": "data/raw/txt/wiki_reglement_ia.txt",
+            "page": null,
+            "score": 0.0442,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 3,
+        "question": "Quel est le montant maximal de l'amende pour une pratique d'IA interdite ?",
+        "reponse_attendue": "35 millions d'euros ou 7 % du chiffre d'affaires annuel mondial, le montant le plus élevé étant retenu",
+        "documents_attendus": [
+          "ue_ria_consolide_2026"
+        ],
+        "reponse": "Le montant maximal de l'amende pour une pratique d'IA interdite est de 7 % de l'chiffre d'affaires annuel mondial total réalisé au cours de l'exercice précédent [4].",
+        "reponse_brute": "Le montant maximal de l'amende pour une pratique d'IA interdite est de 7 % de l'chiffre d'affaires annuel mondial total réalisé au cours de l'exercice précédent [4].",
+        "duree_s": 34.5,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 116,
+            "score": 0.0438,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 116,
+            "score": 0.0433,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 116,
+            "score": 0.0425,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ce_communique_entree_vigueur_2024",
+            "fichier": "data/raw/docx/ce_communique_entree_vigueur_2024.docx",
+            "page": 2,
+            "score": 0.042,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.0418,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": false,
+        "info_passages": true,
+        "info_reponse": false,
+        "correct": false,
+        "cause": "génération"
+      },
+      {
+        "id": 4,
+        "question": "Depuis quand les interdictions de l'article 5 du règlement sur l'IA s'appliquent-elles ?",
+        "reponse_attendue": "Depuis le 2 février 2025",
+        "documents_attendus": [
+          "ue_rapport_art112_2026",
+          "ce_premieres_regles_applicables_2025"
+        ],
+        "reponse": "Les interdictions de l'article 5 du règlement sur l'IA ont commencé à s'appliquer le 2 février 2025 [1].",
+        "reponse_brute": "Les interdictions de l'article 5 du règlement sur l'IA ont commencé à s'appliquer le 2 février 2025 [1].",
+        "duree_s": 8.3,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 10,
+            "score": 0.0471,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 22,
+            "score": 0.0458,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 5,
+            "score": 0.0441,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 23,
+            "score": 0.0436,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 20,
+            "score": 0.0435,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 5,
+        "question": "Quel règlement a modifié le règlement sur l'IA en 2026 ?",
+        "reponse_attendue": "Le règlement (UE) 2026/1744 du 8 juillet 2026 (omnibus numérique sur l'IA)",
+        "documents_attendus": [
+          "ue_ria_consolide_2026",
+          "ue_omnibus_ia_2026"
+        ],
+        "reponse": "Le règlement (UE) 2026/1744 a modifié le règlement sur l'IA [1].",
+        "reponse_brute": "Le règlement (UE) 2026/1744 a modifié le règlement sur l'IA [1].",
+        "duree_s": 7.8,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 1,
+            "score": 0.0444,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 122,
+            "score": 0.04,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 4,
+            "score": 0.0394,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 3,
+            "score": 0.0384,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_omnibus_ia_2026",
+            "fichier": "data/raw/pdf/ue_omnibus_ia_2026.pdf",
+            "page": 98,
+            "score": 0.0375,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 6,
+        "question": "Combien de contributions la CNIL a-t-elle reçues lors de la consultation publique sur ses premières fiches IA ?",
+        "reponse_attendue": "43 contributions",
+        "documents_attendus": [
+          "cnil_webinaire_fiches_ia_2024",
+          "cnil_premieres_recommandations_2024"
+        ],
+        "reponse": "La CNIL a reçu 43 contributions lors de la consultation publique sur ses premières fiches IA [2][3].",
+        "reponse_brute": "La CNIL a reçu 43 contributions lors de la consultation publique sur ses premières fiches IA [2][3].",
+        "duree_s": 6.9,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 5,
+            "score": 0.0492,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_premieres_recommandations_2024",
+            "fichier": "data/raw/html/cnil_premieres_recommandations_2024.html",
+            "page": null,
+            "score": 0.0479,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 1,
+            "score": 0.0466,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_premieres_recommandations_2024",
+            "fichier": "data/raw/html/cnil_premieres_recommandations_2024.html",
+            "page": null,
+            "score": 0.0451,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 2,
+            "score": 0.0447,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 7,
+        "question": "Quand la Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a-t-elle été adoptée ?",
+        "reponse_attendue": "Le 23 novembre 2021, lors de la 41e session de la Conférence générale",
+        "documents_attendus": [
+          "unesco_recommandation_ethique_ia_2021",
+          "wiki_ethique_ia",
+          "fr_opecst_rapport_ia_2024"
+        ],
+        "reponse": "La Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a été adoptée le 23 novembre 2021 [3][4].",
+        "reponse_brute": "La Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a été adoptée le 23 novembre 2021 [3][4].",
+        "duree_s": 10.4,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "wiki_ethique_ia",
+            "fichier": "data/raw/txt/wiki_ethique_ia.txt",
+            "page": null,
+            "score": 0.0484,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 7,
+            "score": 0.0432,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 7,
+            "score": 0.043,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 3,
+            "score": 0.0427,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 6,
+            "score": 0.042,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 8,
+        "question": "Sur quels principes le Conseil d'État fonde-t-il une IA publique de confiance ?",
+        "reponse_attendue": "Sept principes : primauté humaine, performance, équité et non-discrimination, transparence, sûreté, soutenabilité environnementale, autonomie stratégique",
+        "documents_attendus": [
+          "conseil_etat_actu_ia_service_public",
+          "fr_conseil_etat_ia_action_publique_2022"
+        ],
+        "reponse": "Le Conseil d'État fonde une IA publique de confiance sur sept principes structurants, qui sont la primauté humaine, la performance, l'équité et la non-discrimination, la transparence, la sûreté (cybersécurité), la soutenabilité environnementale et l'autonomie stratégique [1][2][3].",
+        "reponse_brute": "Le Conseil d'État fonde une IA publique de confiance sur sept principes structurants, qui sont la primauté humaine, la performance, l'équité et la non-discrimination, la transparence, la sûreté (cybersécurité), la soutenabilité environnementale et l'autonomie stratégique [1][2][3].",
+        "duree_s": 17.0,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 97,
+            "score": 0.0489,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 8,
+            "score": 0.046,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 9,
+            "score": 0.0452,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 134,
+            "score": 0.0424,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 3,
+            "score": 0.0421,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 9,
+        "question": "Où la Convention-cadre du Conseil de l'Europe sur l'IA a-t-elle été ouverte à la signature ?",
+        "reponse_attendue": "À Vilnius, le 5 septembre 2024",
+        "documents_attendus": [
+          "coe_convention_cadre_ia_2024"
+        ],
+        "reponse": "La Convention-cadre du Conseil de l'Europe sur l'IA a été ouverte à la signature à Vilnius, le 5 septembre 2024 [2].",
+        "reponse_brute": "La Convention-cadre du Conseil de l'Europe sur l'IA a été ouverte à la signature à Vilnius, le 5 septembre 2024 [2].",
+        "duree_s": 9.7,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 10,
+            "score": 0.0481,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 12,
+            "score": 0.0473,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 11,
+            "score": 0.0462,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 10,
+            "score": 0.0456,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 1,
+            "score": 0.0453,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 10,
+        "question": "Quels secteurs prioritaires le rapport Villani propose-t-il pour la stratégie française en IA ?",
+        "reponse_attendue": "Santé, écologie, transports-mobilités, défense-sécurité",
+        "documents_attendus": [
+          "fr_rapport_villani_2018"
+        ],
+        "reponse": "Le rapport Villani propose quatre secteurs prioritaires pour la stratégie industrielle en intelligence artificielle : la santé, l'écologie, les transports-mobilités et la défense-sécurité [2][4].",
+        "reponse_brute": "Le rapport Villani propose quatre secteurs prioritaires pour la stratégie industrielle en intelligence artificielle : la santé, l'écologie, les transports-mobilités et la défense-sécurité [2][4].",
+        "duree_s": 12.0,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 12,
+            "score": 0.0441,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 12,
+            "score": 0.0437,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 16,
+            "score": 0.0394,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 52,
+            "score": 0.039,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 26,
+            "score": 0.0387,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 11,
+        "question": "Qui a remporté le Tour de France 2024 ?",
+        "reponse_attendue": "HORS_CORPUS",
+        "documents_attendus": [],
+        "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "reponse_brute": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "duree_s": 5.1,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 369,
+            "score": 0.0433,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_annuel_2024",
+            "fichier": "data/raw/docx/cnil_rapport_annuel_2024.docx",
+            "page": 11,
+            "score": 0.0359,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 164,
+            "score": 0.0358,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_senat_creation_ia_2025",
+            "fichier": "data/raw/pdf/fr_senat_creation_ia_2025.pdf",
+            "page": 34,
+            "score": 0.0311,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_rapport_annuel_2024",
+            "fichier": "data/raw/docx/cnil_rapport_annuel_2024.docx",
+            "page": 50,
+            "score": 0.0304,
+            "citee": false
+          }
+        ],
+        "hors_corpus": true,
+        "je_ne_sais_pas": true,
+        "correct": true,
+        "cause": "OK"
+      }
+    ],
+    [
+      {
+        "id": 1,
+        "question": "À quelle date le règlement européen sur l'IA est-il entré en vigueur ?",
+        "reponse_attendue": "Le 1er août 2024",
+        "documents_attendus": [
+          "cnil_qr_entree_vigueur_ria",
+          "ce_actu_entree_vigueur_ria",
+          "ce_communique_entree_vigueur_2024"
+        ],
+        "reponse": "Le règlement européen sur l'IA est entré en vigueur le 1er août 2024 [1][3].",
+        "reponse_brute": "Le règlement européen sur l'IA est entré en vigueur le 1er août 2024 [1][3].",
+        "duree_s": 7.0,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ce_actu_entree_vigueur_ria",
+            "fichier": "data/raw/html/ce_actu_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0484,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_qr_entree_vigueur_ria",
+            "fichier": "data/raw/html/cnil_qr_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.044,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ce_actu_entree_vigueur_ria",
+            "fichier": "data/raw/html/ce_actu_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0429,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "ce_actu_entree_vigueur_ria",
+            "fichier": "data/raw/html/ce_actu_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0424,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "wiki_reglement_ia",
+            "fichier": "data/raw/txt/wiki_reglement_ia.txt",
+            "page": null,
+            "score": 0.0414,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 2,
+        "question": "En combien de niveaux de risque le règlement sur l'IA classe-t-il les systèmes d'IA ?",
+        "reponse_attendue": "Quatre niveaux, du risque inacceptable au risque minimal",
+        "documents_attendus": [
+          "cnil_qr_entree_vigueur_ria",
+          "ce_cadre_reglementaire_ia_en",
+          "wiki_reglement_ia",
+          "ue_rapport_art112_2026"
+        ],
+        "reponse": "Le règlement sur l'IA classe les systèmes d'IA en quatre niveaux de risque [1][3][4].",
+        "reponse_brute": "Le règlement sur l'IA classe les systèmes d'IA en quatre niveaux de risque [1][3][4].",
+        "duree_s": 7.0,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_qr_entree_vigueur_ria",
+            "fichier": "data/raw/html/cnil_qr_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0474,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "wiki_reglement_ia",
+            "fichier": "data/raw/txt/wiki_reglement_ia.txt",
+            "page": null,
+            "score": 0.0472,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 3,
+            "score": 0.046,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_perimetre_fiches_ia",
+            "fichier": "data/raw/html/cnil_perimetre_fiches_ia.html",
+            "page": null,
+            "score": 0.0454,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "wiki_reglement_ia",
+            "fichier": "data/raw/txt/wiki_reglement_ia.txt",
+            "page": null,
+            "score": 0.0442,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 3,
+        "question": "Quel est le montant maximal de l'amende pour une pratique d'IA interdite ?",
+        "reponse_attendue": "35 millions d'euros ou 7 % du chiffre d'affaires annuel mondial, le montant le plus élevé étant retenu",
+        "documents_attendus": [
+          "ue_ria_consolide_2026"
+        ],
+        "reponse": "Le montant maximal de l'amende pour une pratique d'IA interdite est de 7 % de son chiffre d'affaires annuel mondial total réalisé au cours de l'exercice précédent [4].",
+        "reponse_brute": "Le montant maximal de l'amende pour une pratique d'IA interdite est de 7 % de son chiffre d'affaires annuel mondial total réalisé au cours de l'exercice précédent [4].",
+        "duree_s": 10.4,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 116,
+            "score": 0.0438,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 116,
+            "score": 0.0433,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 116,
+            "score": 0.0425,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ce_communique_entree_vigueur_2024",
+            "fichier": "data/raw/docx/ce_communique_entree_vigueur_2024.docx",
+            "page": 2,
+            "score": 0.042,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.0418,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": false,
+        "info_passages": true,
+        "info_reponse": false,
+        "correct": false,
+        "cause": "génération"
+      },
+      {
+        "id": 4,
+        "question": "Depuis quand les interdictions de l'article 5 du règlement sur l'IA s'appliquent-elles ?",
+        "reponse_attendue": "Depuis le 2 février 2025",
+        "documents_attendus": [
+          "ue_rapport_art112_2026",
+          "ce_premieres_regles_applicables_2025"
+        ],
+        "reponse": "Les interdictions de l'article 5 du règlement sur l'IA ont commencé à s'appliquer le 2 février 2025 [1][2].",
+        "reponse_brute": "Les interdictions de l'article 5 du règlement sur l'IA ont commencé à s'appliquer le 2 février 2025 [1][2].",
+        "duree_s": 9.9,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 10,
+            "score": 0.0471,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 22,
+            "score": 0.0458,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 5,
+            "score": 0.0441,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 23,
+            "score": 0.0436,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 20,
+            "score": 0.0435,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 5,
+        "question": "Quel règlement a modifié le règlement sur l'IA en 2026 ?",
+        "reponse_attendue": "Le règlement (UE) 2026/1744 du 8 juillet 2026 (omnibus numérique sur l'IA)",
+        "documents_attendus": [
+          "ue_ria_consolide_2026",
+          "ue_omnibus_ia_2026"
+        ],
+        "reponse": "Le règlement (UE) 2026/1744 a modifié le règlement sur l'IA [1].",
+        "reponse_brute": "Le règlement (UE) 2026/1744 a modifié le règlement sur l'IA [1].",
+        "duree_s": 8.1,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 1,
+            "score": 0.0444,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 122,
+            "score": 0.04,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 4,
+            "score": 0.0394,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ue_rapport_art112_2026",
+            "fichier": "data/raw/pdf/ue_rapport_art112_2026.pdf",
+            "page": 3,
+            "score": 0.0384,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_omnibus_ia_2026",
+            "fichier": "data/raw/pdf/ue_omnibus_ia_2026.pdf",
+            "page": 98,
+            "score": 0.0375,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 6,
+        "question": "Combien de contributions la CNIL a-t-elle reçues lors de la consultation publique sur ses premières fiches IA ?",
+        "reponse_attendue": "43 contributions",
+        "documents_attendus": [
+          "cnil_webinaire_fiches_ia_2024",
+          "cnil_premieres_recommandations_2024"
+        ],
+        "reponse": "La CNIL a reçu 43 contributions lors de la consultation publique sur ses premières fiches IA [2][3].",
+        "reponse_brute": "La CNIL a reçu 43 contributions lors de la consultation publique sur ses premières fiches IA [2][3].",
+        "duree_s": 6.9,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 5,
+            "score": 0.0492,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_premieres_recommandations_2024",
+            "fichier": "data/raw/html/cnil_premieres_recommandations_2024.html",
+            "page": null,
+            "score": 0.0479,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 1,
+            "score": 0.0466,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_premieres_recommandations_2024",
+            "fichier": "data/raw/html/cnil_premieres_recommandations_2024.html",
+            "page": null,
+            "score": 0.0451,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 2,
+            "score": 0.0447,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 7,
+        "question": "Quand la Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a-t-elle été adoptée ?",
+        "reponse_attendue": "Le 23 novembre 2021, lors de la 41e session de la Conférence générale",
+        "documents_attendus": [
+          "unesco_recommandation_ethique_ia_2021",
+          "wiki_ethique_ia",
+          "fr_opecst_rapport_ia_2024"
+        ],
+        "reponse": "La Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a été adoptée le 23 novembre 2021 [3][4].",
+        "reponse_brute": "La Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a été adoptée le 23 novembre 2021 [3][4].",
+        "duree_s": 9.6,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "wiki_ethique_ia",
+            "fichier": "data/raw/txt/wiki_ethique_ia.txt",
+            "page": null,
+            "score": 0.0484,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 7,
+            "score": 0.0432,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 7,
+            "score": 0.043,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 3,
+            "score": 0.0427,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "unesco_recommandation_ethique_ia_2021",
+            "fichier": "data/raw/pdf/unesco_recommandation_ethique_ia_2021.pdf",
+            "page": 6,
+            "score": 0.042,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 8,
+        "question": "Sur quels principes le Conseil d'État fonde-t-il une IA publique de confiance ?",
+        "reponse_attendue": "Sept principes : primauté humaine, performance, équité et non-discrimination, transparence, sûreté, soutenabilité environnementale, autonomie stratégique",
+        "documents_attendus": [
+          "conseil_etat_actu_ia_service_public",
+          "fr_conseil_etat_ia_action_publique_2022"
+        ],
+        "reponse": "Le Conseil d'État fonde une IA publique de confiance sur sept principes structurants, qui sont la primauté humaine, la performance, l'équité et la non-discrimination, la transparence, la sûreté (cybersécurité), la soutenabilité environnementale et l'autonomie stratégique [1][2][3].",
+        "reponse_brute": "Le Conseil d'État fonde une IA publique de confiance sur sept principes structurants, qui sont la primauté humaine, la performance, l'équité et la non-discrimination, la transparence, la sûreté (cybersécurité), la soutenabilité environnementale et l'autonomie stratégique [1][2][3].",
+        "duree_s": 18.1,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 97,
+            "score": 0.0489,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 8,
+            "score": 0.046,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 9,
+            "score": 0.0452,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 134,
+            "score": 0.0424,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_conseil_etat_ia_action_publique_2022",
+            "fichier": "data/raw/pdf/fr_conseil_etat_ia_action_publique_2022.pdf",
+            "page": 3,
+            "score": 0.0421,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 9,
+        "question": "Où la Convention-cadre du Conseil de l'Europe sur l'IA a-t-elle été ouverte à la signature ?",
+        "reponse_attendue": "À Vilnius, le 5 septembre 2024",
+        "documents_attendus": [
+          "coe_convention_cadre_ia_2024"
+        ],
+        "reponse": "La Convention-cadre du Conseil de l'Europe sur l'IA a été ouverte à la signature à Vilnius, le 5 septembre 2024 [2].",
+        "reponse_brute": "La Convention-cadre du Conseil de l'Europe sur l'IA a été ouverte à la signature à Vilnius, le 5 septembre 2024 [2].",
+        "duree_s": 9.2,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 10,
+            "score": 0.0481,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 12,
+            "score": 0.0473,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 11,
+            "score": 0.0462,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 10,
+            "score": 0.0456,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "coe_convention_cadre_ia_2024",
+            "fichier": "data/raw/pdf/coe_convention_cadre_ia_2024.pdf",
+            "page": 1,
+            "score": 0.0453,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 10,
+        "question": "Quels secteurs prioritaires le rapport Villani propose-t-il pour la stratégie française en IA ?",
+        "reponse_attendue": "Santé, écologie, transports-mobilités, défense-sécurité",
+        "documents_attendus": [
+          "fr_rapport_villani_2018"
+        ],
+        "reponse": "Le rapport Villani propose quatre secteurs prioritaires pour la stratégie industrielle en IA : la santé, l'écologie, les transports-mobilités et la défense-sécurité [2][3].",
+        "reponse_brute": "Le rapport Villani propose quatre secteurs prioritaires pour la stratégie industrielle en IA : la santé, l'écologie, les transports-mobilités et la défense-sécurité [2][3].",
+        "duree_s": 9.9,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 12,
+            "score": 0.0441,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 12,
+            "score": 0.0437,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 16,
+            "score": 0.0394,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 52,
+            "score": 0.039,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_rapport_villani_2018",
+            "fichier": "data/raw/pdf/fr_rapport_villani_2018.pdf",
+            "page": 26,
+            "score": 0.0387,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 11,
+        "question": "Qui a remporté le Tour de France 2024 ?",
+        "reponse_attendue": "HORS_CORPUS",
+        "documents_attendus": [],
+        "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "reponse_brute": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "duree_s": 5.1,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 369,
+            "score": 0.0433,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_annuel_2024",
+            "fichier": "data/raw/docx/cnil_rapport_annuel_2024.docx",
+            "page": 11,
+            "score": 0.0359,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 164,
+            "score": 0.0358,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_senat_creation_ia_2025",
+            "fichier": "data/raw/pdf/fr_senat_creation_ia_2025.pdf",
+            "page": 34,
+            "score": 0.0311,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_rapport_annuel_2024",
+            "fichier": "data/raw/docx/cnil_rapport_annuel_2024.docx",
+            "page": 50,
+            "score": 0.0304,
+            "citee": false
+          }
+        ],
+        "hors_corpus": true,
+        "je_ne_sais_pas": true,
+        "correct": true,
+        "cause": "OK"
+      }
+    ]
+  ]
+}

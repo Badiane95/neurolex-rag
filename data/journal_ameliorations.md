@@ -23,6 +23,7 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | K | F avec gemma2:9b (questions fragiles) | 3/4 ×3 (Q3 rate) | 2/2 ×3 | 9,6 / 10,0 | non (Q3 identique au 7B, 12,2 Go) |
 | L | F avec mistral-nemo 12B (questions fragiles) | 4/4 ×3 | 1/2 ×3 (test Q5 : « Je ne sais pas ») | 10,6 / 7,9 | non (test en baisse) |
 | M | F avec llama3.1:8b (questions fragiles) | 4/4, 3/4, 3/4 (Q3 instable) | 2/2 ×3 | 10,2 / 16,1 | non (Q3 instable, 16 s en test) |
+| **Final** | Configuration F par défaut dans `config.py`, après les corrections de la revue de code (plage de pages des voisins, contrôle du modèle de la collection) | **10/11, 10/11, 10/11** | **10/10, 10/10, 10/10** | 10,3 / 12,7 | **retenue** |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.

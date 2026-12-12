@@ -107,7 +107,7 @@ Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU, et sous Windows (PowerShel
 8. Facultatif : vérifier l'installation et mesurer la qualité.
 
    ```bash
-   python -m pytest              # 74 tests, 4 secondes, sans modèle ni Ollama
+   python -m pytest              # 84 tests, 3 secondes, sans modèle ni Ollama
    python src/evaluer_rag.py --repetitions 3                                 # validation -> data/processed/evaluation_rag.md
    python src/evaluer_rag.py --questions data/questions_test.json --repetitions 3   # jeu de test
    ```
@@ -224,7 +224,7 @@ Les modèles ont été comparés avec la même recherche (e5-base), 3 exécution
 | LLM | Questions fragiles | Temps par question | RAM | Pour | Contre |
 |---|---|---|---|---|---|
 | qwen2.5:3b (ancien) | – (validation complète 7/11) | 8 à 10 s | 2 Go | 1,9 Go, rapide | Recopie mal les noms (« Aion » pour « Aghion »), oublie la moitié d'un montant, répond « Je ne sais pas » quand le contexte s'allonge |
-| qwen2.5:7b (retenu) | 5/6 (Q3 rate) | 9,5 à 11,5 s | 5,5 Go | Validation 10/11 et test 10/10 sur 3 exécutions ; dans le budget de 12 s de la démo | Q3 : cite le communiqué au lieu du règlement (voir [Limites](#limites)) |
+| qwen2.5:7b (retenu) | 5/6 (Q3 rate) | 10 à 13 s | 5,5 Go | Validation 10/11 et test 10/10 sur 3 exécutions ; proche du budget de 12 s de la démo | Q3 : cite le communiqué au lieu du règlement (voir [Limites](#limites)) |
 | qwen2.5:14b | 5/6 (test Q5 rate) | 25 s | 11,3 Go | Corrige Q3 | Donne « article 56 » au lieu de 53 au test, deux fois plus lent |
 | gemma2:9b | 5/6 (Q3 rate) | 10 s | 12,2 Go | Même qualité que le 7B ailleurs | Même erreur que le 7B sur Q3, deux fois plus de RAM |
 | mistral-nemo (12B) | 5/6 (test Q5 rate) | 8 à 10,5 s | 8,9 Go | Corrige Q3 | Répond « Je ne sais pas » à la question 5 du test alors que la réponse est dans le contexte |
@@ -278,9 +278,9 @@ Objectif : monter le score de validation de façon stable (3 exécutions de suit
 
 | | Départ (qwen2.5:3b, e5-small, hybride 30 candidats) | Configuration retenue |
 |---|---|---|
-| Validation (11 questions, dont 1 hors corpus) | 8, 7, 8 | FINAL_VAL |
-| Test (10 questions) | 8, 8, 8 | FINAL_TEST |
-| Temps moyen par question (4 cœurs, sans GPU) | 5,8 s | 9,6 s en validation, 11,5 s en test |
+| Validation (11 questions, dont 1 hors corpus) | 8, 7, 8 | 10, 10, 10 |
+| Test (10 questions) | 8, 8, 8 | 10, 10, 10 |
+| Temps moyen par question (4 cœurs, sans GPU) | 5,8 s | 10,3 s en validation, 12,7 s en test |
 
 ![Avant / après](docs/img/evaluation_avant_apres.png)
 
@@ -352,7 +352,7 @@ La recherche hybride trouve la réponse plus souvent que les vecteurs seuls, sau
 python -m pytest
 ```
 
-74 tests dans `tests/`, en 4 secondes, sans télécharger de modèle ni appeler Ollama. Un faux modèle d'embedding (sac de mots haché), un faux reranker et un faux LLM remplacent les vrais par `monkeypatch`, et la base Chroma est créée dans un dossier temporaire. `conftest.py` désactive par défaut le reranker, les passages voisins et la relance, que chaque test active quand il les vérifie.
+84 tests dans `tests/`, en 3 secondes, sans télécharger de modèle ni appeler Ollama. Un faux modèle d'embedding (sac de mots haché), un faux reranker et un faux LLM remplacent les vrais par `monkeypatch`, et la base Chroma est créée dans un dossier temporaire. `conftest.py` désactive par défaut le reranker, les passages voisins et la relance, que chaque test active quand il les vérifie.
 
 | Fichier | Ce qui est vérifié |
 |---|---|
@@ -369,7 +369,7 @@ Le test de taille maximale a trouvé un vrai défaut : la reprise du chevaucheme
 
 ## Limites
 
-Temps de réponse. Sur la machine de test (serveur à 4 cœurs, sans GPU), une réponse prend 9,5 à 11,5 secondes avec qwen2.5:7b, dans le budget de 10 à 12 s fixé pour la démo. La première question est plus lente (environ 30 s) : il faut charger le modèle d'embedding, le reranker et l'index BM25. Sur un portable moins puissant, il faut compter plus. Sur une machine avec moins de 8 Go de RAM, on peut revenir au 3B (`NEUROLEX_LLM=qwen2.5:3b`, 2 Go de RAM), au prix d'environ 3 questions de validation (7/11 au lieu de 10/11 avec la même recherche). L'interface affiche le temps écoulé pour que l'attente ne passe pas pour une panne.
+Temps de réponse. Sur la machine de test (serveur à 4 cœurs, sans GPU), une réponse prend 10 à 13 secondes avec qwen2.5:7b (10,3 s en moyenne sur la validation, 12,7 s sur le test, dont les questions appellent des réponses plus longues) : à la limite haute du budget de 10 à 12 s fixé pour la démo. La première question est plus lente (environ 30 s) : il faut charger le modèle d'embedding, le reranker et l'index BM25. Sur un portable moins puissant, il faut compter plus. Sur une machine avec moins de 8 Go de RAM, on peut revenir au 3B (`NEUROLEX_LLM=qwen2.5:3b`, 2 Go de RAM), au prix d'environ 3 questions de validation (7/11 au lieu de 10/11 avec la même recherche). L'interface affiche le temps écoulé pour que l'attente ne passe pas pour une panne.
 
 Q3, échec de génération du 7B. Question : « Quel est le montant maximal de l'amende pour une pratique d'IA interdite ? ». Réponse attendue : 35 millions d'euros ou 7 % du chiffre d'affaires annuel mondial. La recherche fait son travail : le passage [2] du contexte est l'article 99, paragraphe 3, du règlement (page 116) : « Le non-respect de l'interdiction des pratiques en matière d'IA visées à l'article 5 fait l'objet d'amendes administratives pouvant aller jusqu'à 35 000 000 EUR ou, si l'auteur de l'infraction est une entreprise, jusqu'à 7 % de son chiffre d'affaires annuel mondial total ». Le passage [4] est le communiqué de la Commission : « Ces amendes pourraient aller jusqu'à 7 % du chiffre d'affaires annuel mondial pour les violations relatives aux applications d'IA interdites ». Sur les 3 exécutions, qwen2.5:7b répond « 7 % [...] [4] » : il suit le communiqué, dont la formulation est plus proche de la question, et oublie les 35 millions. Ce qui a été essayé sans succès : une règle de prompt « texte juridique avant communiqué » (aucun effet), placer les textes juridiques et rapports officiels en tête du contexte (`NEUROLEX_ORDRE_SOURCES=1`, aucun effet : le règlement était déjà en tête), et quatre autres modèles. Ceux qui corrigent Q3 (qwen2.5:14b, mistral-nemo, llama3.1:8b une fois sur trois) font tous perdre une question du jeu de test ou dépassent le budget de temps. Aucune règle propre à cette question n'a été ajoutée.
 

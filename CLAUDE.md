@@ -46,7 +46,7 @@ reranker `mmarco-mMiniLMv2-L12-H384-v1` en 3e classement RRF, voisins des 2 prem
 - `data/questions_test.json` : 10 autres questions, servent seulement à vérifier qu'un changement ne fait pas baisser le score.
 - Une réponse est correcte si elle contient l'information attendue ET cite un document attendu.
 - `python src/evaluer_rag.py --repetitions 3` (validation) ; `--questions data/questions_test.json` pour le test ; `--ids` pour un sous-ensemble.
-- Scores (3 exécutions) : départ 8, 7, 8 /11 et test 8/10 ; configuration retenue 10/11 ×3 et test 10/10 ×3, environ 10 s par question sur 4 cœurs.
+- Scores (3 exécutions) : départ 8, 7, 8 /11 et test 8/10 ; configuration retenue 10/11 ×3 et test 10/10 ×3, 10,3 s (validation) et 12,7 s (test) par question sur 4 cœurs.
 - Limite connue : Q3 (le 7B cite le communiqué [4], « 7 % », au lieu de l'article 99 §3 du règlement [2], présent dans le contexte).
 - Journal des essais : `data/journal_ameliorations.md` ; diagnostic : `data/diagnostic_echecs.md`.
 - Règle : rien de codé pour une question précise ; un changement n'est gardé que s'il ne fait pas baisser le test.
