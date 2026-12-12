@@ -16,6 +16,7 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | D | C avec qwen2.5:7b | 7/11, 7/11, 7/11 | 10/10, 10/10, 10/10 | 15,2 / 13,4 | en attente (décision sur Q6) |
 | E | D + Q6 corrigée + règles 6 (répondre exactement) et 7 (sources officielles avant Wikipédia), e5-small | 9/11, 9/11, 9/11 | à refaire (coupé) | contaminé** | en cours |
 | F | E avec multilingual-e5-base (collection `neurolex_e5base`) | 10/11, 10/11, 10/11 | 10/10, 10/10, 10/10 | 9,6 / 11,5 | candidate |
+| G | E avec bge-m3 (collection `neurolex_bgem3`) | 9/11, 9/11, 9/11 | 10/10, 10/10, 10/10 | 9,9 / 10,6 | non (Q2 retombe sur « cinq », indexation 3 fois plus longue) |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.
@@ -59,6 +60,12 @@ Q2, Q4 et Q9 passent désormais : Q4 trouve « 2 février 2025 » (rapport art. 
 Reste Q3 (génération, ×3) : la réponse cite le communiqué de la Commission ([4], « jusqu'à 7 % ») au lieu de
 l'article 99 §3 du règlement ([2], « 35 000 000 EUR ou 7 % »), présent dans le contexte. Même schéma que Q2 :
 une source secondaire préférée au texte officiel.
+
+## Piste G : bge-m3 + 7B
+
+Recherche seule : les 19 questions ont l'information et un bon passage dans le contexte (Q4 : rang vecteurs 2).
+Mais validation 9/11 ×3 : Q2 (« cinq niveaux », Wikipédia) et Q3 (communiqué au lieu du règlement), toutes deux
+en génération. Test 10/10 ×3. e5-base est retenu : meilleur score, indexation 15 min au lieu de 52, base plus légère.
 
 ## Détail
 
