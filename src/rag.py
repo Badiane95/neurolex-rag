@@ -17,6 +17,7 @@ Usage :
     python src/rag.py "Quel est le montant maximal de l'amende pour une pratique interdite ?"
 """
 
+import json
 import re
 import sys
 import time
@@ -58,6 +59,24 @@ def rechercher(question, k=None, filtre=None):
     if config.RECHERCHE_HYBRIDE:
         return hybride.rechercher(question, vecteur, k or config.TOP_K, filtre)
     return vectorstore.rechercher(vecteur, k or config.TOP_K, filtre)
+
+
+SOURCES_PRIORITAIRES = ("texte_juridique", "rapport_officiel")
+_types = None
+
+
+def types_sources():
+    """Type de chaque document (data/types_sources.json) : texte_juridique, rapport_officiel, communique..."""
+    global _types
+    if _types is None:
+        _types = json.loads(config.TYPES_SOURCES.read_text(encoding="utf-8")) if config.TYPES_SOURCES.exists() else {}
+    return _types
+
+
+def ordonner_par_source(passages):
+    """Textes juridiques et rapports officiels d'abord ; ordre de la recherche conservé dans chaque groupe."""
+    types = types_sources()
+    return sorted(passages, key=lambda p: types.get(p["doc_id"]) not in SOURCES_PRIORITAIRES)
 
 
 def construire_contexte(passages):
@@ -146,6 +165,8 @@ def repondre(question, k=None, modele=None, filtre=None):
     if not passages:
         return {"question": question, "reponse": REPONSE_INCONNUE, "sources": [],
                 "erreur": "base vide : lance l'indexation (POST /index)"}
+    if config.ORDRE_SOURCES:
+        passages = ordonner_par_source(passages)
 
     messages = construire_messages(question, passages)
     reponse_brute = appeler_ollama(messages, modele)

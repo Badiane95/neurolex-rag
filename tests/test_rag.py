@@ -161,3 +161,26 @@ def test_prompt_privilegie_les_sources_officielles():
 
 def test_prompt_demande_de_repondre_exactement_a_la_question():
     assert "exactement à la question" in rag.PROMPT_SYSTEME
+
+
+def test_ordonner_par_source_met_les_textes_officiels_en_premier(monkeypatch):
+    monkeypatch.setattr(rag, "types_sources", lambda: {
+        "loi": "texte_juridique", "rapport": "rapport_officiel", "com": "communique", "wiki": "encyclopedie"})
+    passages = [{"doc_id": d} for d in ["wiki", "com", "loi", "inconnu", "rapport", "com"]]
+    ordre = [p["doc_id"] for p in rag.ordonner_par_source(passages)]
+    assert ordre == ["loi", "rapport", "wiki", "com", "inconnu", "com"]
+
+
+def test_repondre_numerote_les_passages_dans_l_ordre_des_sources(monkeypatch):
+    monkeypatch.setattr(config, "ORDRE_SOURCES", True)
+    monkeypatch.setattr(rag, "types_sources", lambda: {"loi": "texte_juridique", "com": "communique"})
+    monkeypatch.setattr(rag, "rechercher", lambda *a, **k: [
+        {"doc_id": "com", "texte": "sept pour cent", "titre": "C", "fichier": "c.docx", "page": 2, "format": "docx",
+         "url": "", "score": 0.5},
+        {"doc_id": "loi", "texte": "trente-cinq millions", "titre": "L", "fichier": "l.pdf", "page": 116,
+         "format": "pdf", "url": "", "score": 0.4}])
+    vus = []
+    monkeypatch.setattr(rag, "appeler_ollama", lambda messages, modele=None: vus.append(messages) or "Réponse [1].")
+    r = rag.repondre("question ?")
+    assert vus[0][1]["content"].index("trente-cinq") < vus[0][1]["content"].index("sept pour cent")
+    assert r["sources"][0]["fichier"] == "l.pdf"

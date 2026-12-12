@@ -31,6 +31,10 @@ LLM_TEMPERATURE = float(os.getenv("NEUROLEX_LLM_TEMPERATURE", "0.1"))
 REGENERER_SANS_CITATION = os.getenv("NEUROLEX_REGENERER_SANS_CITATION", "0") == "1"
 # 1 = après génération, une citation qui n'appuie pas sa phrase est recalée sur le bon passage (rag.verifier_citations)
 VERIFIER_CITATIONS = os.getenv("NEUROLEX_VERIFIER_CITATIONS", "0") == "1"
+# 1 = dans le prompt, les passages des textes juridiques et rapports officiels passent en premier
+# (mêmes passages retenus, seul l'ordre change ; types dans data/types_sources.json)
+ORDRE_SOURCES = os.getenv("NEUROLEX_ORDRE_SOURCES", "0") == "1"
+TYPES_SOURCES = ROOT / "data" / "types_sources.json"
 LLM_SEED = int(os.getenv("NEUROLEX_LLM_SEED", "")) if os.getenv("NEUROLEX_LLM_SEED", "") else None
 
 # Étape 5 : recherche hybride BM25 + vecteurs, fusion RRF (NEUROLEX_HYBRIDE=0 : vecteurs seuls)
