@@ -1,0 +1,346 @@
+{
+ "description": "État de départ : 3 exécutions de src/evaluer_rag.py sans modification du code (branche amelioration-rag, commit de main d3c253a)",
+ "executions": [
+  [
+   {
+    "id": 1,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 157.7,
+    "reponse": "Le règlement européen sur l'IA est entré en vigueur le 1er août 2024 [1][4][5].",
+    "cites": [
+     "ce_actu_entree_vigueur_ria",
+     "ce_actu_entree_vigueur_ria",
+     "ce_communique_entree_vigueur_2024"
+    ]
+   },
+   {
+    "id": 2,
+    "correct": false,
+    "cause": "génération",
+    "duree_s": 14.2,
+    "reponse": "Le règlement sur l'IA classe les systèmes d'IA en quatre niveaux de risque. [3]",
+    "cites": [
+     "ue_ria_consolide_2026"
+    ]
+   },
+   {
+    "id": 3,
+    "correct": false,
+    "cause": "recherche",
+    "duree_s": 12.9,
+    "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+    "cites": []
+   },
+   {
+    "id": 4,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 15.8,
+    "reponse": "Les interdictions de l'article 5 du règlement sur l'IA s'appliquent depuis le 2 février 2025 [1][3].",
+    "cites": [
+     "ue_rapport_art112_2026",
+     "ue_rapport_art112_2026"
+    ]
+   },
+   {
+    "id": 5,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 14.3,
+    "reponse": "Règlement (UE) 2026/1744 du Parlement européen et du Conseil du 8 juillet 2026 a modifié le règlement sur l'IA [1].",
+    "cites": [
+     "ue_ria_consolide_2026"
+    ]
+   },
+   {
+    "id": 6,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 12.8,
+    "reponse": "La CNIL a reçues 43 contributions lors de la consultation publique sur ses premières fiches IA [1][2].",
+    "cites": [
+     "cnil_webinaire_fiches_ia_2024",
+     "cnil_premieres_recommandations_2024"
+    ]
+   },
+   {
+    "id": 7,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 12.6,
+    "reponse": "La Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a été adoptée le 23 novembre 2021 [1].",
+    "cites": [
+     "wiki_ethique_ia"
+    ]
+   },
+   {
+    "id": 8,
+    "correct": false,
+    "cause": "recherche",
+    "duree_s": 20.5,
+    "reponse": "Le Conseil d'État fonde une IA publique de confiance sur les principes suivants :\n\n1. La primauté humaine [1][3]\n2. La performance [1]\n3. L'équité et la non-discrimination [1]\n4. La transparence [1]\n5. La sûreté (cybersécurité) [1]\n6. La soutenabilité environnementale [1]",
+    "cites": [
+     "fr_conseil_etat_ia_action_publique_2022",
+     "fr_conseil_etat_ia_action_publique_2022"
+    ]
+   },
+   {
+    "id": 9,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 14.9,
+    "reponse": "La Convention-cadre du Conseil de l'Europe sur l'IA a été ouverte à la signature à Vilnius [2].",
+    "cites": [
+     "coe_convention_cadre_ia_2024"
+    ]
+   },
+   {
+    "id": 10,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 13.2,
+    "reponse": "Le rapport Villani propose les secteurs prioritaires suivants pour la stratégie française en IA : santé, écologie, transports-mobilités et défense-sécurité [4][5].",
+    "cites": [
+     "fr_rapport_villani_2018",
+     "fr_rapport_villani_2018"
+    ]
+   },
+   {
+    "id": 11,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 9.8,
+    "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+    "cites": []
+   }
+  ],
+  [
+   {
+    "id": 1,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 14.6,
+    "reponse": "Le règlement européen sur l'IA est entré en vigueur le 1er août 2024 [1][4][5].",
+    "cites": [
+     "ce_actu_entree_vigueur_ria",
+     "ce_actu_entree_vigueur_ria",
+     "ce_communique_entree_vigueur_2024"
+    ]
+   },
+   {
+    "id": 2,
+    "correct": false,
+    "cause": "génération",
+    "duree_s": 2.9,
+    "reponse": "Le règlement sur l'IA classe les systèmes d'IA en quatre niveaux de risque. [3]",
+    "cites": [
+     "ue_ria_consolide_2026"
+    ]
+   },
+   {
+    "id": 3,
+    "correct": false,
+    "cause": "recherche",
+    "duree_s": 11.5,
+    "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+    "cites": []
+   },
+   {
+    "id": 4,
+    "correct": false,
+    "cause": "génération",
+    "duree_s": 3.8,
+    "reponse": "Les interdictions de l'article 5 du règlement sur l'IA s'appliquent depuis le 2 février 2025 [2].",
+    "cites": [
+     "ue_omnibus_ia_2026"
+    ]
+   },
+   {
+    "id": 5,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 5.8,
+    "reponse": "Règlement (UE) 2026/1744 du Parlement européen et du Conseil du 8 juillet 2026 a modifié le règlement sur l'IA [1].",
+    "cites": [
+     "ue_ria_consolide_2026"
+    ]
+   },
+   {
+    "id": 6,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 3.2,
+    "reponse": "La CNIL a reçues 43 contributions lors de la consultation publique sur ses premières fiches IA [1][2].",
+    "cites": [
+     "cnil_webinaire_fiches_ia_2024",
+     "cnil_premieres_recommandations_2024"
+    ]
+   },
+   {
+    "id": 7,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 4.1,
+    "reponse": "La Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a été adoptée le 23 novembre 2021 [1].",
+    "cites": [
+     "wiki_ethique_ia"
+    ]
+   },
+   {
+    "id": 8,
+    "correct": false,
+    "cause": "recherche",
+    "duree_s": 9.5,
+    "reponse": "Le Conseil d'État fonde une IA publique de confiance sur les principes suivants :\n\n1. La primauté humaine [1][3]\n2. La performance [1]\n3. L'équité et la non-discrimination [1]\n4. La transparence [1]\n5. La sûreté (cybersécurité) [1]\n6. La soutenabilité environnementale [1]",
+    "cites": [
+     "fr_conseil_etat_ia_action_publique_2022",
+     "fr_conseil_etat_ia_action_publique_2022"
+    ]
+   },
+   {
+    "id": 9,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 3.2,
+    "reponse": "La Convention-cadre du Conseil de l'Europe sur l'IA a été ouverte à la signature à Vilnius [2].",
+    "cites": [
+     "coe_convention_cadre_ia_2024"
+    ]
+   },
+   {
+    "id": 10,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 5.2,
+    "reponse": "Le rapport Villani propose les secteurs prioritaires suivants pour la stratégie française en IA : santé, écologie, transports-mobilités et défense-sécurité [4][5].",
+    "cites": [
+     "fr_rapport_villani_2018",
+     "fr_rapport_villani_2018"
+    ]
+   },
+   {
+    "id": 11,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 2.0,
+    "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+    "cites": []
+   }
+  ],
+  [
+   {
+    "id": 1,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 14.7,
+    "reponse": "Le règlement européen sur l'IA est entré en vigueur le 1er août 2024 [1][4][5].",
+    "cites": [
+     "ce_actu_entree_vigueur_ria",
+     "ce_actu_entree_vigueur_ria",
+     "ce_communique_entree_vigueur_2024"
+    ]
+   },
+   {
+    "id": 2,
+    "correct": false,
+    "cause": "génération",
+    "duree_s": 4.1,
+    "reponse": "Le règlement sur l'IA classe les systèmes d'IA en quatre niveaux de risque. [3]",
+    "cites": [
+     "ue_ria_consolide_2026"
+    ]
+   },
+   {
+    "id": 3,
+    "correct": false,
+    "cause": "recherche",
+    "duree_s": 2.2,
+    "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+    "cites": []
+   },
+   {
+    "id": 4,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 4.4,
+    "reponse": "Les interdictions de l'article 5 du règlement sur l'IA s'appliquent à partir du 2 février 2025 [1][2].",
+    "cites": [
+     "ue_rapport_art112_2026",
+     "ue_omnibus_ia_2026"
+    ]
+   },
+   {
+    "id": 5,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 5.5,
+    "reponse": "Règlement (UE) 2026/1744 du Parlement européen et du Conseil du 8 juillet 2026 a modifié le règlement sur l'IA [1].",
+    "cites": [
+     "ue_ria_consolide_2026"
+    ]
+   },
+   {
+    "id": 6,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 3.3,
+    "reponse": "La CNIL a reçues 43 contributions lors de la consultation publique sur ses premières fiches IA [1][2].",
+    "cites": [
+     "cnil_webinaire_fiches_ia_2024",
+     "cnil_premieres_recommandations_2024"
+    ]
+   },
+   {
+    "id": 7,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 4.7,
+    "reponse": "La Recommandation de l'UNESCO sur l'éthique de l'intelligence artificielle a été adoptée le 23 novembre 2021 [1].",
+    "cites": [
+     "wiki_ethique_ia"
+    ]
+   },
+   {
+    "id": 8,
+    "correct": false,
+    "cause": "recherche",
+    "duree_s": 10.7,
+    "reponse": "Le Conseil d'État fonde une IA publique de confiance sur les principes suivants :\n\n1. La primauté humaine [1][3]\n2. La performance [1]\n3. L'équité et la non-discrimination [1]\n4. La transparence [1]\n5. La sûreté (cybersécurité) [1]\n6. La soutenabilité environnementale [1]",
+    "cites": [
+     "fr_conseil_etat_ia_action_publique_2022",
+     "fr_conseil_etat_ia_action_publique_2022"
+    ]
+   },
+   {
+    "id": 9,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 4.0,
+    "reponse": "La Convention-cadre du Conseil de l'Europe sur l'IA a été ouverte à la signature à Vilnius [2].",
+    "cites": [
+     "coe_convention_cadre_ia_2024"
+    ]
+   },
+   {
+    "id": 10,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 4.5,
+    "reponse": "Le rapport Villani propose les secteurs prioritaires suivants pour la stratégie française en IA : santé, écologie, transports-mobilités et défense-sécurité [4][5].",
+    "cites": [
+     "fr_rapport_villani_2018",
+     "fr_rapport_villani_2018"
+    ]
+   },
+   {
+    "id": 11,
+    "correct": true,
+    "cause": "OK",
+    "duree_s": 2.6,
+    "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+    "cites": []
+   }
+  ]
+ ]
+}
