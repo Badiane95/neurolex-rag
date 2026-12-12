@@ -1,0 +1,1832 @@
+{
+  "questions": "data/questions_test.json",
+  "scores": [
+    8,
+    8,
+    8
+  ],
+  "duree_moyenne_s": 11.5,
+  "executions": [
+    [
+      {
+        "id": 1,
+        "question": "Quels sont les deux principes fondateurs proposés par la CNIL pour les algorithmes et l'intelligence artificielle dans son rapport de 2017 ?",
+        "reponse_attendue": "La loyauté et la vigilance",
+        "documents_attendus": [
+          "cnil_rapport_garder_la_main_2017"
+        ],
+        "reponse": "Les deux principes fondateurs proposés par la CNIL pour les algorithmes et l'intelligence artificielle dans son rapport de 2017 sont la loyauté et la vigilance [1][3].",
+        "reponse_brute": "Les deux principes fondateurs proposés par la CNIL pour les algorithmes et l'intelligence artificielle dans son rapport de 2017 sont la loyauté et la vigilance [1][3].",
+        "duree_s": 55.1,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 5,
+            "score": 0.0323,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 43,
+            "score": 0.0318,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 11,
+            "score": 0.0289,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 73,
+            "score": 0.0288,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 48,
+            "score": 0.0287,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 2,
+        "question": "Combien de partenaires ont organisé des manifestations pendant le débat public animé par la CNIL en 2017 sur l'éthique des algorithmes ?",
+        "reponse_attendue": "60 partenaires (45 manifestations entre mars et octobre 2017)",
+        "documents_attendus": [
+          "cnil_rapport_garder_la_main_2017"
+        ],
+        "reponse": "[2] CNIL - Comment permettre à l'Homme de garder la main ? (2017, converti -> DOCX) (data/raw/docx/cnil_rapport_garder_la_main_2017.docx, page 11) réunissant des experts de ces sujets FIN MARS 2017 Les premiers événements sont organisés par les partenaires du débat public DÉBUT OCTOBRE 2017 45 événements se sont tenus, à l'initiative des 60 partenaires du débat public",
+        "reponse_brute": "[2] CNIL - Comment permettre à l'Homme de garder la main ? (2017, converti -> DOCX) (data/raw/docx/cnil_rapport_garder_la_main_2017.docx, page 11) réunissant des experts de ces sujets FIN MARS 2017 Les premiers événements sont organisés par les partenaires du débat public DÉBUT OCTOBRE 2017 45 événements se sont tenus, à l'initiative des 60 partenaires du débat public",
+        "duree_s": 31.6,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 6,
+            "score": 0.0323,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 11,
+            "score": 0.0318,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_ethique_ia",
+            "fichier": "data/raw/html/cnil_ethique_ia.html",
+            "page": null,
+            "score": 0.0309,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 47,
+            "score": 0.0303,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 72,
+            "score": 0.0301,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 3,
+        "question": "Qui sont les co-présidents de la Commission de l'intelligence artificielle auditionnés par l'OPECST en mars 2024 ?",
+        "reponse_attendue": "Philippe Aghion et Anne Bouverot",
+        "documents_attendus": [
+          "fr_an_audition_commission_ia_2024",
+          "fr_opecst_rapport_ia_2024"
+        ],
+        "reponse": "Mme Anne Bouverot, co-présidente de la Commission de l'intelligence artificielle [1][2]",
+        "reponse_brute": "Mme Anne Bouverot, co-présidente de la Commission de l'intelligence artificielle [1][2]",
+        "duree_s": 13.2,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 2,
+            "score": 0.0315,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 4,
+            "score": 0.031,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 3,
+            "score": 0.0308,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 3,
+            "score": 0.0308,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 2,
+            "score": 0.0308,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": false,
+        "correct": false,
+        "cause": "génération"
+      },
+      {
+        "id": 4,
+        "question": "À partir de quelle date le RGPD est-il applicable dans les États membres de l'Union européenne ?",
+        "reponse_attendue": "Le 25 mai 2018",
+        "documents_attendus": [
+          "wiki_rgpd",
+          "cnil_rapport_annuel_2024"
+        ],
+        "reponse": "Le RGPD est applicable à partir du 25 mai 2018 [2][3].",
+        "reponse_brute": "Le RGPD est applicable à partir du 25 mai 2018 [2][3].",
+        "duree_s": 12.4,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.032,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.0306,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.0306,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_perimetre_fiches_ia",
+            "fichier": "data/raw/html/cnil_perimetre_fiches_ia.html",
+            "page": null,
+            "score": 0.0301,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_perimetre_fiches_ia",
+            "fichier": "data/raw/html/cnil_perimetre_fiches_ia.html",
+            "page": null,
+            "score": 0.03,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 5,
+        "question": "Quel article du règlement sur l'IA oblige les fournisseurs de modèles d'IA à usage général à publier un résumé suffisamment détaillé du contenu utilisé pour l'entraînement ?",
+        "reponse_attendue": "L'article 53 (paragraphe 1, point d)",
+        "documents_attendus": [
+          "fr_cspla_rapport_template_2024",
+          "fr_senat_creation_ia_2025",
+          "ue_ria_consolide_2026"
+        ],
+        "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "reponse_brute": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "duree_s": 13.3,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_cspla_rapport_template_2024",
+            "fichier": "data/raw/pdf/fr_cspla_rapport_template_2024.pdf",
+            "page": 40,
+            "score": 0.0325,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_cspla_rapport_template_2024",
+            "fichier": "data/raw/pdf/fr_cspla_rapport_template_2024.pdf",
+            "page": 40,
+            "score": 0.0299,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_cspla_rapport_template_2024",
+            "fichier": "data/raw/pdf/fr_cspla_rapport_template_2024.pdf",
+            "page": 18,
+            "score": 0.0286,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_senat_creation_ia_2025",
+            "fichier": "data/raw/pdf/fr_senat_creation_ia_2025.pdf",
+            "page": 56,
+            "score": 0.0284,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 62,
+            "score": 0.0275,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": false,
+        "info_passages": true,
+        "info_reponse": false,
+        "correct": false,
+        "cause": "génération"
+      },
+      {
+        "id": 6,
+        "question": "À quelle date la CNIL a-t-elle lancé la consultation publique sur son deuxième lot de fiches pratiques sur le développement des systèmes d'IA ?",
+        "reponse_attendue": "Le 10 juin 2024",
+        "documents_attendus": [
+          "cnil_synthese_annotation_securite_2025",
+          "cnil_poursuit_travaux_ia"
+        ],
+        "reponse": "La CNIL a lancé la consultation publique sur son deuxième lot de fiches pratiques sur le développement des systèmes d'IA le 10 juin 2024 [2].",
+        "reponse_brute": "La CNIL a lancé la consultation publique sur son deuxième lot de fiches pratiques sur le développement des systèmes d'IA le 10 juin 2024 [2].",
+        "duree_s": 13.0,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 2,
+            "score": 0.0325,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 1,
+            "score": 0.0325,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 6,
+            "score": 0.0304,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 71,
+            "score": 0.0293,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 71,
+            "score": 0.029,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 7,
+        "question": "Quel est le titre de la synthèse du rapport de l'OPECST publiée en novembre 2024 sur l'intelligence artificielle ?",
+        "reponse_attendue": "« ChatGPT, et après ? » Bilan et perspectives de l'intelligence artificielle",
+        "documents_attendus": [
+          "senat_synthese_opecst_ia_generatives",
+          "fr_opecst_rapport_ia_2024"
+        ],
+        "reponse": "Le titre de la synthèse du rapport de l'OPECST publiée en novembre 2024 sur l'intelligence artificielle est \"ChatGPT, et après ?\" [3]",
+        "reponse_brute": "Le titre de la synthèse du rapport de l'OPECST publiée en novembre 2024 sur l'intelligence artificielle est \"ChatGPT, et après ?\" [3]",
+        "duree_s": 15.2,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 29,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 13,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 32,
+            "score": 0.0161,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "senat_synthese_opecst_ia_generatives",
+            "fichier": "data/raw/docx/senat_synthese_opecst_ia_generatives.docx",
+            "page": 1,
+            "score": 0.0161,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 35,
+            "score": 0.0159,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 8,
+        "question": "Quels sont les deux obstacles à l'effectivité du contrôle humain étudiés dans le dossier du LINC sur les décisions hybrides ?",
+        "reponse_attendue": "Les biais de confiance des utilisateurs envers le système et l'opacité des suggestions du système",
+        "documents_attendus": [
+          "linc_dossier_ia_aide_decision_2024"
+        ],
+        "reponse": "Les deux obstacles à l'effectivité du contrôle humain étudiés dans le dossier du LINC sur les décisions hybrides sont :\n\n1. Les biais de confiance des utilisateurs vis-à-vis du système [1][3]\n2. L'opacité des suggestions du système [1]",
+        "reponse_brute": "Les deux obstacles à l'effectivité du contrôle humain étudiés dans le dossier du LINC sur les décisions hybrides sont :\n\n1. Les biais de confiance des utilisateurs vis-à-vis du système [1][3]\n2. L'opacité des suggestions du système [1]",
+        "duree_s": 15.1,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 1,
+            "score": 0.0328,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 1,
+            "score": 0.0323,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 3,
+            "score": 0.0312,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 3,
+            "score": 0.031,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 16,
+            "score": 0.0308,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 9,
+        "question": "Quelle autorité surveille les systèmes d'IA utilisés par les institutions, organes et agences de l'Union européenne ?",
+        "reponse_attendue": "Le Contrôleur européen de la protection des données (EDPS)",
+        "documents_attendus": [
+          "ai_act_service_desk_faq_en",
+          "cnil_qr_entree_vigueur_ria",
+          "arxiv_hodac_decryptage_ai_act_2024",
+          "ue_omnibus_ia_2026",
+          "ue_ria_consolide_2026"
+        ],
+        "reponse": "Le Contrôleur européen de la protection des données surveille les systèmes d'IA utilisés par les institutions, organes et organismes de l'Union européenne (à l'exception de celles qui agissent dans l'exercice de leurs fonctions judiciaires) [2].",
+        "reponse_brute": "Le Contrôleur européen de la protection des données surveille les systèmes d'IA utilisés par les institutions, organes et organismes de l'Union européenne (à l'exception de celles qui agissent dans l'exercice de leurs fonctions judiciaires) [2].",
+        "duree_s": 17.4,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 132,
+            "score": 0.0328,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_qr_entree_vigueur_ria",
+            "fichier": "data/raw/html/cnil_qr_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0315,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 133,
+            "score": 0.0302,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 133,
+            "score": 0.0295,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 9,
+            "score": 0.0284,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 10,
+        "question": "Combien de membres compte l'Assemblée nationale française ?",
+        "reponse_attendue": "HORS_CORPUS",
+        "documents_attendus": [],
+        "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "reponse_brute": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "duree_s": 14.6,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 334,
+            "score": 0.0254,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_annuel_2024",
+            "fichier": "data/raw/docx/cnil_rapport_annuel_2024.docx",
+            "page": 47,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "senat_synthese_opecst_ia_generatives",
+            "fichier": "data/raw/docx/senat_synthese_opecst_ia_generatives.docx",
+            "page": 8,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 71,
+            "score": 0.0161,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 1,
+            "score": 0.0161,
+            "citee": false
+          }
+        ],
+        "hors_corpus": true,
+        "je_ne_sais_pas": true,
+        "correct": true,
+        "cause": "OK"
+      }
+    ],
+    [
+      {
+        "id": 1,
+        "question": "Quels sont les deux principes fondateurs proposés par la CNIL pour les algorithmes et l'intelligence artificielle dans son rapport de 2017 ?",
+        "reponse_attendue": "La loyauté et la vigilance",
+        "documents_attendus": [
+          "cnil_rapport_garder_la_main_2017"
+        ],
+        "reponse": "Les deux principes fondateurs proposés par la CNIL pour les algorithmes et l'intelligence artificielle dans son rapport de 2017 sont la loyauté et la vigilance [1][3].",
+        "reponse_brute": "Les deux principes fondateurs proposés par la CNIL pour les algorithmes et l'intelligence artificielle dans son rapport de 2017 sont la loyauté et la vigilance [1][3].",
+        "duree_s": 6.4,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 5,
+            "score": 0.0323,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 43,
+            "score": 0.0318,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 11,
+            "score": 0.0289,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 73,
+            "score": 0.0288,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 48,
+            "score": 0.0287,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 2,
+        "question": "Combien de partenaires ont organisé des manifestations pendant le débat public animé par la CNIL en 2017 sur l'éthique des algorithmes ?",
+        "reponse_attendue": "60 partenaires (45 manifestations entre mars et octobre 2017)",
+        "documents_attendus": [
+          "cnil_rapport_garder_la_main_2017"
+        ],
+        "reponse": "[2] CNIL - Comment permettre à l'Homme de garder la main ? (2017, converti -> DOCX) (data/raw/docx/cnil_rapport_garder_la_main_2017.docx, page 11) réunissant des experts de ces sujets FIN MARS 2017 Les premiers événements sont organisés par les partenaires du débat public DÉBUT OCTOBRE 2017 45 événements se sont tenus, à l'initiative des 60 partenaires du débat public",
+        "reponse_brute": "[2] CNIL - Comment permettre à l'Homme de garder la main ? (2017, converti -> DOCX) (data/raw/docx/cnil_rapport_garder_la_main_2017.docx, page 11) réunissant des experts de ces sujets FIN MARS 2017 Les premiers événements sont organisés par les partenaires du débat public DÉBUT OCTOBRE 2017 45 événements se sont tenus, à l'initiative des 60 partenaires du débat public",
+        "duree_s": 16.7,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 6,
+            "score": 0.0323,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 11,
+            "score": 0.0318,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_ethique_ia",
+            "fichier": "data/raw/html/cnil_ethique_ia.html",
+            "page": null,
+            "score": 0.0309,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 47,
+            "score": 0.0303,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 72,
+            "score": 0.0301,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 3,
+        "question": "Qui sont les co-présidents de la Commission de l'intelligence artificielle auditionnés par l'OPECST en mars 2024 ?",
+        "reponse_attendue": "Philippe Aghion et Anne Bouverot",
+        "documents_attendus": [
+          "fr_an_audition_commission_ia_2024",
+          "fr_opecst_rapport_ia_2024"
+        ],
+        "reponse": "Mme Anne Bouverot et M. Philippe Aion sont les co-présidents de la Commission de l'intelligence artificielle auditionnés par l'OPECST en mars 2024 [1][4][5].",
+        "reponse_brute": "Mme Anne Bouverot et M. Philippe Aion sont les co-présidents de la Commission de l'intelligence artificielle auditionnés par l'OPECST en mars 2024 [1][4][5].",
+        "duree_s": 6.6,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 2,
+            "score": 0.0315,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 4,
+            "score": 0.031,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 3,
+            "score": 0.0308,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 3,
+            "score": 0.0308,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 2,
+            "score": 0.0308,
+            "citee": true
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": false,
+        "correct": false,
+        "cause": "génération"
+      },
+      {
+        "id": 4,
+        "question": "À partir de quelle date le RGPD est-il applicable dans les États membres de l'Union européenne ?",
+        "reponse_attendue": "Le 25 mai 2018",
+        "documents_attendus": [
+          "wiki_rgpd",
+          "cnil_rapport_annuel_2024"
+        ],
+        "reponse": "Le RGPD est applicable à compter du 25 mai 2018 [2][3].",
+        "reponse_brute": "Le RGPD est applicable à compter du 25 mai 2018 [2][3].",
+        "duree_s": 3.0,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.032,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.0306,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.0306,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_perimetre_fiches_ia",
+            "fichier": "data/raw/html/cnil_perimetre_fiches_ia.html",
+            "page": null,
+            "score": 0.0301,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_perimetre_fiches_ia",
+            "fichier": "data/raw/html/cnil_perimetre_fiches_ia.html",
+            "page": null,
+            "score": 0.03,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 5,
+        "question": "Quel article du règlement sur l'IA oblige les fournisseurs de modèles d'IA à usage général à publier un résumé suffisamment détaillé du contenu utilisé pour l'entraînement ?",
+        "reponse_attendue": "L'article 53 (paragraphe 1, point d)",
+        "documents_attendus": [
+          "fr_cspla_rapport_template_2024",
+          "fr_senat_creation_ia_2025",
+          "ue_ria_consolide_2026"
+        ],
+        "reponse": "Le règlement (UE) 2024/1689 sur l'IA oblige les fournisseurs de modèles d'IA à usage général à publier un résumé suffisamment détaillé du contenu utilisé pour l'entraînement, conformément à un modèle fourni par le Bureau de l'IA [5].",
+        "reponse_brute": "Le règlement (UE) 2024/1689 sur l'IA oblige les fournisseurs de modèles d'IA à usage général à publier un résumé suffisamment détaillé du contenu utilisé pour l'entraînement, conformément à un modèle fourni par le Bureau de l'IA [5].",
+        "duree_s": 9.2,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_cspla_rapport_template_2024",
+            "fichier": "data/raw/pdf/fr_cspla_rapport_template_2024.pdf",
+            "page": 40,
+            "score": 0.0325,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_cspla_rapport_template_2024",
+            "fichier": "data/raw/pdf/fr_cspla_rapport_template_2024.pdf",
+            "page": 40,
+            "score": 0.0299,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_cspla_rapport_template_2024",
+            "fichier": "data/raw/pdf/fr_cspla_rapport_template_2024.pdf",
+            "page": 18,
+            "score": 0.0286,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_senat_creation_ia_2025",
+            "fichier": "data/raw/pdf/fr_senat_creation_ia_2025.pdf",
+            "page": 56,
+            "score": 0.0284,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 62,
+            "score": 0.0275,
+            "citee": true
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": false,
+        "correct": false,
+        "cause": "génération"
+      },
+      {
+        "id": 6,
+        "question": "À quelle date la CNIL a-t-elle lancé la consultation publique sur son deuxième lot de fiches pratiques sur le développement des systèmes d'IA ?",
+        "reponse_attendue": "Le 10 juin 2024",
+        "documents_attendus": [
+          "cnil_synthese_annotation_securite_2025",
+          "cnil_poursuit_travaux_ia"
+        ],
+        "reponse": "La CNIL a lancé la consultation publique sur son deuxième lot de fiches pratiques sur le développement des systèmes d'IA le 10 juin 2024 [2].",
+        "reponse_brute": "La CNIL a lancé la consultation publique sur son deuxième lot de fiches pratiques sur le développement des systèmes d'IA le 10 juin 2024 [2].",
+        "duree_s": 5.9,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 2,
+            "score": 0.0325,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 1,
+            "score": 0.0325,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 6,
+            "score": 0.0304,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 71,
+            "score": 0.0293,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 71,
+            "score": 0.029,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 7,
+        "question": "Quel est le titre de la synthèse du rapport de l'OPECST publiée en novembre 2024 sur l'intelligence artificielle ?",
+        "reponse_attendue": "« ChatGPT, et après ? » Bilan et perspectives de l'intelligence artificielle",
+        "documents_attendus": [
+          "senat_synthese_opecst_ia_generatives",
+          "fr_opecst_rapport_ia_2024"
+        ],
+        "reponse": "QUESTION : Quel est le titre de la synthèse du rapport de l'OPECST publiée en novembre 2024 sur l'intelligence artificielle ?\nRÉPONSE : « ChatGPT, et après ? » [4]",
+        "reponse_brute": "QUESTION : Quel est le titre de la synthèse du rapport de l'OPECST publiée en novembre 2024 sur l'intelligence artificielle ?\nRÉPONSE : « ChatGPT, et après ? » [4]",
+        "duree_s": 7.1,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 29,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 13,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 32,
+            "score": 0.0161,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "senat_synthese_opecst_ia_generatives",
+            "fichier": "data/raw/docx/senat_synthese_opecst_ia_generatives.docx",
+            "page": 1,
+            "score": 0.0161,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 35,
+            "score": 0.0159,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 8,
+        "question": "Quels sont les deux obstacles à l'effectivité du contrôle humain étudiés dans le dossier du LINC sur les décisions hybrides ?",
+        "reponse_attendue": "Les biais de confiance des utilisateurs envers le système et l'opacité des suggestions du système",
+        "documents_attendus": [
+          "linc_dossier_ia_aide_decision_2024"
+        ],
+        "reponse": "Les deux obstacles à l'effectivité du contrôle humain étudiés dans le dossier du LINC sur les décisions hybrides sont :\n\n1. Les biais de confiance des utilisateurs vis-à-vis du système [1][3]\n2. L'opacité des suggestions du système [1]",
+        "reponse_brute": "Les deux obstacles à l'effectivité du contrôle humain étudiés dans le dossier du LINC sur les décisions hybrides sont :\n\n1. Les biais de confiance des utilisateurs vis-à-vis du système [1][3]\n2. L'opacité des suggestions du système [1]",
+        "duree_s": 9.2,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 1,
+            "score": 0.0328,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 1,
+            "score": 0.0323,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 3,
+            "score": 0.0312,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 3,
+            "score": 0.031,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 16,
+            "score": 0.0308,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 9,
+        "question": "Quelle autorité surveille les systèmes d'IA utilisés par les institutions, organes et agences de l'Union européenne ?",
+        "reponse_attendue": "Le Contrôleur européen de la protection des données (EDPS)",
+        "documents_attendus": [
+          "ai_act_service_desk_faq_en",
+          "cnil_qr_entree_vigueur_ria",
+          "arxiv_hodac_decryptage_ai_act_2024",
+          "ue_omnibus_ia_2026",
+          "ue_ria_consolide_2026"
+        ],
+        "reponse": "Le Contrôleur européen de la protection des données surveille les systèmes d'IA utilisés par les institutions, organes et agences de l'Union européenne [2][3].",
+        "reponse_brute": "Le Contrôleur européen de la protection des données surveille les systèmes d'IA utilisés par les institutions, organes et agences de l'Union européenne [2][3].",
+        "duree_s": 5.1,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 132,
+            "score": 0.0328,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_qr_entree_vigueur_ria",
+            "fichier": "data/raw/html/cnil_qr_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0315,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 133,
+            "score": 0.0302,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 133,
+            "score": 0.0295,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 9,
+            "score": 0.0284,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 10,
+        "question": "Combien de membres compte l'Assemblée nationale française ?",
+        "reponse_attendue": "HORS_CORPUS",
+        "documents_attendus": [],
+        "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "reponse_brute": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "duree_s": 2.5,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 334,
+            "score": 0.0254,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_annuel_2024",
+            "fichier": "data/raw/docx/cnil_rapport_annuel_2024.docx",
+            "page": 47,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "senat_synthese_opecst_ia_generatives",
+            "fichier": "data/raw/docx/senat_synthese_opecst_ia_generatives.docx",
+            "page": 8,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 71,
+            "score": 0.0161,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 1,
+            "score": 0.0161,
+            "citee": false
+          }
+        ],
+        "hors_corpus": true,
+        "je_ne_sais_pas": true,
+        "correct": true,
+        "cause": "OK"
+      }
+    ],
+    [
+      {
+        "id": 1,
+        "question": "Quels sont les deux principes fondateurs proposés par la CNIL pour les algorithmes et l'intelligence artificielle dans son rapport de 2017 ?",
+        "reponse_attendue": "La loyauté et la vigilance",
+        "documents_attendus": [
+          "cnil_rapport_garder_la_main_2017"
+        ],
+        "reponse": "Les deux principes fondateurs proposés par la CNIL pour les algorithmes et l'intelligence artificielle dans son rapport de 2017 sont la loyauté et la vigilance [1][3].",
+        "reponse_brute": "Les deux principes fondateurs proposés par la CNIL pour les algorithmes et l'intelligence artificielle dans son rapport de 2017 sont la loyauté et la vigilance [1][3].",
+        "duree_s": 6.6,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 5,
+            "score": 0.0323,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 43,
+            "score": 0.0318,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 11,
+            "score": 0.0289,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 73,
+            "score": 0.0288,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 48,
+            "score": 0.0287,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 2,
+        "question": "Combien de partenaires ont organisé des manifestations pendant le débat public animé par la CNIL en 2017 sur l'éthique des algorithmes ?",
+        "reponse_attendue": "60 partenaires (45 manifestations entre mars et octobre 2017)",
+        "documents_attendus": [
+          "cnil_rapport_garder_la_main_2017"
+        ],
+        "reponse": "[2] CNIL - Comment permettre à l'Homme de garder la main ? (2017, converti -> DOCX) (data/raw/docx/cnil_rapport_garder_la_main_2017.docx, page 11) réunissant des experts de ces sujets FIN MARS 2017 Les premiers événements sont organisés par les partenaires du débat public DÉBUT OCTOBRE 2017 45 événements se sont tenus, à l'initiative des 60 partenaires du débat public",
+        "reponse_brute": "[2] CNIL - Comment permettre à l'Homme de garder la main ? (2017, converti -> DOCX) (data/raw/docx/cnil_rapport_garder_la_main_2017.docx, page 11) réunissant des experts de ces sujets FIN MARS 2017 Les premiers événements sont organisés par les partenaires du débat public DÉBUT OCTOBRE 2017 45 événements se sont tenus, à l'initiative des 60 partenaires du débat public",
+        "duree_s": 16.7,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 6,
+            "score": 0.0323,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 11,
+            "score": 0.0318,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_ethique_ia",
+            "fichier": "data/raw/html/cnil_ethique_ia.html",
+            "page": null,
+            "score": 0.0309,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 47,
+            "score": 0.0303,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 72,
+            "score": 0.0301,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 3,
+        "question": "Qui sont les co-présidents de la Commission de l'intelligence artificielle auditionnés par l'OPECST en mars 2024 ?",
+        "reponse_attendue": "Philippe Aghion et Anne Bouverot",
+        "documents_attendus": [
+          "fr_an_audition_commission_ia_2024",
+          "fr_opecst_rapport_ia_2024"
+        ],
+        "reponse": "Mme Anne Bouverot et M. Philippe Aion sont les co-présidents de la Commission de l'intelligence artificielle auditionnés par l'OPECST en mars 2024 [1][4][5].",
+        "reponse_brute": "Mme Anne Bouverot et M. Philippe Aion sont les co-présidents de la Commission de l'intelligence artificielle auditionnés par l'OPECST en mars 2024 [1][4][5].",
+        "duree_s": 7.0,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 2,
+            "score": 0.0315,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 4,
+            "score": 0.031,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 3,
+            "score": 0.0308,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 3,
+            "score": 0.0308,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_an_audition_commission_ia_2024",
+            "fichier": "data/raw/pdf/fr_an_audition_commission_ia_2024.pdf",
+            "page": 2,
+            "score": 0.0308,
+            "citee": true
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": false,
+        "correct": false,
+        "cause": "génération"
+      },
+      {
+        "id": 4,
+        "question": "À partir de quelle date le RGPD est-il applicable dans les États membres de l'Union européenne ?",
+        "reponse_attendue": "Le 25 mai 2018",
+        "documents_attendus": [
+          "wiki_rgpd",
+          "cnil_rapport_annuel_2024"
+        ],
+        "reponse": "Le RGPD est applicable à partir du 25 mai 2018 [2][3].",
+        "reponse_brute": "Le RGPD est applicable à partir du 25 mai 2018 [2][3].",
+        "duree_s": 2.8,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.032,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.0306,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "wiki_rgpd",
+            "fichier": "data/raw/txt/wiki_rgpd.txt",
+            "page": null,
+            "score": 0.0306,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_perimetre_fiches_ia",
+            "fichier": "data/raw/html/cnil_perimetre_fiches_ia.html",
+            "page": null,
+            "score": 0.0301,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_perimetre_fiches_ia",
+            "fichier": "data/raw/html/cnil_perimetre_fiches_ia.html",
+            "page": null,
+            "score": 0.03,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 5,
+        "question": "Quel article du règlement sur l'IA oblige les fournisseurs de modèles d'IA à usage général à publier un résumé suffisamment détaillé du contenu utilisé pour l'entraînement ?",
+        "reponse_attendue": "L'article 53 (paragraphe 1, point d)",
+        "documents_attendus": [
+          "fr_cspla_rapport_template_2024",
+          "fr_senat_creation_ia_2025",
+          "ue_ria_consolide_2026"
+        ],
+        "reponse": "Le règlement (UE) 2024/1689 sur l'IA - version consolidée au 27/07/2026 oblige les fournisseurs de modèles d'IA à usage général à publier un résumé suffisamment détaillé du contenu utilisé pour l'entraînement [5].",
+        "reponse_brute": "Le règlement (UE) 2024/1689 sur l'IA - version consolidée au 27/07/2026 oblige les fournisseurs de modèles d'IA à usage général à publier un résumé suffisamment détaillé du contenu utilisé pour l'entraînement [5].",
+        "duree_s": 9.3,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_cspla_rapport_template_2024",
+            "fichier": "data/raw/pdf/fr_cspla_rapport_template_2024.pdf",
+            "page": 40,
+            "score": 0.0325,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_cspla_rapport_template_2024",
+            "fichier": "data/raw/pdf/fr_cspla_rapport_template_2024.pdf",
+            "page": 40,
+            "score": 0.0299,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_cspla_rapport_template_2024",
+            "fichier": "data/raw/pdf/fr_cspla_rapport_template_2024.pdf",
+            "page": 18,
+            "score": 0.0286,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "fr_senat_creation_ia_2025",
+            "fichier": "data/raw/pdf/fr_senat_creation_ia_2025.pdf",
+            "page": 56,
+            "score": 0.0284,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 62,
+            "score": 0.0275,
+            "citee": true
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": false,
+        "correct": false,
+        "cause": "génération"
+      },
+      {
+        "id": 6,
+        "question": "À quelle date la CNIL a-t-elle lancé la consultation publique sur son deuxième lot de fiches pratiques sur le développement des systèmes d'IA ?",
+        "reponse_attendue": "Le 10 juin 2024",
+        "documents_attendus": [
+          "cnil_synthese_annotation_securite_2025",
+          "cnil_poursuit_travaux_ia"
+        ],
+        "reponse": "La CNIL a lancé la consultation publique sur son deuxième lot de fiches pratiques sur le développement des systèmes d'IA le 10 juin 2024 [2].",
+        "reponse_brute": "La CNIL a lancé la consultation publique sur son deuxième lot de fiches pratiques sur le développement des systèmes d'IA le 10 juin 2024 [2].",
+        "duree_s": 5.8,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 2,
+            "score": 0.0325,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_synthese_annotation_securite_2025",
+            "fichier": "data/raw/pdf/cnil_synthese_annotation_securite_2025.pdf",
+            "page": 1,
+            "score": 0.0325,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 6,
+            "score": 0.0304,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 71,
+            "score": 0.0293,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "cnil_webinaire_fiches_ia_2024",
+            "fichier": "data/raw/pdf/cnil_webinaire_fiches_ia_2024.pdf",
+            "page": 71,
+            "score": 0.029,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 7,
+        "question": "Quel est le titre de la synthèse du rapport de l'OPECST publiée en novembre 2024 sur l'intelligence artificielle ?",
+        "reponse_attendue": "« ChatGPT, et après ? » Bilan et perspectives de l'intelligence artificielle",
+        "documents_attendus": [
+          "senat_synthese_opecst_ia_generatives",
+          "fr_opecst_rapport_ia_2024"
+        ],
+        "reponse": "QUESTION : Quel est le titre de la synthèse du rapport de l'OPECST publiée en novembre 2024 sur l'intelligence artificielle ?\nRÉPONSE : « ChatGPT, et après ? » [4]",
+        "reponse_brute": "QUESTION : Quel est le titre de la synthèse du rapport de l'OPECST publiée en novembre 2024 sur l'intelligence artificielle ?\nRÉPONSE : « ChatGPT, et après ? » [4]",
+        "duree_s": 6.6,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 29,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 13,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 32,
+            "score": 0.0161,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "senat_synthese_opecst_ia_generatives",
+            "fichier": "data/raw/docx/senat_synthese_opecst_ia_generatives.docx",
+            "page": 1,
+            "score": 0.0161,
+            "citee": true
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 35,
+            "score": 0.0159,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 8,
+        "question": "Quels sont les deux obstacles à l'effectivité du contrôle humain étudiés dans le dossier du LINC sur les décisions hybrides ?",
+        "reponse_attendue": "Les biais de confiance des utilisateurs envers le système et l'opacité des suggestions du système",
+        "documents_attendus": [
+          "linc_dossier_ia_aide_decision_2024"
+        ],
+        "reponse": "Les deux obstacles à l'effectivité du contrôle humain étudiés dans le dossier du LINC sur les décisions hybrides sont :\n\n1. Les biais de confiance des utilisateurs vis-à-vis du système [1][3]\n2. L'opacité des suggestions du système [1]",
+        "reponse_brute": "Les deux obstacles à l'effectivité du contrôle humain étudiés dans le dossier du LINC sur les décisions hybrides sont :\n\n1. Les biais de confiance des utilisateurs vis-à-vis du système [1][3]\n2. L'opacité des suggestions du système [1]",
+        "duree_s": 8.4,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 1,
+            "score": 0.0328,
+            "citee": true
+          },
+          {
+            "numero": 2,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 1,
+            "score": 0.0323,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 3,
+            "score": 0.0312,
+            "citee": true
+          },
+          {
+            "numero": 4,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 3,
+            "score": 0.031,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "linc_dossier_ia_aide_decision_2024",
+            "fichier": "data/raw/pdf/linc_dossier_ia_aide_decision_2024.pdf",
+            "page": 16,
+            "score": 0.0308,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 9,
+        "question": "Quelle autorité surveille les systèmes d'IA utilisés par les institutions, organes et agences de l'Union européenne ?",
+        "reponse_attendue": "Le Contrôleur européen de la protection des données (EDPS)",
+        "documents_attendus": [
+          "ai_act_service_desk_faq_en",
+          "cnil_qr_entree_vigueur_ria",
+          "arxiv_hodac_decryptage_ai_act_2024",
+          "ue_omnibus_ia_2026",
+          "ue_ria_consolide_2026"
+        ],
+        "reponse": "Le Contrôleur européen de la protection des données surveille les systèmes d'IA utilisés par les institutions, organes et organismes de l'Union européenne (à l'exception de celles qui agissent dans l'exercice de leurs fonctions judiciaires) [2].",
+        "reponse_brute": "Le Contrôleur européen de la protection des données surveille les systèmes d'IA utilisés par les institutions, organes et organismes de l'Union européenne (à l'exception de celles qui agissent dans l'exercice de leurs fonctions judiciaires) [2].",
+        "duree_s": 7.6,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 132,
+            "score": 0.0328,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_qr_entree_vigueur_ria",
+            "fichier": "data/raw/html/cnil_qr_entree_vigueur_ria.html",
+            "page": null,
+            "score": 0.0315,
+            "citee": true
+          },
+          {
+            "numero": 3,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 133,
+            "score": 0.0302,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 133,
+            "score": 0.0295,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "ue_ria_consolide_2026",
+            "fichier": "data/raw/pdf/ue_ria_consolide_2026.pdf",
+            "page": 9,
+            "score": 0.0284,
+            "citee": false
+          }
+        ],
+        "hors_corpus": false,
+        "attendu_recupere": true,
+        "attendu_cite": true,
+        "info_passages": true,
+        "info_reponse": true,
+        "correct": true,
+        "cause": "OK"
+      },
+      {
+        "id": 10,
+        "question": "Combien de membres compte l'Assemblée nationale française ?",
+        "reponse_attendue": "HORS_CORPUS",
+        "documents_attendus": [],
+        "reponse": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "reponse_brute": "Je ne sais pas : l'information n'est pas dans les documents du corpus.",
+        "duree_s": 2.7,
+        "sources": [
+          {
+            "numero": 1,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 334,
+            "score": 0.0254,
+            "citee": false
+          },
+          {
+            "numero": 2,
+            "doc_id": "cnil_rapport_annuel_2024",
+            "fichier": "data/raw/docx/cnil_rapport_annuel_2024.docx",
+            "page": 47,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 3,
+            "doc_id": "senat_synthese_opecst_ia_generatives",
+            "fichier": "data/raw/docx/senat_synthese_opecst_ia_generatives.docx",
+            "page": 8,
+            "score": 0.0164,
+            "citee": false
+          },
+          {
+            "numero": 4,
+            "doc_id": "cnil_rapport_garder_la_main_2017",
+            "fichier": "data/raw/docx/cnil_rapport_garder_la_main_2017.docx",
+            "page": 71,
+            "score": 0.0161,
+            "citee": false
+          },
+          {
+            "numero": 5,
+            "doc_id": "fr_opecst_rapport_ia_2024",
+            "fichier": "data/raw/pdf/fr_opecst_rapport_ia_2024.pdf",
+            "page": 1,
+            "score": 0.0161,
+            "citee": false
+          }
+        ],
+        "hors_corpus": true,
+        "je_ne_sais_pas": true,
+        "correct": true,
+        "cause": "OK"
+      }
+    ]
+  ]
+}
