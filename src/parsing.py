@@ -223,7 +223,7 @@ def parser_dossier(dossier=RAW, verbeux=True):
                 "format": FORMATS[chemin.suffix.lower()],
                 "format_origine": m.get("format_origine"),
                 "titre": m.get("titre", doc_id),
-                "url": m.get("url"),
+                "url": m.get("url_page") or m.get("url"),  # page de présentation si le lien direct est peu fiable
                 "langue": m.get("langue", "fr"),
                 "date_collecte": m.get("date_collecte"),
                 "page": page,

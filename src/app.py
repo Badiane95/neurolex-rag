@@ -11,8 +11,8 @@ Lancement (depuis la racine du projet, venv activé, deux terminaux) :
 
 import json
 import os
-import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -21,6 +21,7 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 import analyse
+import interface
 
 API_URL = os.getenv("NEUROLEX_API_URL", "http://127.0.0.1:8000")
 TIMEOUT_CHAT = 300
@@ -79,59 +80,32 @@ def questions_exemple():
     return [q["question"] for q in questions if q["id"] in EXEMPLES]
 
 
-def echapper(texte):
-    """Neutralise le Markdown d'un extrait de document ($ = formule LaTeX pour Streamlit, * _ # etc.)."""
-    return re.sub(r"([\\`*_{}\[\]<>#|$~])", r"\\\1", texte)
-
-
 def nombre(n):
     return f"{n:,}".replace(",", " ")
 
 
-def mettre_en_valeur_citations(reponse):
-    """[1] -> [1] en gras et en couleur, pour faire le lien avec les sources."""
-    return re.sub(r"\[(\d+)\]", r":blue[**[\1]**]", reponse)
-
-
-def afficher_sources(sources):
-    if not sources:
-        return
-    citees = [s for s in sources if s["citee"]]
-    autres = [s for s in sources if not s["citee"]]
-    if citees:
-        titre = f"Sources : {len(citees)} citée{'s' if len(citees) > 1 else ''} sur {len(sources)} passages"
-    else:
-        titre = f"Passages consultés : {len(sources)}, aucun cité"
-    with st.expander(titre):
-        for s in citees + autres:
-            with st.container(border=True):
-                badge = ":green-badge[cité dans la réponse]" if s["citee"] else ":gray-badge[non cité]"
-                st.markdown(f"**[{s['numero']}] {echapper(s['titre'] or s['fichier'])}** {badge}")
-                page = f"page {s['page']}" if s["page"] is not None else "sans pagination"
-                st.caption(f"`{s['fichier']}` · {page} · {s['format'].upper()} · score {s['score']:.4f}")
-                extrait = s["extrait"] if len(s["extrait"]) <= 600 else s["extrait"][:600].rsplit(" ", 1)[0] + " …"
-                st.caption(echapper(extrait))
-                if s.get("url"):
-                    st.caption(f"[Document d'origine]({s['url']})")
-
-
 def afficher_message(m):
-    with st.chat_message(m["role"], avatar="🧑" if m["role"] == "user" else "⚖️"):
-        if m["role"] == "user":
-            st.markdown(echapper(m["texte"]))
-            return
-        if m.get("erreur"):
-            st.error(m["erreur"])
-            return
-        if m.get("avertissement"):
-            st.warning(m["avertissement"])
-        if m["reponse"].startswith("Je ne sais pas"):
-            st.info(m["reponse"])
-        else:
-            st.markdown(mettre_en_valeur_citations(m["reponse"]))
-        afficher_sources(m["sources"])
-        st.caption(f"⏱ {m['duree']:.1f} s · modèle {m['modele']} · K = {m['k']}"
-                   + (f" · format {m['format']}" if m.get("format") else ""))
+    """Question dans une bulle à droite ; réponse en texte simple, pastilles de sources dessous."""
+    if m["role"] == "user":
+        st.html(interface.html_utilisateur(m["texte"]))
+        return
+    if m.get("erreur"):
+        st.error(m["erreur"])
+        return
+    if m.get("avertissement"):
+        st.warning(m["avertissement"])
+    meta = (f"{m['duree']:.1f} s · {m['modele']} · K = {m['k']}" + (f" · format {m['format']}" if m.get("format") else "")
+            + f" · {len(m['sources'])} passages consultés")
+    st.html(interface.html_reponse(m["reponse"]) + interface.html_sources(m["sources"]) + interface.html_meta(meta))
+
+
+def demander(question):
+    st.session_state.question_en_cours = question
+
+
+def saisie_envoyee():
+    if st.session_state.saisie:
+        demander(st.session_state.saisie)
 
 
 def poser(question, k, format_choisi):
@@ -153,10 +127,10 @@ def poser(question, k, format_choisi):
 # Couleurs : une par format, toujours la même dans tous les graphiques (palette validée daltonisme)
 COULEUR_FORMAT = {"pdf": "#2a78d6", "html": "#eb6834", "docx": "#1baf7a", "txt": "#eda100"}
 COULEUR_LANGUE = {"fr": "#2a78d6", "en": "#eb6834"}
-COULEUR_SERIE = "#1D4E89"       # graphiques à une seule série : couleur principale de l'interface
+COULEUR_SERIE = "#1D4E89"       # graphiques à une seule série : accent du thème (remplacé plus bas)
 # Thématiques : les 7 premières couleurs de la même palette, dans l'ordre validé (couleurs voisines distinctes)
 COULEURS_THEMES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6"]
-ENCRE, ENCRE_2, GRILLE = "#1F2328", "#52514e", "#e1e0d9"
+ENCRE, ENCRE_2, GRILLE, FOND, SURFACE = "#1F2328", "#52514e", "#e1e0d9", "#FAFAF7", "white"  # remplacés par le thème choisi
 STATUT = {"OK": ("#0ca30c", "✓"), "recherche": ("#d03b3b", "✗"), "génération": ("#ec835a", "✗"),
           "échec": ("#7a7974", "✗"), "sans objet": ("#d6d4cc", "–")}
 
@@ -184,15 +158,15 @@ def mise_en_forme(fig, hauteur, legende=False):
         plot_bgcolor="rgba(0,0,0,0)", font=dict(family="system-ui, -apple-system, Segoe UI, sans-serif",
                                                  size=13, color=ENCRE),
         showlegend=legende, legend=dict(orientation="h", yanchor="bottom", y=1.0, x=0, title_text=""),
-        hoverlabel=dict(bgcolor="white", font_size=13, bordercolor=GRILLE), bargap=0.25,
+        hoverlabel=dict(bgcolor=SURFACE, font=dict(size=13, color=ENCRE), bordercolor=GRILLE), bargap=0.25,
     )
-    fig.update_xaxes(gridcolor=GRILLE, zeroline=False, linecolor=GRILLE, tickfont_color=ENCRE_2)
-    fig.update_yaxes(gridcolor=GRILLE, zeroline=False, linecolor=GRILLE, tickfont_color=ENCRE_2)
+    fig.update_xaxes(gridcolor=GRILLE, zeroline=False, linecolor=GRILLE, tickfont_color=ENCRE_2, automargin=True)
+    fig.update_yaxes(gridcolor=GRILLE, zeroline=False, linecolor=GRILLE, tickfont_color=ENCRE_2, automargin=True)
     return fig
 
 
 def tracer(fig):
-    st.plotly_chart(fig, config={"displayModeBar": False}, width="stretch")
+    st.plotly_chart(fig, config={"displayModeBar": False}, width="stretch", theme=None)  # couleurs du thème NeuroLex
 
 
 def figure_formats(formats):
@@ -202,7 +176,7 @@ def figure_formats(formats):
     for col, mesure in [(1, "documents"), (2, "passages")]:
         fig.add_trace(go.Pie(
             labels=formats["format"].str.upper(), values=formats[mesure], hole=0.45, sort=False,
-            direction="clockwise", automargin=True, marker=dict(colors=couleurs, line=dict(color="#FAFAF7", width=2)),
+            direction="clockwise", automargin=True, marker=dict(colors=couleurs, line=dict(color=FOND, width=2)),
             textinfo="label+percent", textposition="outside", texttemplate="%{label} %{percent:.0%}",
             hovertemplate="%{label} : %{value} " + mesure + " (%{percent:.1%})<extra></extra>",
         ), 1, col)
@@ -217,7 +191,7 @@ def figure_langues(langues):
         valeurs = [ligne["documents"] / langues["documents"].sum(), ligne["passages"] / langues["passages"].sum()]
         bruts = [ligne["documents"], ligne["passages"]]
         fig.add_bar(y=["Documents", "Passages"], x=valeurs, orientation="h", name=ligne["langue"].upper(),
-                    marker=dict(color=COULEUR_LANGUE.get(ligne["langue"], "#898781"), line=dict(color="#FAFAF7", width=2)),
+                    marker=dict(color=COULEUR_LANGUE.get(ligne["langue"], "#898781"), line=dict(color=FOND, width=2)),
                     text=[f"{ligne['langue'].upper()} {v:.0%}" if v >= 0.06 else "" for v in valeurs],
                     textposition="inside",
                     insidetextanchor="middle", textfont_color="white", customdata=bruts,
@@ -242,7 +216,7 @@ def figure_documents(documents):
 
 def figure_tailles(nb_caracteres, tailles):
     fig = go.Figure(go.Histogram(x=nb_caracteres, xbins=dict(start=0, end=1200, size=50),
-                                 marker=dict(color=COULEUR_SERIE, line=dict(color="#FAFAF7", width=2)),
+                                 marker=dict(color=COULEUR_SERIE, line=dict(color=FOND, width=2)),
                                  hovertemplate="%{x} caractères : %{y} passages<extra></extra>"))
     fig.add_vline(x=tailles["cible"], line=dict(color=ENCRE_2, width=1.5, dash="dash"),
                   annotation_text=f"taille cible {tailles['cible']}", annotation_position="top right",
@@ -259,7 +233,7 @@ def figure_thematiques(t):
     fig = go.Figure()
     for theme, couleur in zip(analyse.THEMATIQUES, COULEURS_THEMES):
         fig.add_bar(y=t["doc_id"], x=t[theme], orientation="h", name=theme,
-                    marker=dict(color=couleur, line=dict(color="#FAFAF7", width=1)),
+                    marker=dict(color=couleur, line=dict(color=FOND, width=1)),
                     customdata=list(zip(t["titre"], t["nb_mots"])),
                     hovertemplate="%{customdata[0]}<br>" + theme + " : %{x:.1f} pour 1 000 mots"
                                   "<br>(%{customdata[1]} mots)<extra></extra>")
@@ -299,7 +273,7 @@ def figure_evaluation(ev):
             x=x, y=[nom] * len(x), mode="markers+text", text=[STATUT[s][1] for s in statuts],
             textfont=dict(color="white", size=15), showlegend=False,
             marker=dict(symbol="square", size=34, color=[STATUT[s][0] for s in statuts],
-                        line=dict(color="#FAFAF7", width=2)),
+                        line=dict(color=FOND, width=2)),
             customdata=list(zip(ev["question"], statuts, [str(d)[:160] for d in details])),
             hovertemplate="<b>%{x}</b> %{customdata[0]}<br>%{customdata[1]} · %{customdata[2]}<extra></extra>")
     # légende : un exemple de chaque statut, avec son libellé
@@ -364,7 +338,7 @@ def afficher_analyse():
     tracer(figure_thematiques(t))
     with st.expander("Tableau des thématiques"):
         colonnes = ["doc_id", "nb_mots"] + list(analyse.THEMATIQUES)
-        st.dataframe(t[colonnes].round(1), hide_index=True, width="stretch")
+        st.table(t[colonnes].round(1))
 
     st.subheader("Évaluation, question par question")
     if not total_apres:
@@ -376,7 +350,7 @@ def afficher_analyse():
     with st.expander("Tableau détaillé"):
         tableau = ev[["id", "question", "note_avant", "cause_apres"]].rename(columns={
             "id": "Q", "question": "Question", "note_avant": "Première évaluation", "cause_apres": "Maintenant"})
-        st.dataframe(tableau, hide_index=True, width="stretch")
+        st.table(tableau)
 
 
 # ---------------------------------------------------------------- page
@@ -384,6 +358,7 @@ def afficher_analyse():
 st.set_page_config(page_title="NeuroLex RAG", page_icon="⚖️", layout="centered")
 if "messages" not in st.session_state:
     st.session_state.messages = []
+stats = None
 
 with st.sidebar:
     st.header("NeuroLex")
@@ -413,19 +388,23 @@ with st.sidebar:
 
     st.divider()
     st.subheader("Questions d'exemple")
-    exemple = None
     for i, q in enumerate(questions_exemple()):
-        if st.button(q, key=f"exemple_{i}", use_container_width=True):
-            exemple = q
+        st.button(q, key=f"exemple_{i}", use_container_width=True, on_click=demander, args=(q,))
 
     st.divider()
     if st.button("Nouvelle conversation", icon=":material/refresh:", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
 
-st.title("Réglementation de l'IA")
-st.caption("Questions sur l'AI Act, la CNIL, les rapports français, l'UNESCO et le Conseil de l'Europe. "
-           "Réponses générées en local, chaque affirmation renvoie à un passage du corpus.")
+# barre du haut : nom à gauche, interrupteur de thème à droite
+gauche, droite = st.columns([3, 1], vertical_alignment="center")
+gauche.html('<div class="nl-marque">NeuroLex</div>')
+theme = "sombre" if droite.toggle("Thème sombre", value=True, key="theme_sombre") else "clair"
+st.html(interface.css(theme))
+st.html(interface.SCRIPT_SPOTLIGHT, unsafe_allow_javascript=True)
+G = interface.couleurs_graphiques(theme)
+ENCRE, ENCRE_2, GRILLE, FOND, SURFACE, COULEUR_SERIE = (G["encre"], G["encre_2"], G["grille"], G["fond"],
+                                                        G["surface"], G["serie"])
 
 onglet_chat, onglet_analyse = st.tabs(["Chat", "Analyse du corpus"])
 
@@ -433,17 +412,30 @@ with onglet_analyse:
     afficher_analyse()
 
 with onglet_chat:
-    for m in st.session_state.messages:
-        afficher_message(m)
-
-    question = st.chat_input("Pose une question sur la réglementation de l'IA…") or exemple
+    question = st.session_state.pop("question_en_cours", None)
     if question:
-        message_utilisateur = {"role": "user", "texte": question}
-        st.session_state.messages.append(message_utilisateur)
-        afficher_message(message_utilisateur)
-        with st.chat_message("assistant", avatar="⚖️"):
-            with st.spinner("Recherche des passages puis rédaction par le modèle local. "
-                            "Compter environ 70 s sur CPU…", show_time=True):
-                reponse = poser(question, k, format_choisi)
-        st.session_state.messages.append(reponse)
-        st.rerun()
+        st.session_state.messages.append({"role": "user", "texte": question})
+
+    if not st.session_state.messages:
+        # accueil vide : titre, saisie, puis les questions d'exemple en cartes
+        st.html(interface.html_accueil(stats["nb_documents"] if stats else None))
+        st.chat_input("Pose une question sur la réglementation de l'IA…", key="saisie", on_submit=saisie_envoyee)
+        colonnes = st.columns(2)
+        for i, q in enumerate(questions_exemple()):
+            colonnes[i % 2].button(q, key=f"suggestion_{i}", on_click=demander, args=(q,), use_container_width=True,
+                                   wrap=True)
+    else:
+        for m in st.session_state.messages:
+            afficher_message(m)
+        attente = st.empty()
+        st.chat_input("Pose une question…", key="saisie", on_submit=saisie_envoyee)
+        if question:
+            # la requête tourne dans un fil à part : l'indicateur affiche le temps écoulé pendant l'attente
+            debut = time.time()
+            with ThreadPoolExecutor(max_workers=1) as executeur:
+                requete = executeur.submit(poser, question, k, format_choisi)
+                while not requete.done():
+                    attente.html(interface.html_attente(time.time() - debut))
+                    time.sleep(0.25)
+            st.session_state.messages.append(requete.result())
+            st.rerun()
