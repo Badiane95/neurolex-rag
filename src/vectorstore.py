@@ -28,9 +28,22 @@ def client():
     return _client
 
 
+class ModeleIncompatible(RuntimeError):
+    """La collection a été indexée avec un autre modèle d'embedding que celui de la configuration."""
+
+
 def collection():
-    return client().get_or_create_collection(config.COLLECTION, metadata={"hnsw:space": "cosine"},
-                                             embedding_function=None)
+    # le modèle d'embedding est noté à la création de la collection (Chroma garde ces métadonnées ensuite)
+    col = client().get_or_create_collection(
+        config.COLLECTION, metadata={"hnsw:space": "cosine", "modele_embedding": config.EMBEDDING_MODELE},
+        embedding_function=None)
+    modele = (col.metadata or {}).get("modele_embedding")
+    if modele and modele != config.EMBEDDING_MODELE:
+        raise ModeleIncompatible(
+            f"la collection « {config.COLLECTION} » a été indexée avec {modele}, mais la configuration utilise "
+            f"{config.EMBEDDING_MODELE} : réindexe (python src/indexation.py) ou choisis la collection de ce "
+            f"modèle avec NEUROLEX_COLLECTION")
+    return col
 
 
 def reinitialiser():

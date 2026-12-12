@@ -61,3 +61,24 @@ def test_chat_ollama_indisponible(base_remplie, monkeypatch):
     r = client.post("/chat", json={"question": "Quel est le montant de l'amende ?"})
     assert r.status_code == 503
     assert "Ollama" in r.json()["detail"]
+
+
+def test_collection_indexee_avec_un_autre_modele(base_remplie, monkeypatch):
+    import config
+    from fastapi.testclient import TestClient
+    import api
+    monkeypatch.setattr(config, "EMBEDDING_MODELE", "autre/modele")
+    client = TestClient(api.app)
+    for r in [client.post("/search", json={"question": "amende maximale"}),
+              client.post("/chat", json={"question": "amende maximale"})]:
+        assert r.status_code == 503
+        assert "réindexe" in r.json()["detail"] and "autre/modele" in r.json()["detail"]
+
+
+def test_etat_signale_un_modele_incompatible(base_remplie, monkeypatch):
+    import config
+    monkeypatch.setattr(config, "EMBEDDING_MODELE", "autre/modele")
+    monkeypatch.setattr(rag, "ollama_disponible", lambda: None)
+    r = client.get("/")
+    assert r.status_code == 200
+    assert r.json()["nb_passages"] == 0 and "autre/modele" in r.json()["erreur_base"]

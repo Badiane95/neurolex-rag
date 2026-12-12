@@ -49,11 +49,19 @@ class QuestionChat(Question):
 @app.get("/")
 def etat():
     modeles = rag.ollama_disponible()
+    try:
+        nb_passages, erreur_base = vectorstore.collection().count(), None
+    except vectorstore.ModeleIncompatible as e:
+        nb_passages, erreur_base = 0, str(e)
+    recherche = "hybride BM25 + vecteurs (RRF)" if config.RECHERCHE_HYBRIDE else "vecteurs seuls"
+    if config.RECHERCHE_HYBRIDE and config.RERANKER:
+        recherche = "hybride BM25 + vecteurs + reranker (RRF)"
     return {
         "service": "NeuroLex RAG",
-        "nb_passages": vectorstore.collection().count(),
+        "nb_passages": nb_passages,
+        "erreur_base": erreur_base,
         "modele_embedding": config.EMBEDDING_MODELE,
-        "recherche": "hybride BM25 + vecteurs (RRF)" if config.RECHERCHE_HYBRIDE else "vecteurs seuls",
+        "recherche": recherche,
         "llm": config.LLM_MODELE,
         "ollama": "indisponible" if modeles is None else "ok",
         "llm_installe": None if modeles is None else any(m.startswith(config.LLM_MODELE) for m in modeles),
@@ -74,13 +82,19 @@ def indexer(d: DemandeIndexation):
 
 @app.get("/stats")
 def stats():
-    return vectorstore.statistiques()
+    try:
+        return vectorstore.statistiques()
+    except vectorstore.ModeleIncompatible as e:
+        raise HTTPException(503, str(e))
 
 
 @app.post("/search")
 def search(q: Question):
     filtre = {"format": q.format} if q.format else None
-    passages = rag.rechercher(q.question, q.k, filtre)
+    try:
+        passages = rag.rechercher(q.question, q.k, filtre)
+    except vectorstore.ModeleIncompatible as e:
+        raise HTTPException(503, str(e))
     return {"question": q.question, "k": q.k, "passages": passages}
 
 

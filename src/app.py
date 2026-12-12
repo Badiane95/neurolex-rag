@@ -404,8 +404,10 @@ with st.sidebar:
             st.warning(f"Modèle {etat['llm']} absent : `ollama pull {etat['llm']}`")
         else:
             st.warning("Ollama injoignable : lance `ollama serve`")
-        stats = stats_base()
-        if stats and stats["nb_passages"]:
+        stats = None if etat.get("erreur_base") else stats_base()
+        if etat.get("erreur_base"):
+            st.error(etat["erreur_base"].capitalize())
+        elif stats and stats["nb_passages"]:
             col1, col2 = st.columns(2)
             col1.metric("Passages indexés", nombre(stats["nb_passages"]))
             col2.metric("Documents", stats["nb_documents"])
