@@ -15,6 +15,7 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | C | Recherche de B + prompt revu + une relance si aucune citation (3B) | 7/11, 7/11, 7/11 | 9/10, 9/10, 9/10 | 10,2 / 8,1 | non (validation sans gain) |
 | D | C avec qwen2.5:7b | 7/11, 7/11, 7/11 | 10/10, 10/10, 10/10 | 15,2 / 13,4 | en attente (décision sur Q6) |
 | E | D + Q6 corrigée + règles 6 (répondre exactement) et 7 (sources officielles avant Wikipédia), e5-small | 9/11, 9/11, 9/11 | à refaire (coupé) | contaminé** | en cours |
+| F | E avec multilingual-e5-base (collection `neurolex_e5base`) | 10/11, 10/11, 10/11 | 10/10, 10/10, 10/10 | 9,6 / 11,5 | candidate |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.
@@ -37,7 +38,7 @@ Chaque modèle est indexé dans une collection Chroma séparée (`neurolex_e5bas
 |---|---|---|---|
 | multilingual-e5-small (actuel) | 384 | référence | 138 Mo (base seule) |
 | multilingual-e5-base | 768 | 15,5 min (130 s parsing + 788 s vectorisation + 11 s Chroma) | +63 Mo |
-| bge-m3 | 1024 | en cours (~11 min par lot de 2 000 passages) | à mesurer |
+| bge-m3 | 1024 | 49 min de vectorisation (2 946 s) + 10 s Chroma, parsing réutilisé | +93 Mo |
 
 Rangs des bons passages (doc attendu + motif), e5-small -> e5-base :
 
@@ -50,6 +51,14 @@ Rangs des bons passages (doc attendu + motif), e5-small -> e5-base :
 Recherche seule avec e5-base + la recherche de la piste C (reranker en fusion, 50 candidats, voisins sur les 2 premiers) :
 les 10 questions de validation et les 9 questions du test ont toutes l'information ET un passage d'un document attendu
 dans le contexte (Q4 : bon passage en position 1). Contexte moyen 3 713 caractères.
+
+## Piste F : e5-base + 7B
+
+Validation 10/11 ×3, test 10/10 ×3, 9,6 s par question en validation et 11,5 s en test (exécutions 2 et 3, 4 CPU).
+Q2, Q4 et Q9 passent désormais : Q4 trouve « 2 février 2025 » (rapport art. 112 p.4 en position 1) et Q9 répond « à Vilnius ».
+Reste Q3 (génération, ×3) : la réponse cite le communiqué de la Commission ([4], « jusqu'à 7 % ») au lieu de
+l'article 99 §3 du règlement ([2], « 35 000 000 EUR ou 7 % »), présent dans le contexte. Même schéma que Q2 :
+une source secondaire préférée au texte officiel.
 
 ## Détail
 
