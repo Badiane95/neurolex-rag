@@ -39,6 +39,10 @@ Règles strictes :
 4. Réponds en français, même si le contexte est en anglais, par une ou deux phrases complètes qui
    reprennent les termes de la question et donnent tous les éléments demandés, sans en omettre.
 5. Recopie exactement les chiffres, dates, noms propres et numéros d'articles du contexte.
+6. Réponds exactement à la question posée : un lieu si elle demande où, une date si elle demande quand,
+   un nombre si elle demande combien, un nom si elle demande qui ou quel.
+7. Si des passages se contredisent, privilégie les sources officielles (textes juridiques, institutions
+   européennes, autorités publiques comme la CNIL) plutôt que Wikipédia.
 
 Exemple de format (contenu fictif). Pour la question « Quand le texte X est-il entré en vigueur ? »,
 une bonne réponse est :

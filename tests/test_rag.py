@@ -152,3 +152,12 @@ def test_pas_de_regeneration_pour_je_ne_sais_pas(base_remplie, monkeypatch):
 
 def test_exemple_du_prompt_sans_etiquettes_a_recopier():
     assert "RÉPONSE :" not in rag.PROMPT_SYSTEME
+
+
+def test_prompt_privilegie_les_sources_officielles():
+    assert "Wikipédia" in rag.PROMPT_SYSTEME
+    assert "sources officielles" in rag.PROMPT_SYSTEME
+
+
+def test_prompt_demande_de_repondre_exactement_a_la_question():
+    assert "exactement à la question" in rag.PROMPT_SYSTEME
