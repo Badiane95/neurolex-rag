@@ -1,3 +1,4 @@
+import config
 import rag
 
 
@@ -57,3 +58,14 @@ def test_prompt_contient_les_sources_numerotees():
     assert messages[0]["role"] == "system"
     assert "[1] AI Act (ai_act.pdf, page 12)" in messages[1]["content"]
     assert "[2] CNIL (cnil.html)" in messages[1]["content"]
+
+
+def test_options_ollama_avec_seed_et_temperature_nulle(monkeypatch):
+    monkeypatch.setattr(config, "LLM_TEMPERATURE", 0.0)
+    monkeypatch.setattr(config, "LLM_SEED", 42)
+    assert rag.options_ollama() == {"temperature": 0.0, "num_ctx": 4096, "seed": 42}
+
+
+def test_options_ollama_sans_seed(monkeypatch):
+    monkeypatch.setattr(config, "LLM_SEED", None)
+    assert "seed" not in rag.options_ollama()

@@ -16,3 +16,9 @@ def test_resume_executions_compte_les_reponses_correctes_par_execution():
 def test_nom_sortie_depend_du_fichier_de_questions():
     assert evaluer_rag.nom_sortie(evaluer_rag.QUESTIONS) == "evaluation_rag"
     assert evaluer_rag.nom_sortie(Path("data/questions_test.json")) == "evaluation_questions_test"
+
+
+def test_rang_dans_classement_donne_le_rang_1_base_ou_none():
+    import diagnostiquer
+    assert diagnostiquer.rang(["a", "b", "c"], "c") == 3
+    assert diagnostiquer.rang(["a", "b"], "z") is None

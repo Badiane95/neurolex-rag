@@ -61,13 +61,20 @@ def construire_messages(question, passages):
             {"role": "user", "content": utilisateur}]
 
 
+def options_ollama():
+    options = {"temperature": config.LLM_TEMPERATURE, "num_ctx": 4096}
+    if config.LLM_SEED is not None:
+        options["seed"] = config.LLM_SEED
+    return options
+
+
 def appeler_ollama(messages, modele=None):
     try:
         r = requests.post(f"{config.OLLAMA_URL}/api/chat", timeout=300, json={
             "model": modele or config.LLM_MODELE,
             "messages": messages,
             "stream": False,
-            "options": {"temperature": config.LLM_TEMPERATURE, "num_ctx": 4096},
+            "options": options_ollama(),
         })
     except requests.ConnectionError:
         raise RuntimeError(f"Ollama ne répond pas sur {config.OLLAMA_URL} : lance « ollama serve »")
