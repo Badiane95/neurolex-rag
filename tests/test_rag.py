@@ -189,3 +189,15 @@ def test_repondre_numerote_les_passages_dans_l_ordre_des_sources(monkeypatch):
 def test_contexte_indique_la_plage_de_pages():
     contexte = rag.construire_contexte([{"titre": "T", "fichier": "f.pdf", "page": 98, "page_fin": 99, "texte": "x"}])
     assert "pages 98-99" in contexte
+
+
+def test_je_ne_sais_pas_entre_guillemets_n_est_pas_relance(monkeypatch):
+    monkeypatch.setattr(config, "REGENERER_SANS_CITATION", True)
+    monkeypatch.setattr(rag, "rechercher", lambda *a, **k: [
+        {"doc_id": "d", "texte": "x", "titre": "T", "fichier": "f.pdf", "page": 1, "format": "pdf", "url": "",
+         "score": 0.1}])
+    appels = []
+    monkeypatch.setattr(rag, "appeler_ollama",
+                        lambda messages, modele=None: appels.append(1) or " « Je ne sais pas : rien. »")
+    rag.repondre("question ?")
+    assert len(appels) == 1

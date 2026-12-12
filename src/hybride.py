@@ -142,12 +142,12 @@ def index_base():
     """Index BM25 des passages de Chroma, reconstruit si la base a changé de taille."""
     global _base
     col = vectorstore.collection()
-    if _base is None or len(_base["ids"]) != col.count():
+    if _base is None or len(_base["ids"]) != col.count() or _base["racinisation"] != config.BM25_RACINISATION:
         r = col.get(include=["documents", "metadatas"])
         textes = [texte_a_vectoriser(m["titre"], d) for d, m in zip(r["documents"], r["metadatas"])]
         _base = {"ids": r["ids"], "documents": r["documents"], "metadatas": r["metadatas"],
                  "position": {ident: i for i, ident in enumerate(r["ids"])}, "bm25": IndexBM25(textes),
-                 "voisins": ordre_passages(r["ids"])}
+                 "voisins": ordre_passages(r["ids"]), "racinisation": config.BM25_RACINISATION}
     return _base
 
 

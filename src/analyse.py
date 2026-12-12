@@ -198,7 +198,8 @@ def scores_avant_apres():
     for (jeu, etape), fichier in EVALUATIONS.items():
         if not fichier.exists():
             continue
-        executions = json.loads(fichier.read_text(encoding="utf-8"))["executions"]
+        donnees = json.loads(fichier.read_text(encoding="utf-8"))
+        executions = donnees["executions"] if isinstance(donnees, dict) else [donnees]  # ancien format : 1 exécution
         for n, resultats in enumerate(executions, 1):
             bons = sum(1 for r in resultats if r["correct"])
             lignes.append({"jeu": jeu, "etape": etape, "execution": n, "score": bons, "total": len(resultats),

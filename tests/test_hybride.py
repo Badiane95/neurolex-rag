@@ -149,3 +149,9 @@ def test_un_voisin_n_est_ajoute_qu_une_fois(monkeypatch):
     passages = [{"id": "d::p1::c0", "texte": "Premier.", "page": 1}, {"id": "d::p1::c2", "texte": "Dernier.", "page": 1}]
     textes = [p["texte"] for p in hybride.elargir(passages, base, 1)]
     assert sum(t.count("Milieu.") for t in textes) == 1
+
+
+def test_changer_la_racinisation_reconstruit_l_index(base_remplie, monkeypatch):
+    premier = hybride.index_base()
+    monkeypatch.setattr(config, "BM25_RACINISATION", True)
+    assert hybride.index_base() is not premier

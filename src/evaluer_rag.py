@@ -196,7 +196,7 @@ def ecrire_rapport(resultats, absents, sortie_md, titre, executions):
 def main():
     parser = argparse.ArgumentParser(description="Évaluation du RAG sur un jeu de questions")
     parser.add_argument("--questions", type=Path, default=QUESTIONS)
-    parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--repetitions", type=int, default=1, choices=range(1, 21), metavar="N (1 à 20)")
     parser.add_argument("--ids", type=int, nargs="*", help="seulement ces questions (par exemple les ratées)")
     args = parser.parse_args()
 

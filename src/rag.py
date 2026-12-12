@@ -173,7 +173,7 @@ def repondre(question, k=None, modele=None, filtre=None):
     messages = construire_messages(question, passages)
     reponse_brute = appeler_ollama(messages, modele)
     if config.REGENERER_SANS_CITATION and citations(reponse_brute, passages) == set() \
-            and not reponse_brute.lower().startswith("je ne sais pas"):
+            and not reponse_brute.strip(" «»\"").lower().startswith("je ne sais pas"):
         # une seule relance : le modèle a souvent la bonne information mais oublie de citer
         relance = messages + [{"role": "assistant", "content": reponse_brute},
                               {"role": "user", "content": RELANCE_SANS_CITATION}]
