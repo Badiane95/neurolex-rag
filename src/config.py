@@ -34,3 +34,8 @@ RECHERCHE_HYBRIDE = os.getenv("NEUROLEX_HYBRIDE", "1") == "1"
 HYBRIDE_CANDIDATS = int(os.getenv("NEUROLEX_HYBRIDE_CANDIDATS", "30"))
 RRF_K = int(os.getenv("NEUROLEX_RRF_K", "60"))
 BM25_POIDS = float(os.getenv("NEUROLEX_BM25_POIDS", "1"))   # poids du classement BM25 dans la fusion
+# Reranker cross-encoder (vide = désactivé) : relit les RERANKER_CANDIDATS premiers passages de la fusion
+RERANKER = os.getenv("NEUROLEX_RERANKER", "")
+RERANKER_CANDIDATS = int(os.getenv("NEUROLEX_RERANKER_CANDIDATS", "30"))
+# Passages voisins : nombre de passages ajoutés avant et après chaque passage retenu (même document)
+PASSAGES_VOISINS = int(os.getenv("NEUROLEX_PASSAGES_VOISINS", "0"))

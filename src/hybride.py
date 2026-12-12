@@ -9,6 +9,11 @@ avoir à rendre leurs scores comparables :
     score(passage) = somme, sur les deux classements, de 1 / (RRF_K + rang)
 
 On prend les HYBRIDE_CANDIDATS premiers passages de chaque méthode, puis les K meilleurs après fusion.
+Options (src/config.py) :
+  - RERANKER : un cross-encoder (src/reranker.py) relit les RERANKER_CANDIDATS premiers passages
+    de la fusion et garde les K mieux notés ;
+  - PASSAGES_VOISINS : chaque passage retenu est complété par les passages qui le précèdent et le
+    suivent dans le même document (une liste coupée par le découpage redevient entière).
 L'index BM25 est construit en mémoire à partir de Chroma à la première question (quelques secondes).
 """
 
@@ -19,6 +24,7 @@ import numpy as np
 from rank_bm25 import BM25Okapi
 
 import config
+import reranker
 import vectorstore
 from chunking import texte_a_vectoriser
 
@@ -62,6 +68,50 @@ def fusion_rrf(classements, k, poids=None):
     return sorted(scores.items(), key=lambda x: -x[1])[:k]
 
 
+def coller(debut, suite, max_chevauchement=200):
+    """Concatène deux passages consécutifs en retirant le texte commun (chevauchement du découpage)."""
+    for n in range(min(len(debut), len(suite), max_chevauchement), 9, -1):
+        if debut.endswith(suite[:n]):
+            return debut + suite[n:]
+    return debut + " " + suite
+
+
+def ordre_passages(ids):
+    """Pour chaque passage, (précédent, suivant) dans son document, d'après les identifiants doc::pN::cM."""
+    par_doc = {}
+    for ident in ids:
+        doc, page, morceau = ident.rsplit("::", 2)
+        par_doc.setdefault(doc, []).append((int(page[1:]), int(morceau[1:]), ident))
+    voisins = {}
+    for liste in par_doc.values():
+        liste.sort()
+        for i, (_, _, ident) in enumerate(liste):
+            voisins[ident] = (liste[i - 1][2] if i > 0 else None, liste[i + 1][2] if i + 1 < len(liste) else None)
+    return voisins
+
+
+def elargir(passages, base, n):
+    """Ajoute à chaque passage ses n voisins de chaque côté (sauf ceux déjà retenus)."""
+    retenus = {p["id"] for p in passages}
+    texte = lambda ident: base["documents"][base["position"][ident]]
+    for p in passages:
+        avant, apres = [], []
+        precedent, suivant = base["voisins"][p["id"]]
+        for _ in range(n):
+            if precedent and precedent not in retenus:
+                avant.insert(0, precedent)
+                precedent = base["voisins"][precedent][0]
+            if suivant and suivant not in retenus:
+                apres.append(suivant)
+                suivant = base["voisins"][suivant][1]
+        morceaux = [texte(i) for i in avant] + [p["texte"]] + [texte(i) for i in apres]
+        resultat = morceaux[0]
+        for m in morceaux[1:]:
+            resultat = coller(resultat, m)
+        p["texte"] = resultat
+    return passages
+
+
 def index_base():
     """Index BM25 des passages de Chroma, reconstruit si la base a changé de taille."""
     global _base
@@ -70,7 +120,8 @@ def index_base():
         r = col.get(include=["documents", "metadatas"])
         textes = [texte_a_vectoriser(m["titre"], d) for d, m in zip(r["documents"], r["metadatas"])]
         _base = {"ids": r["ids"], "documents": r["documents"], "metadatas": r["metadatas"],
-                 "position": {ident: i for i, ident in enumerate(r["ids"])}, "bm25": IndexBM25(textes)}
+                 "position": {ident: i for i, ident in enumerate(r["ids"])}, "bm25": IndexBM25(textes),
+                 "voisins": ordre_passages(r["ids"])}
     return _base
 
 
@@ -94,10 +145,15 @@ def rechercher(question, vecteur, k=None, filtre=None):
 
     ids_vecteurs = [p["id"] for p in par_vecteurs]
     passages = []
-    for ident, score in fusion_rrf([ids_vecteurs, par_bm25], k, [1, config.BM25_POIDS]):
+    nombre = max(config.RERANKER_CANDIDATS, k) if config.RERANKER else k
+    for ident, score in fusion_rrf([ids_vecteurs, par_bm25], nombre, [1, config.BM25_POIDS]):
         i = base["position"][ident]
         p = vectorstore.passage(ident, base["documents"][i], base["metadatas"][i], round(score, 4))
         p["rang_vecteurs"] = ids_vecteurs.index(ident) + 1 if ident in ids_vecteurs else None
         p["rang_bm25"] = par_bm25.index(ident) + 1 if ident in par_bm25 else None
         passages.append(p)
+    if config.RERANKER:
+        passages = reranker.reordonner(question, passages, k)
+    if config.PASSAGES_VOISINS:
+        passages = elargir(passages, base, config.PASSAGES_VOISINS)
     return passages

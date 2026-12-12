@@ -38,3 +38,39 @@ def test_recherche_filtre_format(base_remplie):
 def test_fusion_rrf_avec_poids():
     resultat = hybride.fusion_rrf([["a", "b"], ["b", "a"]], 2, [1, 0.5])
     assert resultat[0][0] == "a"
+
+
+def test_coller_retire_le_chevauchement():
+    assert hybride.coller("Les amendes sont élevées", "sont élevées pour les fournisseurs") == \
+        "Les amendes sont élevées pour les fournisseurs"
+    assert hybride.coller("Premier passage.", "Second passage.") == "Premier passage. Second passage."
+
+
+def test_passages_voisins_elargit_le_texte(base, tmp_path, monkeypatch):
+    import indexation
+    dossier = tmp_path / "long"
+    dossier.mkdir()
+    phrases = ["Alpha ouvre la liste des principes de confiance du rapport.",
+               "Bravo est le deuxième principe de confiance du rapport.",
+               "Charlie est le troisième principe de confiance du rapport.",
+               "Delta ferme la liste des principes de confiance du rapport."]
+    (dossier / "principes.txt").write_text(" ".join(phrases), encoding="utf-8")
+    indexation.indexer_dossier(dossier, taille=70, chevauchement=0)
+    monkeypatch.setattr(config, "PASSAGES_VOISINS", 1)
+    passage = rag.rechercher("Charlie troisième", 1)[0]
+    assert "Bravo" in passage["texte"] and "Charlie" in passage["texte"] and "Delta" in passage["texte"]
+    assert "Alpha" not in passage["texte"]
+
+
+def test_reranker_reordonne_les_candidats(base_remplie, monkeypatch):
+    import reranker
+
+    class FauxReranker:
+        def predict(self, paires):
+            return [1.0 if "omnibus" in texte.lower() else 0.0 for _, texte in paires]
+
+    monkeypatch.setattr(config, "RERANKER", "faux")
+    monkeypatch.setattr(reranker, "get_reranker", lambda nom=None: FauxReranker())
+    passages = rag.rechercher("amendes", 1)
+    assert passages[0]["doc_id"] == "omnibus"
+    assert passages[0]["score_reranker"] == 1.0
