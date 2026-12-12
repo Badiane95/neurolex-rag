@@ -18,6 +18,7 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | F | E avec multilingual-e5-base (collection `neurolex_e5base`) | 10/11, 10/11, 10/11 | 10/10, 10/10, 10/10 | 9,6 / 11,5 | candidate |
 | G | E avec bge-m3 (collection `neurolex_bgem3`) | 9/11, 9/11, 9/11 | 10/10, 10/10, 10/10 | 9,9 / 10,6 | non (Q2 retombe sur « cinq », indexation 3 fois plus longue) |
 | H | F + règle 8 du prompt (texte juridique avant communiqué ou résumé) | 10/11, 10/11, 10/11 | 10/10, 10/10, 10/10 | 10,3 / 10,2 | non (aucun effet sur Q3) |
+| I | F avec qwen2.5:14b, questions fragiles seulement (val. 2, 3, 4, 9 ; test 3, 5) | 4/4 ×3 | 1/2 ×3 (test Q5 : « article 56 ») | 25,4 / 24,2 | non (test en baisse, 25 s par question, 11,3 Go) |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.
@@ -72,6 +73,12 @@ en génération. Test 10/10 ×3. e5-base est retenu : meilleur score, indexation
 
 Q3 reste identique sur les 3 exécutions (« 7 % [...] [4] », communiqué cité). La règle est retirée.
 Prochaine étape autorisée : qwen2.5:14b, d'abord sur Q3 seule.
+
+## Piste I : qwen2.5:14b
+
+Le 14B corrige Q3 (« 35 000 000 EUR ou [...] 7 % », règlement cité) mais casse la question 5 du test
+(« article 56 » au lieu de 53, ×3), qui passait avec le 7B. Temps : 25 s par question (le double du 7B, au-delà
+du budget de 10-12 s de la démo), mémoire du serveur llama 11,3 Go. Non retenu selon la règle « le test ne doit pas baisser ».
 
 ## Détail
 
