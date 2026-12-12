@@ -74,3 +74,7 @@ def test_attente_affiche_les_secondes():
 def test_couleurs_graphiques_suivent_le_theme():
     assert interface.couleurs_graphiques("sombre")["encre"] == interface.THEMES["sombre"]["texte"]
     assert interface.couleurs_graphiques("clair")["encre"] == interface.THEMES["clair"]["texte"]
+
+
+def test_pastille_avec_plage_de_pages():
+    assert interface.pastille({**SOURCE, "page_fin": 13}) == "[1] fr_rapport_villani_2018.pdf · p. 12-13"

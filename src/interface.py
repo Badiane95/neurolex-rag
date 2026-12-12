@@ -54,6 +54,8 @@ def pastille(source):
     """[1] fichier.pdf · p. 12 (nom du fichier sans le dossier, pas de page pour HTML et TXT)."""
     fichier = re.split(r"[\\/]", source["fichier"])[-1]
     page = f" · p. {source['page']}" if source.get("page") is not None else ""
+    if source.get("page_fin") is not None:
+        page += f"-{source['page_fin']}"
     return f"[{source['numero']}] {fichier}{page}"
 
 
@@ -75,6 +77,8 @@ def html_sources(sources):
     blocs = []
     for s in sorted(sources, key=lambda s: not s["citee"]):
         page = f"page {s['page']}" if s.get("page") is not None else "sans pagination"
+        if s.get("page_fin") is not None:
+            page = f"pages {s['page']} à {s['page_fin']}"
         statut = "cité dans la réponse" if s["citee"] else "consulté, non cité"
         extrait = s["extrait"] if len(s["extrait"]) <= 600 else s["extrait"][:600].rsplit(" ", 1)[0] + " …"
         lien = ""

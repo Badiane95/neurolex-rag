@@ -184,3 +184,8 @@ def test_repondre_numerote_les_passages_dans_l_ordre_des_sources(monkeypatch):
     r = rag.repondre("question ?")
     assert vus[0][1]["content"].index("trente-cinq") < vus[0][1]["content"].index("sept pour cent")
     assert r["sources"][0]["fichier"] == "l.pdf"
+
+
+def test_contexte_indique_la_plage_de_pages():
+    contexte = rag.construire_contexte([{"titre": "T", "fichier": "f.pdf", "page": 98, "page_fin": 99, "texte": "x"}])
+    assert "pages 98-99" in contexte

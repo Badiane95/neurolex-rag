@@ -94,10 +94,13 @@ def coller(debut, suite, max_chevauchement=200):
 def ordre_passages(ids):
     """Pour chaque passage, (précédent, suivant) dans son document, d'après les identifiants doc::pN::cM."""
     par_doc = {}
-    for ident in ids:
-        doc, page, morceau = ident.rsplit("::", 2)
-        par_doc.setdefault(doc, []).append((int(page[1:]), int(morceau[1:]), ident))
     voisins = {}
+    for ident in ids:
+        m = re.fullmatch(r"(.+)::p(-?\d+)::c(\d+)", ident)
+        if m is None:  # identifiant d'un autre format : pas de voisins
+            voisins[ident] = (None, None)
+            continue
+        par_doc.setdefault(m[1], []).append((int(m[2]), int(m[3]), ident))
     for liste in par_doc.values():
         liste.sort()
         for i, (_, _, ident) in enumerate(liste):
@@ -106,24 +109,32 @@ def ordre_passages(ids):
 
 
 def elargir(passages, base, n):
-    """Ajoute aux VOISINS_POUR premiers passages leurs n voisins de chaque côté (sauf ceux déjà retenus)."""
+    """Ajoute aux VOISINS_POUR premiers passages leurs n voisins de chaque côté (chacun une seule fois).
+
+    Si un voisin est sur une autre page, le passage indique la plage : page (première) et page_fin (dernière)."""
     retenus = {p["id"] for p in passages}
     texte = lambda ident: base["documents"][base["position"][ident]]
+    page_de = lambda ident: base["metadatas"][base["position"][ident]]["page"]
     for p in passages[:config.VOISINS_POUR]:
         avant, apres = [], []
-        precedent, suivant = base["voisins"][p["id"]]
+        precedent, suivant = base["voisins"].get(p["id"], (None, None))
         for _ in range(n):
             if precedent and precedent not in retenus:
                 avant.insert(0, precedent)
+                retenus.add(precedent)
                 precedent = base["voisins"][precedent][0]
             if suivant and suivant not in retenus:
                 apres.append(suivant)
+                retenus.add(suivant)
                 suivant = base["voisins"][suivant][1]
         morceaux = [texte(i) for i in avant] + [p["texte"]] + [texte(i) for i in apres]
         resultat = morceaux[0]
         for m in morceaux[1:]:
             resultat = coller(resultat, m)
         p["texte"] = resultat
+        pages = [page_de(i) for i in avant + apres if page_de(i) >= 0]
+        if p.get("page") is not None and pages and (min(pages) < p["page"] or max(pages) > p["page"]):
+            p["page"], p["page_fin"] = min(pages + [p["page"]]), max(pages + [p["page"]])
     return passages
 
 

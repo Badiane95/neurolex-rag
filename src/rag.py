@@ -83,6 +83,8 @@ def construire_contexte(passages):
     blocs = []
     for n, p in enumerate(passages, 1):
         page = f", page {p['page']}" if p.get("page") is not None else ""
+        if p.get("page_fin") is not None:
+            page = f", pages {p['page']}-{p['page_fin']}"
         blocs.append(f"[{n}] {p['titre']} ({p['fichier']}{page})\n{p['texte']}")
     return "\n\n".join(blocs)
 
@@ -188,6 +190,7 @@ def repondre(question, k=None, modele=None, filtre=None):
         "titre": p["titre"],
         "fichier": p["fichier"],
         "page": p["page"],
+        "page_fin": p.get("page_fin"),
         "format": p["format"],
         "url": p["url"] or None,
         "score": p["score"],

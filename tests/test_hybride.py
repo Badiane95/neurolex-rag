@@ -112,3 +112,40 @@ def test_tokeniser_avec_racinisation(monkeypatch):
     monkeypatch.setattr(config, "BM25_RACINISATION", True)
     assert hybride.tokeniser("les amendes") == hybride.tokeniser("une amende")
     assert hybride.tokeniser("l'application") == hybride.tokeniser("appliquer")
+
+
+def fausse_base(ids_pages_textes):
+    ids = [i for i, _, _ in ids_pages_textes]
+    return {"ids": ids, "documents": [t for _, _, t in ids_pages_textes],
+            "metadatas": [{"page": p} for _, p, _ in ids_pages_textes],
+            "position": {i: n for n, i in enumerate(ids)}, "voisins": hybride.ordre_passages(ids)}
+
+
+def test_ordre_passages_ignore_les_identifiants_sans_page():
+    voisins = hybride.ordre_passages(["doc::p1::c0", "doc::p1::c1", "autre_format"])
+    assert voisins["doc::p1::c0"] == (None, "doc::p1::c1")
+    assert voisins["autre_format"] == (None, None)
+
+
+def test_voisins_sur_la_page_suivante_donnent_une_plage_de_pages(monkeypatch):
+    monkeypatch.setattr(config, "VOISINS_POUR", 1)
+    base = fausse_base([("doc::p98::c0", 98, "Six principes."), ("doc::p99::c0", 99, "Le septième principe.")])
+    passages = [{"id": "doc::p98::c0", "texte": "Six principes.", "page": 98}]
+    p = hybride.elargir(passages, base, 1)[0]
+    assert p["texte"] == "Six principes. Le septième principe."
+    assert (p["page"], p["page_fin"]) == (98, 99)
+
+
+def test_voisins_sur_la_meme_page_sans_plage(monkeypatch):
+    monkeypatch.setattr(config, "VOISINS_POUR", 1)
+    base = fausse_base([("doc::p5::c0", 5, "Un."), ("doc::p5::c1", 5, "Deux.")])
+    p = hybride.elargir([{"id": "doc::p5::c0", "texte": "Un.", "page": 5}], base, 1)[0]
+    assert p["page"] == 5 and p.get("page_fin") is None
+
+
+def test_un_voisin_n_est_ajoute_qu_une_fois(monkeypatch):
+    monkeypatch.setattr(config, "VOISINS_POUR", 2)
+    base = fausse_base([("d::p1::c0", 1, "Premier."), ("d::p1::c1", 1, "Milieu."), ("d::p1::c2", 1, "Dernier.")])
+    passages = [{"id": "d::p1::c0", "texte": "Premier.", "page": 1}, {"id": "d::p1::c2", "texte": "Dernier.", "page": 1}]
+    textes = [p["texte"] for p in hybride.elargir(passages, base, 1)]
+    assert sum(t.count("Milieu.") for t in textes) == 1
