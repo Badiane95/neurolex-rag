@@ -13,6 +13,7 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | A | Reranker mMiniLM en fusion RRF + 50 candidats + voisins sur les 5 passages | 7/11, 7/11, 6/11 | 7/10, 7/10, 6/10 | 15,5* / 6,5 | non (test en baisse) |
 | B | Comme A, voisins sur les 2 meilleurs passages + vérification des citations | 8/11, 7/11, 7/11 | 7/10, 7/10, 7/10 | 8,4 / 7,5 | non (test en baisse) |
 | C | Recherche de B + prompt revu + une relance si aucune citation (3B) | 7/11, 7/11, 7/11 | 9/10, 9/10, 9/10 | 10,2 / 8,1 | non (validation sans gain) |
+| D | C avec qwen2.5:7b | 7/11, 7/11, 7/11 | 10/10, 10/10, 10/10 | 15,2 / 13,4 | en attente (décision sur Q6) |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.
@@ -104,3 +105,16 @@ Mesure limitée aux questions ratées par B (validation Q2, Q3, Q4, Q5 ; test Q2
   citation).
 - Non gardée seule (la validation ne monte pas), mais c'est le meilleur réglage pour le test : mesurée
   ensuite avec le 7B.
+
+### D. Configuration C avec `qwen2.5:7b`
+
+- Test : 10/10 stable. Validation : 7/11 stable, Q3, Q5, Q8, Q10 réussies (ratées au départ ou en C).
+- Échecs : Q2 « cinq niveaux » (Wikipédia, voir le diagnostic), Q4 « 2 décembre 2026 » (recherche),
+  Q6 et Q9 (nouvelles) :
+  - Q6 : « La CNIL a reçu 43 contributions… [2][3] ». Le passage [2] (`cnil_premieres_recommandations_2024`)
+    contient « Lors la consultation publique, 43 contributions ont été reçues par la CNIL » : réponse juste
+    et bien sourcée, refusée parce que ce document n'est pas dans `documents_attendus` (seul
+    `cnil_webinaire_fiches_ia_2024`, qui contient la même phrase). Défaut de l'évaluation, à valider.
+  - Q9 : le 7B comprend « Où » comme « à qui » (« ouverte à la signature des États membres… ») alors que
+    Vilnius est dans les passages : erreur de génération.
+- Temps : 15,2 s et 13,4 s par question sur 4 CPU, au-dessus de la limite de 10-12 s ici.
