@@ -161,8 +161,3 @@ def test_prompt_privilegie_les_sources_officielles():
 
 def test_prompt_demande_de_repondre_exactement_a_la_question():
     assert "exactement à la question" in rag.PROMPT_SYSTEME
-
-
-def test_prompt_privilegie_le_texte_juridique_et_toutes_ses_valeurs():
-    assert "communiqué" in rag.PROMPT_SYSTEME
-    assert "toutes les valeurs" in rag.PROMPT_SYSTEME

@@ -43,8 +43,6 @@ Règles strictes :
    un nombre si elle demande combien, un nom si elle demande qui ou quel.
 7. Si des passages se contredisent, privilégie les sources officielles (textes juridiques, institutions
    européennes, autorités publiques comme la CNIL) plutôt que Wikipédia.
-8. Si le texte juridique lui-même (règlement, directive, convention) et un communiqué ou un résumé traitent
-   du même point, cite le texte juridique et reprends toutes les valeurs qu'il donne sur ce point.
 
 Exemple de format (contenu fictif). Pour la question « Quand le texte X est-il entré en vigueur ? »,
 une bonne réponse est :
