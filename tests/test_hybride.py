@@ -89,3 +89,20 @@ def test_reranker_en_fusion_garde_le_passage_fort_en_vecteurs_et_bm25(base_rempl
     passages = rag.rechercher("amendes", 1)
     assert passages[0]["doc_id"] == "amendes"
     assert passages[0]["rang_reranker"] is not None
+
+
+def test_passages_voisins_seulement_pour_les_premiers_passages(base, tmp_path, monkeypatch):
+    import indexation
+    dossier = tmp_path / "long"
+    dossier.mkdir()
+    phrases = ["Alpha ouvre la liste des principes de confiance du rapport.",
+               "Bravo est le deuxième principe de confiance du rapport.",
+               "Charlie est le troisième principe de confiance du rapport.",
+               "Delta ferme la liste des principes de confiance du rapport."]
+    (dossier / "principes.txt").write_text(" ".join(phrases), encoding="utf-8")
+    indexation.indexer_dossier(dossier, taille=70, chevauchement=0)
+    monkeypatch.setattr(config, "PASSAGES_VOISINS", 1)
+    monkeypatch.setattr(config, "VOISINS_POUR", 1)
+    passages = rag.rechercher("Charlie troisième", 2)
+    assert len(passages[0]["texte"]) > 70
+    assert all(len(p["texte"]) <= 70 for p in passages[1:])

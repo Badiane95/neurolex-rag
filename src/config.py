@@ -43,3 +43,5 @@ RERANKER_CANDIDATS = int(os.getenv("NEUROLEX_RERANKER_CANDIDATS", "30"))
 RERANKER_FUSION = os.getenv("NEUROLEX_RERANKER_FUSION", "0") == "1"
 # Passages voisins : nombre de passages ajoutés avant et après chaque passage retenu (même document)
 PASSAGES_VOISINS = int(os.getenv("NEUROLEX_PASSAGES_VOISINS", "0"))
+# seuls les VOISINS_POUR premiers passages sont complétés (le contexte, donc le temps de réponse, reste limité)
+VOISINS_POUR = int(os.getenv("NEUROLEX_VOISINS_POUR", "2"))

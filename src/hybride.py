@@ -14,8 +14,8 @@ Options (src/config.py) :
     de la fusion et garde les K mieux notés ; avec RERANKER_FUSION, son classement s'ajoute aux
     deux autres dans une nouvelle fusion RRF (un passage fort en vecteurs et en BM25 n'est pas
     écarté par le seul avis du reranker) ;
-  - PASSAGES_VOISINS : chaque passage retenu est complété par les passages qui le précèdent et le
-    suivent dans le même document (une liste coupée par le découpage redevient entière).
+  - PASSAGES_VOISINS : les VOISINS_POUR premiers passages sont complétés par les passages qui les
+    précèdent et les suivent dans le même document (une liste coupée par le découpage redevient entière).
 L'index BM25 est construit en mémoire à partir de Chroma à la première question (quelques secondes).
 """
 
@@ -93,10 +93,10 @@ def ordre_passages(ids):
 
 
 def elargir(passages, base, n):
-    """Ajoute à chaque passage ses n voisins de chaque côté (sauf ceux déjà retenus)."""
+    """Ajoute aux VOISINS_POUR premiers passages leurs n voisins de chaque côté (sauf ceux déjà retenus)."""
     retenus = {p["id"] for p in passages}
     texte = lambda ident: base["documents"][base["position"][ident]]
-    for p in passages:
+    for p in passages[:config.VOISINS_POUR]:
         avant, apres = [], []
         precedent, suivant = base["voisins"][p["id"]]
         for _ in range(n):
