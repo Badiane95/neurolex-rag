@@ -30,12 +30,12 @@ Le principe est celui d'un RAG (retrieval-augmented generation). On cherche d'ab
 flowchart LR
     A[data/raw<br>PDF, HTML, DOCX, TXT] --> B[parsing.py<br>texte nettoyé par page]
     B --> C[chunking.py<br>passages de 600 caractères]
-    C --> D[embeddings.py<br>multilingual-e5-small]
+    C --> D[embeddings.py<br>multilingual-e5-base]
     D --> E[(Chroma<br>data/chroma)]
-    Q[Question] --> R[hybride.py<br>BM25 + vecteurs, fusion RRF]
+    Q[Question] --> R[hybride.py<br>BM25 + vecteurs + reranker<br>fusion RRF, passages voisins]
     E --> R
     R --> G[rag.py<br>prompt avec 5 passages numérotés]
-    G --> L[Ollama<br>qwen2.5:3b]
+    G --> L[Ollama<br>qwen2.5:7b]
     L --> S[Réponse + sources<br>fichier et page]
     S --> API[api.py<br>FastAPI]
     API --> UI[app.py<br>Streamlit]
@@ -43,11 +43,11 @@ flowchart LR
 
 L'indexation (à gauche) se fait une fois, avec `python src/indexation.py` ou la route `POST /index`. À chaque question, l'API cherche les passages, construit le prompt et appelle Ollama. L'interface Streamlit ne parle qu'à l'API, en HTTP.
 
-Tous les réglages sont dans `src/config.py` et se changent par variable d'environnement (`NEUROLEX_TOP_K=8`, `NEUROLEX_LLM=mistral`, etc.).
+Tous les réglages sont dans `src/config.py` et se changent par variable d'environnement (`NEUROLEX_TOP_K=8`, `NEUROLEX_LLM=qwen2.5:3b`, etc.).
 
 ## Installation
 
-Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU. Il faut environ 4,5 Go sur le disque : 2 Go pour l'environnement Python (dont 780 Mo pour PyTorch CPU), 1,9 Go pour le LLM, 470 Mo pour le modèle d'embedding, 150 Mo pour le corpus et la base.
+Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU, et sous Windows (PowerShell). Il faut environ 9 Go sur le disque : 2 Go pour l'environnement Python (dont 780 Mo pour PyTorch CPU), 4,7 Go pour le LLM, 1,1 Go pour le modèle d'embedding, 450 Mo pour le reranker, 250 Mo pour le corpus et la base. Le LLM occupe environ 5,5 Go de RAM pendant les réponses : il faut au moins 8 Go de RAM, 16 Go conseillés.
 
 1. Récupérer le projet et créer l'environnement virtuel.
 
@@ -69,7 +69,7 @@ Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU. Il faut environ 4,5 Go sur
 
    ```bash
    curl -fsSL https://ollama.com/install.sh | sh     # Linux ; macOS et Windows : https://ollama.com/download
-   ollama pull qwen2.5:3b
+   ollama pull qwen2.5:7b
    ```
 
    Ollama tourne en service après l'installation. Sinon, le lancer avec `ollama serve`.
@@ -82,11 +82,13 @@ Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU. Il faut environ 4,5 Go sur
 
    Les fichiers déjà présents ne sont pas retéléchargés. Six sources sur 46 bloquent les scripts (erreur 403 ou page vide). Le script affiche pour chacune l'URL et le nom de fichier attendu, si on veut les ajouter à la main. Sans elles, le corpus compte 40 documents.
 
-5. Indexer le corpus : parsing, découpage, vectorisation, enregistrement dans Chroma. Environ 6 minutes sur un portable. Le modèle d'embedding se télécharge au premier lancement.
+5. Indexer le corpus : parsing, découpage, vectorisation, enregistrement dans Chroma. Environ 15 minutes sur 4 cœurs (2 minutes de parsing, 13 de vectorisation). Le modèle d'embedding se télécharge au premier lancement, le reranker à la première question.
 
    ```bash
    python src/indexation.py
    ```
+
+   L'index est enregistré dans la collection `neurolex_e5base`. Une base créée avec l'ancienne configuration (collection `neurolex`, modèle e5-small, 384 dimensions) n'est ni lue ni effacée ; on peut y revenir avec `NEUROLEX_EMBEDDING=intfloat/multilingual-e5-small NEUROLEX_COLLECTION=neurolex`.
 
 6. Lancer l'API dans un premier terminal. La documentation interactive est sur http://127.0.0.1:8000/docs.
 
@@ -105,8 +107,9 @@ Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU. Il faut environ 4,5 Go sur
 8. Facultatif : vérifier l'installation et mesurer la qualité.
 
    ```bash
-   python -m pytest              # 36 tests, 3 secondes, sans modèle ni Ollama
-   python src/evaluer_rag.py     # 11 questions de validation -> data/processed/evaluation_rag.md
+   python -m pytest              # 74 tests, 4 secondes, sans modèle ni Ollama
+   python src/evaluer_rag.py --repetitions 3                                 # validation -> data/processed/evaluation_rag.md
+   python src/evaluer_rag.py --questions data/questions_test.json --repetitions 3   # jeu de test
    ```
 
 Cette procédure a été suivie de bout en bout dans un clone neuf, avec le corpus déjà téléchargé, car le réseau de la machine de test bloquait les sites sources. Résultat : le corpus entier indexé et une réponse correcte et sourcée de l'API et de l'interface.
@@ -157,13 +160,16 @@ Réglage retenu : 600 caractères avec 100 de chevauchement (environ 150 tokens)
 
 Un passage nomme rarement son document. Aucun passage du rapport Villani ne contient le mot « Villani », et la question sur ce rapport ne le trouvait qu'au 13e rang. Le texte vectorisé (et indexé par BM25) est donc `titre du document + passage`. Le passage seul sert à l'affichage et au prompt.
 
-Modèle d'embedding : `intfloat/multilingual-e5-small`.
+Modèle d'embedding : `intfloat/multilingual-e5-base` (depuis décembre 2026 ; avant : `multilingual-e5-small`). Les trois modèles multilingues ont été indexés chacun dans sa propre collection Chroma et évalués avec le même générateur (qwen2.5:7b, 3 exécutions) :
 
-| Modèle | Dimensions | Taille | Pour | Contre |
-|---|---|---|---|---|
-| all-MiniLM-L6-v2 | 384 | 23 M paramètres | Très rapide | Entraîné sur l'anglais, alors que le corpus est surtout en français |
-| multilingual-e5-small (retenu) | 384 | 118 M | Multilingue, vectorise les 11 374 passages en quelques minutes sur CPU | Moins précis que les grands modèles |
-| bge-m3 | 1024 | 568 M | Meilleure qualité | Environ 5 fois plus lent sans GPU ; utilisable avec `NEUROLEX_EMBEDDING=BAAI/bge-m3` |
+| Modèle | Dimensions | Taille | Indexation (4 cœurs) | Rang du bon passage de Q4 (vecteurs) | Validation | Pour | Contre |
+|---|---|---|---|---|---|---|---|
+| all-MiniLM-L6-v2 | 384 | 23 M paramètres | – | – | non évalué | Très rapide | Entraîné sur l'anglais, alors que le corpus est surtout en français |
+| multilingual-e5-small | 384 | 118 M | environ 6 min (portable) | 218 | 9/11 ×3 | Rapide, 470 Mo | Ne relie pas « depuis quand s'appliquent les interdictions » au passage du rapport de la Commission qui donne la date (Q4) |
+| multilingual-e5-base (retenu) | 768 | 278 M | 15,5 min | 14 | 10/11 ×3 | Mêmes préfixes `query:`/`passage:` que e5-small ; Q4 passe ; base +63 Mo seulement | 1,1 Go à télécharger, indexation 3 fois plus longue que e5-small |
+| bge-m3 | 1024 | 568 M | 52 min | 2 | 9/11 ×3 | Meilleurs rangs en recherche seule | Indexation 3,4 fois plus longue que e5-base pour un score plus bas (Q2 change de réponse) ; plus de 2 Go à télécharger |
+
+Avec e5-base, les 19 questions (validation et test) ont l'information attendue et un passage d'un document attendu dans le contexte. Le détail est dans `data/journal_ameliorations.md`.
 
 Les vecteurs sont normalisés, donc le produit scalaire est égal à la similarité cosinus. Les préfixes `query:` et `passage:` attendus par les modèles e5 sont ajoutés dans `src/embeddings.py`. La comparaison des tailles de passages est dans [Résultats](#résultats).
 
@@ -197,14 +203,32 @@ La recherche est hybride (`src/hybride.py`). BM25 (`rank_bm25`) classe les passa
 | Vecteurs seuls | Trouve les reformulations et les synonymes, relie une question en français à un passage en anglais, un seul index | Dilue les termes rares : noms propres (« Villani »), numéros d'articles, références (« 2026/1744 ») |
 | Hybride BM25 + vecteurs (retenue) | Rattrape les mots exacts ; RRF fusionne deux classements sans calibrer les scores ; `rank_bm25` est en Python pur | Index BM25 en mémoire à reconstruire après chaque indexation (quelques secondes) ; BM25 ne relie pas le français et l'anglais ; le score affiché n'est plus une similarité |
 
-Génération (`src/rag.py`) : les 5 passages trouvés sont numérotés `[1]` à `[5]`, avec leur titre, leur fichier et leur page, et placés dans le prompt. Le prompt système demande de répondre uniquement à partir de ce contexte, de citer le numéro de la source après chaque information, de recopier les chiffres et les dates tels quels, et de répondre « Je ne sais pas : l'information n'est pas dans les documents du corpus. » quand la réponse n'y est pas. Il contient un exemple de réponse bien formatée. La température est de 0,1.
+Depuis décembre 2026, deux étapes complètent la recherche hybride (réglages par défaut dans `src/config.py`) :
+
+- On prend 50 candidats par méthode au lieu de 30. Un reranker cross-encoder multilingue (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, `src/reranker.py`) relit les 30 premiers passages de la fusion avec la question. Son classement devient un troisième classement de la fusion RRF, à côté de BM25 et des vecteurs, au lieu de remplacer les deux autres.
+- Les 2 meilleurs passages sont complétés par le passage qui les précède et celui qui les suit dans le même document (le chevauchement est retiré). Une liste coupée entre deux passages, comme les sept principes du Conseil d'État (Q8), arrive alors entière. Limiter cet ajout aux 2 premiers passages garde le contexte autour de 3 700 caractères (5 900 si on complète les 5) et le temps de réponse sous 12 s.
+
+| Reranker | Pour | Contre |
+|---|---|---|
+| Aucun (fusion BM25 + vecteurs seule) | Rien à charger | Q3 : le passage de l'amende est 1er en vecteurs mais 35e en BM25, donc hors du Top-5 |
+| mMiniLM L12 en remplacement de la fusion | Remonte Q3 | Fait perdre Q5 : le reranker seul se trompe sur les questions où BM25 avait raison |
+| mMiniLM L12 en 3e classement de la fusion (retenu) | Garde les points forts de BM25 et des vecteurs ; 450 Mo, quelques secondes par question sur CPU | Un modèle de plus à télécharger ; la première question est plus lente (chargement) |
+| bge-reranker-v2-m3 | Plus précis en principe | Environ 95 s par question sur CPU, et perd aussi Q5 : écarté |
+
+Génération (`src/rag.py`) : les 5 passages trouvés sont numérotés `[1]` à `[5]`, avec leur titre, leur fichier et leur page, et placés dans le prompt. Le prompt système demande de répondre uniquement à partir de ce contexte, de citer le numéro de la source après chaque information, de recopier les chiffres et les dates tels quels, et de répondre « Je ne sais pas : l'information n'est pas dans les documents du corpus. » quand la réponse n'y est pas. Depuis décembre 2026, il demande aussi de répondre exactement à la question posée (un lieu pour « où », une date pour « quand ») et, si des passages se contredisent, de privilégier les sources officielles plutôt que Wikipédia. Il contient un exemple de réponse bien formatée. La température est de 0,1. Si la réponse ne cite aucun passage, elle est redemandée une fois au modèle avec une consigne de citation.
 
 Une réponse sans citation valide, ou faite seulement de numéros entre crochets, est remplacée par « Je ne sais pas ». Une affirmation sans source n'est donc jamais affichée. La réponse d'origine reste disponible dans le champ `reponse_brute`.
 
-| LLM | Pour | Contre |
-|---|---|---|
-| qwen2.5:3b (retenu) | 1,9 Go, environ 2 Go de RAM, correct en français, suit bien le format demandé | Oublie parfois de citer ou ne reprend qu'une partie de l'information (voir [Limites](#limites)) |
-| mistral (7B) | Plus gros, donc en principe plus fidèle au contexte (non évalué ici) | Environ 5 Go de RAM et plus lent sur CPU ; utilisable avec `NEUROLEX_LLM=mistral` |
+Les modèles ont été comparés avec la même recherche (e5-base), 3 exécutions chacun. Les modèles de 8 à 14B n'ont d'abord été essayés que sur les 6 questions fragiles (validation Q2, Q3, Q4, Q9 ; test Q3, Q5). Temps mesurés sur un serveur à 4 cœurs sans GPU.
+
+| LLM | Questions fragiles | Temps par question | RAM | Pour | Contre |
+|---|---|---|---|---|---|
+| qwen2.5:3b (ancien) | – (validation complète 7/11) | 8 à 10 s | 2 Go | 1,9 Go, rapide | Recopie mal les noms (« Aion » pour « Aghion »), oublie la moitié d'un montant, répond « Je ne sais pas » quand le contexte s'allonge |
+| qwen2.5:7b (retenu) | 5/6 (Q3 rate) | 9,5 à 11,5 s | 5,5 Go | Validation 10/11 et test 10/10 sur 3 exécutions ; dans le budget de 12 s de la démo | Q3 : cite le communiqué au lieu du règlement (voir [Limites](#limites)) |
+| qwen2.5:14b | 5/6 (test Q5 rate) | 25 s | 11,3 Go | Corrige Q3 | Donne « article 56 » au lieu de 53 au test, deux fois plus lent |
+| gemma2:9b | 5/6 (Q3 rate) | 10 s | 12,2 Go | Même qualité que le 7B ailleurs | Même erreur que le 7B sur Q3, deux fois plus de RAM |
+| mistral-nemo (12B) | 5/6 (test Q5 rate) | 8 à 10,5 s | 8,9 Go | Corrige Q3 | Répond « Je ne sais pas » à la question 5 du test alors que la réponse est dans le contexte |
+| llama3.1:8b | Q3 réussie 1 fois sur 3 | 10 à 16 s | 6,6 Go | Corrige Q3 parfois | Instable sur Q3, 16 s par question au test |
 
 ## Interface web
 
@@ -298,37 +322,30 @@ La recherche hybride trouve la réponse plus souvent que les vecteurs seuls, sau
 python -m pytest
 ```
 
-36 tests dans `tests/`, en 3 secondes, sans télécharger de modèle ni appeler Ollama. Un faux modèle d'embedding (sac de mots haché) et un faux LLM remplacent les vrais par `monkeypatch`, et la base Chroma est créée dans un dossier temporaire.
+74 tests dans `tests/`, en 4 secondes, sans télécharger de modèle ni appeler Ollama. Un faux modèle d'embedding (sac de mots haché), un faux reranker et un faux LLM remplacent les vrais par `monkeypatch`, et la base Chroma est créée dans un dossier temporaire. `conftest.py` désactive par défaut le reranker, les passages voisins et la relance, que chaque test active quand il les vérifie.
 
 | Fichier | Ce qui est vérifié |
 |---|---|
 | `test_chunking.py` | Taille maximale des passages, chevauchement, pas de mot coupé, métadonnées, titre dans le texte vectorisé |
 | `test_parsing.py` | Un mini PDF (2 pages), HTML, DOCX (saut de page et tableau) et TXT (cp1252) générés pendant le test ; nettoyage du texte |
-| `test_hybride.py` | Tokenisation, BM25 sur un mot exact, fusion RRF avec et sans poids, filtre par format |
-| `test_rag.py` | Sources citées, règle « Je ne sais pas » (sans citation, citation seule, numéro inexistant), base vide, prompt numéroté |
+| `test_hybride.py` | Tokenisation et racinisation, BM25 sur un mot exact, fusion RRF avec et sans poids, filtre par format, reranker seul et en fusion, passages voisins (chevauchement retiré, seulement pour les 2 premiers) |
+| `test_rag.py` | Sources citées, règle « Je ne sais pas » (sans citation, citation seule, numéro inexistant), base vide, prompt numéroté, relance si aucune citation, vérification des citations, ordre des passages par type de source, options Ollama (graine) |
+| `test_evaluer_rag.py` | Nom des fichiers de sortie, filtre `--ids`, résumé de plusieurs exécutions |
+| `test_interface.py` | Contraste des deux thèmes, pastilles de source, citations et échappement HTML des réponses, ordre des sources, réduction des animations, couleurs des graphiques |
 | `test_api.py` | Routes `/index`, `/stats`, `/search`, `/chat`, erreurs 404, 422 et 503 |
-| `test_analyse.py` | Calcul des thématiques pour 1 000 mots et tri des documents |
+| `test_analyse.py` | Calcul des thématiques pour 1 000 mots et tri des documents, lecture des évaluations à plusieurs exécutions, scores avant / après |
 
 Le test de taille maximale a trouvé un vrai défaut : la reprise du chevauchement pouvait faire dépasser la taille cible (jusqu'à 1 130 caractères pour 1 000). Le découpage a été corrigé et le corpus réindexé.
 
 ## Limites
 
-Temps de réponse. Sur un portable sans GPU, une réponse prend 70 à 85 secondes. La recherche n'en prend que 0,03 (8 secondes à la première question, le temps de charger le modèle d'embedding et l'index BM25) : presque tout le temps part dans la génération. Sur la machine de test, un serveur à 4 cœurs, la moyenne tombe à 5 secondes environ. L'interface affiche le temps écoulé pour que l'attente ne passe pas pour une panne.
+Temps de réponse. Sur la machine de test (serveur à 4 cœurs, sans GPU), une réponse prend 9,5 à 11,5 secondes avec qwen2.5:7b, dans le budget de 10 à 12 s fixé pour la démo. La première question est plus lente (environ 30 s) : il faut charger le modèle d'embedding, le reranker et l'index BM25. Sur un portable moins puissant, il faut compter plus. Sur une machine avec moins de 8 Go de RAM, on peut revenir au 3B (`NEUROLEX_LLM=qwen2.5:3b`, 2 Go de RAM), au prix d'environ 3 questions de validation (7/11 au lieu de 10/11 avec la même recherche). L'interface affiche le temps écoulé pour que l'attente ne passe pas pour une panne.
 
-Modèle de 3 milliards de paramètres. Deux des échecs restants viennent de lui. Pour Q2, la réponse est juste mais attribuée au mauvais document. Pour Q4, la date est juste mais la source citée change d'une exécution à l'autre. Un modèle de 7B (`NEUROLEX_LLM=mistral`) reste à essayer, avec un temps de réponse plus long.
+Q3, échec de génération du 7B. Question : « Quel est le montant maximal de l'amende pour une pratique d'IA interdite ? ». Réponse attendue : 35 millions d'euros ou 7 % du chiffre d'affaires annuel mondial. La recherche fait son travail : le passage [2] du contexte est l'article 99, paragraphe 3, du règlement (page 116) : « Le non-respect de l'interdiction des pratiques en matière d'IA visées à l'article 5 fait l'objet d'amendes administratives pouvant aller jusqu'à 35 000 000 EUR ou, si l'auteur de l'infraction est une entreprise, jusqu'à 7 % de son chiffre d'affaires annuel mondial total ». Le passage [4] est le communiqué de la Commission : « Ces amendes pourraient aller jusqu'à 7 % du chiffre d'affaires annuel mondial pour les violations relatives aux applications d'IA interdites ». Sur les 3 exécutions, qwen2.5:7b répond « 7 % [...] [4] » : il suit le communiqué, dont la formulation est plus proche de la question, et oublie les 35 millions. Ce qui a été essayé sans succès : une règle de prompt « texte juridique avant communiqué » (aucun effet), placer les textes juridiques et rapports officiels en tête du contexte (`NEUROLEX_ORDRE_SOURCES=1`, aucun effet : le règlement était déjà en tête), et quatre autres modèles. Ceux qui corrigent Q3 (qwen2.5:14b, mistral-nemo, llama3.1:8b une fois sur trois) font tous perdre une question du jeu de test ou dépassent le budget de temps. Aucune règle propre à cette question n'a été ajoutée.
 
-Q8 et la taille des passages. Le Conseil d'État énonce ses sept principes sous forme de liste, page 98 de son rapport. Avec des passages de 600 caractères, la liste est coupée en deux : le passage retrouvé s'arrête après le sixième principe, et le septième (« autonomie stratégique ») ouvre le passage suivant, qui n'arrive pas dans le Top-5. Le modèle cite donc correctement six principes sur sept. Avec 1 000 caractères, la liste tenait dans un seul passage et Q8 réussissait, mais Q5 échouait (voir ci-dessous). C'est la limite de tout découpage de taille fixe : une liste ou un tableau plus long qu'un passage est toujours coupé. Pistes : découper sur la structure du document (titres, listes numérotées), ou ajouter au contexte le passage qui suit chaque passage trouvé.
+Q8 et la taille des passages. Le Conseil d'État énonce ses sept principes sous forme de liste, page 98 de son rapport. Avec des passages de 600 caractères, la liste est coupée en deux. Les passages voisins ajoutés aux 2 meilleurs passages règlent le cas, mais une liste plus longue que trois passages resterait coupée. Piste : découper sur la structure du document (titres, listes numérotées).
 
-Q3, dans le règlement sur l'IA (970 passages). Le passage de la page 116 (amende de 35 millions d'euros ou 7 % du chiffre d'affaires) arrive 1er côté vecteurs, mais 35e côté BM25. Comme il n'est pas dans les 30 candidats BM25, il ne reçoit que la moitié du score RRF et sort du Top-5. Avant le choix des passages de 600 caractères, plusieurs réglages ont été évalués avec des passages de 1 000 caractères, avec plusieurs exécutions chacun :
-
-| Réglage | Scores sur 10 | Q3 et Q5 | Temps moyen par réponse (machine de test) |
-|---|---|---|---|
-| 1 000 caractères, 30 candidats, K = 5 (ancienne configuration) | 5, 5, 5, 6, 6, 5 | Non retrouvées | 6,6 s |
-| 1 000 caractères, 50 candidats | 6, 6, 6, 5, 6, 6 | Q5 retrouvée, puis mal reprise par le LLM | comparable (K = 5) |
-| 1 000 caractères, 100 candidats, poids BM25 0,5, K = 8 | 7, 6, 7, 7, 7, 6 | Toutes deux retrouvées, puis mal reprises | 12,9 s |
-| 600 caractères, 30 candidats, K = 5 (retenue) | 6, 7, 7, 6, 6, 7 | Q5 corrigée, Q3 non retrouvée, Q8 perdue | 4,3 à 5,8 s |
-
-Quand le passage de l'amende arrive dans le contexte (troisième ligne), le modèle 3B ne donne qu'une partie du montant (35 millions sans les 7 %, ou l'inverse). Les autres réglages se testent sans toucher au code, par exemple `NEUROLEX_HYBRIDE_CANDIDATS=100 NEUROLEX_BM25_POIDS=0.5 NEUROLEX_TOP_K=8`. Une piste non essayée : ajouter le titre de l'article de loi (« Article 99 - Sanctions ») au texte vectorisé de chaque passage du règlement, comme on l'a fait pour le titre du document.
+Réglages vérifiés sur peu de questions. Les choix de décembre 2026 (modèle d'embedding, reranker, voisins, LLM) ont été gardés seulement s'ils amélioraient la validation sans faire baisser un jeu de test de 10 autres questions, écrit à part et jamais utilisé pour régler le système. Le journal de chaque essai, avec ses scores et ses temps, est dans `data/journal_ameliorations.md`, et le diagnostic des échecs dans `data/diagnostic_echecs.md`.
 
 Seulement 10 questions. Une question vaut 10 points de pourcentage, et le score varie déjà d'une question entre deux exécutions. Les comparaisons de ce README donnent donc une tendance. Pour départager deux réglages proches, il faudrait un jeu de 50 questions ou plus.
 
@@ -345,7 +362,14 @@ neurolex-rag/
 │   ├── sources.json               liste des 46 sources : titre, URL, licence, statut
 │   ├── questions_validation.json  10 questions + 1 hors corpus, avec motifs et documents attendus
 │   ├── questions_validation.md    mêmes questions, version lisible
-│   └── evaluation_avant.json      première évaluation (3/10)
+│   ├── questions_test.json        jeu de test : 10 autres questions, jamais utilisées pour régler le système
+│   ├── types_sources.json         type de chaque document (texte juridique, rapport officiel, communiqué...)
+│   ├── evaluation_avant.json      première évaluation (3/10)
+│   ├── evaluation_depart.json     validation avant l'amélioration de décembre 2026 (3 exécutions)
+│   ├── evaluation_finale.json     validation avec la configuration retenue (3 exécutions)
+│   ├── evaluation_test_*.json     mêmes mesures sur le jeu de test
+│   ├── journal_ameliorations.md   chaque piste essayée : scores, temps, gardée ou non
+│   └── diagnostic_echecs.md       analyse des questions ratées (recherche ou génération)
 ├── docs/img/                      graphiques et captures du README
 ├── scripts/
 │   └── constituer_corpus.py       téléchargement et conversion du corpus
@@ -358,9 +382,12 @@ neurolex-rag/
 │   ├── graphique_chunking.py      graphique de la comparaison
 │   ├── vectorstore.py             base Chroma
 │   ├── indexation.py              chaîne complète d'indexation
-│   ├── hybride.py                 recherche BM25 + vecteurs, fusion RRF
+│   ├── hybride.py                 recherche BM25 + vecteurs, fusion RRF, passages voisins
+│   ├── reranker.py                reranker cross-encoder
 │   ├── rag.py                     recherche, prompt, appel à Ollama
-│   ├── evaluer_rag.py             évaluation sur les questions de validation
+│   ├── evaluer_rag.py             évaluation (validation ou test, plusieurs exécutions)
+│   ├── diagnostiquer.py           rang des bons passages dans chaque classement (vecteurs, BM25, RRF)
+│   ├── graphique_evaluation.py    graphique avant / après
 │   ├── api.py                     API FastAPI
 │   ├── analyse.py                 statistiques du corpus et des évaluations
 │   └── app.py                     interface Streamlit (chat et analyse)

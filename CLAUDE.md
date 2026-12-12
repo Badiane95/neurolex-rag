@@ -19,7 +19,7 @@ français, UNESCO, Conseil de l'Europe). Validation : 5 séances présentées, d
 - API : `uvicorn api:app --app-dir src --reload` puis http://127.0.0.1:8000/docs
 - Interface : `streamlit run src/app.py` (depuis la racine, pour lire `.streamlit/config.toml`)
 - Tests : `python -m pytest` (sans modèle ni Ollama : faux embedder et faux LLM)
-- Ollama sur http://localhost:11434, modèle par défaut `qwen2.5:3b`.
+- Ollama sur http://localhost:11434, modèle par défaut `qwen2.5:7b` (5,5 Go de RAM).
 - Les modules de `src/` s'importent entre eux à plat (`import config`), pas de package.
 
 ## Pipeline
@@ -30,20 +30,26 @@ français, UNESCO, Conseil de l'Europe). Validation : 5 séances présentées, d
 | 2 Parsing | `src/parsing.py` | `data/processed/corpus.jsonl` (une ligne par page) |
 | 3 Chunking | `src/chunking.py`, `src/embeddings.py`, `src/comparer_chunking.py`, `src/graphique_chunking.py` | `chunks.jsonl`, `embeddings.npy`, `comparaison_chunking.{md,json}`, `docs/img/comparaison_chunking.png` |
 | 4 Base + API | `src/vectorstore.py` (Chroma, `data/chroma/`), `src/indexation.py`, `src/api.py` | routes `/index`, `/stats`, `/search` |
-| 5 RAG | `src/hybride.py` (BM25 + vecteurs, RRF), `src/rag.py`, `src/evaluer_rag.py` | route `/chat` (réponse + sources), `evaluation_rag.{md,json}` |
+| 5 RAG | `src/hybride.py` (BM25 + vecteurs + reranker, RRF, voisins), `src/reranker.py`, `src/rag.py`, `src/evaluer_rag.py`, `src/diagnostiquer.py` | route `/chat` (réponse + sources), `evaluation_rag.{md,json}` |
 | 6 Front | `src/app.py` (Streamlit, onglet Chat) | chat relié à l'API par httpx, sources dépliables |
 | 7 Dataviz | `src/analyse.py` (calculs), `src/app.py` (onglet Analyse, Plotly) | formats, passages par document, tailles, mots-clés, langues, évaluation avant/après |
 | 8 Finalisation | `tests/` (pytest), README | tests, README final ; reste la démo du 3 décembre |
 
 Paramètres centralisés dans `src/config.py` (taille des chunks, modèles, Top-K, recherche hybride), modifiables par variables d'environnement.
-Configuration retenue : `recursif:600:100`, `multilingual-e5-small`, hybride 30 candidats, K = 5, `qwen2.5:3b` à température 0,1.
+Configuration retenue : `recursif:600:100`, `multilingual-e5-base` (collection `neurolex_e5base`), hybride 50 candidats,
+reranker `mmarco-mMiniLMv2-L12-H384-v1` en 3e classement RRF, voisins des 2 premiers passages, K = 5,
+`qwen2.5:7b` à température 0,1, relance si aucune citation.
 
 ## Évaluation
 
 - `data/questions_validation.json` : 10 questions avec `documents_attendus` + 1 question hors corpus (réponse attendue : « Je ne sais pas »).
+- `data/questions_test.json` : 10 autres questions, servent seulement à vérifier qu'un changement ne fait pas baisser le score.
 - Une réponse est correcte si elle contient l'information attendue ET cite un document attendu.
-- `data/evaluation_avant.json` : première évaluation (3/10). Score actuel : 6 ou 7/10 selon l'exécution (Q4 instable).
-- Limites connues : Q3 (amende, page 116 du règlement hors des candidats BM25), Q8 (liste de 7 principes coupée par les passages de 600 caractères), Q2 et Q4 (génération du modèle 3B : mauvais document cité).
+- `python src/evaluer_rag.py --repetitions 3` (validation) ; `--questions data/questions_test.json` pour le test ; `--ids` pour un sous-ensemble.
+- Scores (3 exécutions) : départ 8, 7, 8 /11 et test 8/10 ; configuration retenue 10/11 ×3 et test 10/10 ×3, environ 10 s par question sur 4 cœurs.
+- Limite connue : Q3 (le 7B cite le communiqué [4], « 7 % », au lieu de l'article 99 §3 du règlement [2], présent dans le contexte).
+- Journal des essais : `data/journal_ameliorations.md` ; diagnostic : `data/diagnostic_echecs.md`.
+- Règle : rien de codé pour une question précise ; un changement n'est gardé que s'il ne fait pas baisser le test.
 
 ## Style
 
