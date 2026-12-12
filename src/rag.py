@@ -9,6 +9,8 @@
 4. Ollama génère la réponse ; on renvoie la réponse et les sources (fichier, page, score).
 5. Une réponse sans citation valide, ou faite uniquement de citations, est remplacée par
    « Je ne sais pas » : une affirmation non sourcée ne doit pas être affichée.
+6. Option config.VERIFIER_CITATIONS : une citation qui n'appuie pas sa phrase est recalée sur le
+   passage qui contient l'information (verifier_citations).
 
 Usage :
     python src/rag.py "Quel est le montant maximal de l'amende pour une pratique interdite ?"
@@ -99,6 +101,30 @@ def reponse_vide(reponse, citees):
     return not citees or not re.search(r"\w", sans_citations)
 
 
+def verifier_citations(reponse, passages, question):
+    """Recale les citations qui n'appuient pas leur phrase.
+
+    Pour chaque groupe de citations ([2] ou [1][3]), on prend la phrase qui le précède et ses termes
+    absents de la question (le chiffre, la date, le nom ajoutés par la réponse), en ne gardant que ceux
+    présents dans au moins un passage. Si aucun passage cité ne contient tous ces termes, le groupe est
+    remplacé par les passages qui les contiennent tous (deux au plus). Sinon, rien ne change.
+    """
+    mots_passages = [set(hybride.tokeniser(p["titre"] + " " + p["texte"])) for p in passages]
+    mots_question = set(hybride.tokeniser(question))
+    morceaux = re.split(r"((?:\[\d+\])+)", reponse)
+    for i in range(1, len(morceaux), 2):
+        phrase = re.split(r"[.!?]\s", morceaux[i - 1])[-1]
+        termes = {m for m in hybride.tokeniser(phrase) if m not in mots_question}
+        termes = {m for m in termes if any(m in mots for mots in mots_passages)}
+        citees = [int(n) for n in re.findall(r"\d+", morceaux[i]) if 1 <= int(n) <= len(passages)]
+        if not termes or any(termes <= mots_passages[n - 1] for n in citees):
+            continue
+        appuis = [n for n, mots in enumerate(mots_passages, 1) if termes <= mots][:2]
+        if appuis:
+            morceaux[i] = "".join(f"[{n}]" for n in appuis)
+    return "".join(morceaux)
+
+
 def repondre(question, k=None, modele=None, filtre=None):
     debut = time.time()
     passages = rechercher(question, k, filtre)
@@ -107,11 +133,12 @@ def repondre(question, k=None, modele=None, filtre=None):
                 "erreur": "base vide : lance l'indexation (POST /index)"}
 
     reponse_brute = appeler_ollama(construire_messages(question, passages), modele)
-    citees = {int(n) for n in re.findall(r"\[(\d+)\]", reponse_brute)} & set(range(1, len(passages) + 1))
-    if reponse_vide(reponse_brute, citees):
+    reponse = reponse_brute
+    if config.VERIFIER_CITATIONS:
+        reponse = verifier_citations(reponse, passages, question)
+    citees = {int(n) for n in re.findall(r"\[(\d+)\]", reponse)} & set(range(1, len(passages) + 1))
+    if reponse_vide(reponse, citees):
         reponse, citees = REPONSE_INCONNUE, set()
-    else:
-        reponse = reponse_brute
     sources = [{
         "numero": n,
         "citee": n in citees,

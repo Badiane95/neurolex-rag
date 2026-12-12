@@ -69,3 +69,40 @@ def test_options_ollama_avec_seed_et_temperature_nulle(monkeypatch):
 def test_options_ollama_sans_seed(monkeypatch):
     monkeypatch.setattr(config, "LLM_SEED", None)
     assert "seed" not in rag.options_ollama()
+
+
+def passage_test(texte):
+    return {"titre": "T", "fichier": "f.txt", "page": None, "texte": texte}
+
+
+def test_verifier_citations_recale_une_citation_sans_appui():
+    passages = [passage_test("Le règlement classe les systèmes en quatre niveaux de risque."),
+                passage_test("L'article 25 traite des responsabilités le long de la chaîne de valeur.")]
+    reponse = "Le règlement classe les systèmes d'IA en quatre niveaux de risque [2]."
+    question = "En combien de niveaux de risque le règlement classe-t-il les systèmes d'IA ?"
+    assert rag.verifier_citations(reponse, passages, question) == \
+        "Le règlement classe les systèmes d'IA en quatre niveaux de risque [1]."
+
+
+def test_verifier_citations_garde_une_citation_appuyee():
+    passages = [passage_test("Quatre niveaux de risque."), passage_test("Les quatre niveaux de risque du RIA.")]
+    reponse = "Il existe quatre niveaux [2]."
+    assert rag.verifier_citations(reponse, passages, "Combien de niveaux ?") == reponse
+
+
+def test_verifier_citations_ne_change_rien_si_aucun_passage_ne_appuie():
+    passages = [passage_test("Texte sans rapport."), passage_test("Autre texte.")]
+    reponse = "Il existe quatre niveaux [2]."
+    assert rag.verifier_citations(reponse, passages, "Combien de niveaux ?") == reponse
+
+
+def test_repondre_recale_les_citations_si_active(base_remplie, monkeypatch):
+    monkeypatch.setattr(config, "VERIFIER_CITATIONS", True)
+    question = "Quand le règlement est-il entré en vigueur ?"
+    passages = rag.rechercher(question, 3)
+    faux = next(n for n, p in enumerate(passages, 1) if "août" not in p["texte"])
+    vrai = next(n for n, p in enumerate(passages, 1) if "août" in p["texte"])
+    monkeypatch.setattr(rag, "appeler_ollama", faux_llm(f"Il est entré en vigueur le 1er août 2024 [{faux}]."))
+    r = rag.repondre(question, 3)
+    assert r["reponse"].endswith(f"[{vrai}].")
+    assert r["sources"][vrai - 1]["citee"] is True

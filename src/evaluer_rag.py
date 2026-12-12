@@ -174,7 +174,7 @@ def ecrire_rapport(resultats, absents, sortie_md, titre, executions):
                    f"- Temps : {r['duree_s']} s", "", "Réponse :", ""]
         lignes += ["> " + l if l else ">" for l in r["reponse"].splitlines()]
         if r["reponse_brute"] != r["reponse"]:
-            lignes += ["", "Réponse brute du LLM, remplacée car sans citation valide :", ""]
+            lignes += ["", "Réponse brute du LLM, avant vérification des citations ou remplacement par « Je ne sais pas » :", ""]
             lignes += ["> " + l if l else ">" for l in r["reponse_brute"].splitlines()]
         lignes += ["", "| Source | Fichier | Page | Score | Citée |", "|---|---|---|---|---|"]
         for s in r["sources"]:
