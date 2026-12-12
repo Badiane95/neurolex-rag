@@ -11,6 +11,7 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | 0 | Départ (température 0,1, sans graine) | 8/11, 7/11, 8/11 | 8/10, 8/10, 8/10 | 5,8 / 7,3 | référence |
 | 1 | Température 0 + graine 42 | 7/11, 8/11, 8/11 | 8/10, 8/10, 8/10 | 4,6 / non mesurable* | non (aucun gain) |
 | A | Reranker mMiniLM en fusion RRF + 50 candidats + voisins sur les 5 passages | 7/11, 7/11, 6/11 | 7/10, 7/10, 6/10 | 15,5* / 6,5 | non (test en baisse) |
+| B | Comme A, voisins sur les 2 meilleurs passages + vérification des citations | 8/11, 7/11, 7/11 | 7/10, 7/10, 7/10 | 8,4 / 7,5 | non (test en baisse) |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.
@@ -50,3 +51,21 @@ attendue dans les 5 passages (tableau dans `data/diagnostic_echecs.md`). Résult
 - \* temps de la validation faussé : des mesures de recherche seule tournaient en même temps.
 - Non gardée : le test baisse. Conclusion : l'information est bien récupérée, mais il faut limiter la
   taille du contexte → voisins sur les 2 meilleurs passages seulement (contexte moyen 3 750 caractères).
+
+### B. Reranker en fusion + 50 candidats + voisins sur les 2 meilleurs passages + vérification des citations
+
+- Contexte moyen 3 750 caractères (5 900 en A, 2 300 au départ) ; temps 8,4 s (validation) et 7,5 s
+  (test) par question, sous la limite de 10-12 s de la démo.
+- Gain par rapport au départ : Q8 réussie 3 fois sur 3 (liste complète des 7 principes dans le passage 1).
+- Vérification des citations : aucun effet sur le score. Les réponses brutes, notées avec le même
+  critère, donnent exactement les mêmes scores (8, 7, 7 et 7, 7, 7). Elle ne corrige que des cas où la
+  phrase et le passage partagent les termes ; ici les échecs viennent d'ailleurs.
+- Échecs restants, tous en génération (l'information est dans les passages) :
+  - Q2 : réponse juste (« quatre niveaux ») mais sans aucune citation → remplacée par « Je ne sais pas » ;
+  - Q3 : « 35 000 000 EUR » sans les « 7 % » demandés (réponse incomplète) ;
+  - Q4 : « Je ne sais pas » (date seulement dans l'omnibus, voir le diagnostic) ;
+  - Q5 : le modèle répond avec le règlement 2024/1689 au lieu du 2026/1744 présent dans le passage 1 ;
+  - test Q2 : « 60 [1] » (chiffre seul, sans « partenaires ») ; test Q3 : « Philippe Aion » ;
+  - test Q7 : le modèle recopie le format de l'exemple du prompt (« QUESTION : … RÉPONSE : … »).
+- Non gardée telle quelle : le test baisse (7 contre 8). La recherche est meilleure, mais le modèle 3B
+  ne l'exploite pas : la suite porte sur la génération (prompt, modèle 7B).

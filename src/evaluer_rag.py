@@ -16,6 +16,7 @@ Sorties : data/processed/evaluation_rag.md (rapport) et evaluation_rag.json (ré
 Usage :
     python src/evaluer_rag.py
     python src/evaluer_rag.py --questions data/questions_test.json --repetitions 3
+    python src/evaluer_rag.py --ids 2 3 --repetitions 3      (seulement certaines questions)
 
 Avec --repetitions N, les N exécutions sont enregistrées dans le JSON (clé "executions") ; le rapport
 détaille la dernière et résume le score de chacune.
@@ -40,6 +41,10 @@ def nom_sortie(questions):
     if Path(questions).resolve() == QUESTIONS.resolve():
         return "evaluation_rag"
     return f"evaluation_{Path(questions).stem}"
+
+
+def filtrer_questions(questions, ids):
+    return [q for q in questions if not ids or q["id"] in ids]
 
 
 def resume_executions(executions):
@@ -192,6 +197,7 @@ def main():
     parser = argparse.ArgumentParser(description="Évaluation du RAG sur un jeu de questions")
     parser.add_argument("--questions", type=Path, default=QUESTIONS)
     parser.add_argument("--repetitions", type=int, default=1)
+    parser.add_argument("--ids", type=int, nargs="*", help="seulement ces questions (par exemple les ratées)")
     args = parser.parse_args()
 
     modeles = rag.ollama_disponible()
@@ -202,7 +208,7 @@ def main():
     if vectorstore.collection().count() == 0:
         sys.exit("base Chroma vide : lance « python src/indexation.py »")
 
-    questions = json.loads(args.questions.read_text(encoding="utf-8"))
+    questions = filtrer_questions(json.loads(args.questions.read_text(encoding="utf-8")), args.ids)
     attendus = {d for q in questions for d in q["documents_attendus"]}
     absents = attendus - documents_indexes(attendus)
 
@@ -226,7 +232,7 @@ def main():
 
     resume = resume_executions(executions)
     toutes = [r for e in executions for r in e]
-    nom = nom_sortie(args.questions)
+    nom = nom_sortie(args.questions) + ("_partiel" if args.ids else "")  # ne pas écraser l'évaluation complète
     config.PROCESSED.mkdir(parents=True, exist_ok=True)
     sortie_json = config.PROCESSED / f"{nom}.json"
     sortie_md = config.PROCESSED / f"{nom}.md"

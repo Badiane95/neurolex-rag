@@ -22,3 +22,9 @@ def test_rang_dans_classement_donne_le_rang_1_base_ou_none():
     import diagnostiquer
     assert diagnostiquer.rang(["a", "b", "c"], "c") == 3
     assert diagnostiquer.rang(["a", "b"], "z") is None
+
+
+def test_filtrer_questions_par_identifiants():
+    questions = [{"id": 1}, {"id": 2}, {"id": 3}]
+    assert evaluer_rag.filtrer_questions(questions, [1, 3]) == [{"id": 1}, {"id": 3}]
+    assert evaluer_rag.filtrer_questions(questions, None) == questions
