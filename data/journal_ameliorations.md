@@ -17,6 +17,7 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | E | D + Q6 corrigée + règles 6 (répondre exactement) et 7 (sources officielles avant Wikipédia), e5-small | 9/11, 9/11, 9/11 | à refaire (coupé) | contaminé** | en cours |
 | F | E avec multilingual-e5-base (collection `neurolex_e5base`) | 10/11, 10/11, 10/11 | 10/10, 10/10, 10/10 | 9,6 / 11,5 | candidate |
 | G | E avec bge-m3 (collection `neurolex_bgem3`) | 9/11, 9/11, 9/11 | 10/10, 10/10, 10/10 | 9,9 / 10,6 | non (Q2 retombe sur « cinq », indexation 3 fois plus longue) |
+| H | F + règle 8 du prompt (texte juridique avant communiqué ou résumé) | 10/11, 10/11, 10/11 | 10/10, 10/10, 10/10 | 10,3 / 10,2 | non (aucun effet sur Q3) |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.
@@ -66,6 +67,11 @@ une source secondaire préférée au texte officiel.
 Recherche seule : les 19 questions ont l'information et un bon passage dans le contexte (Q4 : rang vecteurs 2).
 Mais validation 9/11 ×3 : Q2 (« cinq niveaux », Wikipédia) et Q3 (communiqué au lieu du règlement), toutes deux
 en génération. Test 10/10 ×3. e5-base est retenu : meilleur score, indexation 15 min au lieu de 52, base plus légère.
+
+## Piste H : règle 8 (texte juridique avant communiqué)
+
+Q3 reste identique sur les 3 exécutions (« 7 % [...] [4] », communiqué cité). La règle est retirée.
+Prochaine étape autorisée : qwen2.5:14b, d'abord sur Q3 seule.
 
 ## Détail
 
