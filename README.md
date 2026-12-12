@@ -74,13 +74,11 @@ Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU, et sous Windows (PowerShel
 
    Ollama tourne en service après l'installation. Sinon, le lancer avec `ollama serve`.
 
-4. Constituer le corpus. Les documents ne sont pas dans le dépôt : ils appartiennent à leurs auteurs. Le script les télécharge d'après `data/sources.json`.
+4. Constituer le corpus (voir [Reconstituer le corpus](#reconstituer-le-corpus) pour les deux façons de faire).
 
    ```bash
    python scripts/constituer_corpus.py
    ```
-
-   Les fichiers déjà présents ne sont pas retéléchargés. Six sources sur 46 bloquent les scripts (erreur 403 ou page vide). Le script affiche pour chacune l'URL et le nom de fichier attendu, si on veut les ajouter à la main. Sans elles, le corpus compte 40 documents.
 
 5. Indexer le corpus : parsing, découpage, vectorisation, enregistrement dans Chroma. Environ 15 minutes sur 4 cœurs (2 minutes de parsing, 13 de vectorisation). Le modèle d'embedding se télécharge au premier lancement, le reranker à la première question.
 
@@ -133,6 +131,37 @@ Choix faits pendant la collecte :
 - Les DOCX convertis sont signalés par `"converti": true` dans `sources.json`.
 - Le corpus est bilingue, donc le modèle d'embedding doit être multilingue.
 - Le script de collecte échoue explicitement quand un titre Wikipédia n'existe pas, au lieu de prendre un article voisin. C'est ce repli qui avait introduit un mauvais article dans une première version du corpus (47 fichiers, dont un PDF mal étiqueté et des doublons), corrigée à 40 documents.
+
+### Reconstituer le corpus
+
+Les documents de `data/raw/` ne sont pas dans la branche `main` : ils appartiennent à leurs auteurs, et `.gitignore` les exclut. Deux façons de les obtenir :
+
+1. Les télécharger avec le script, d'après `data/sources.json` :
+
+   ```bash
+   python scripts/constituer_corpus.py
+   ```
+
+   Les fichiers déjà présents ne sont pas retéléchargés. Les documents peuvent avoir changé en ligne depuis la collecte de novembre 2026. Six sources sur 46 bloquent les scripts ; le script affiche pour chacune l'URL et le nom de fichier attendu, si on veut les ajouter à la main depuis un navigateur. Sans elles, le corpus compte 40 documents.
+
+   | Source bloquée | Cause | URL |
+   |---|---|---|
+   | `coe_rapport_explicatif_convention_2024` | erreur 403 | https://rm.coe.int/1680afae68 |
+   | `viepublique_fiche_ria` | page presque vide (redirection JavaScript ou protection anti-robot) | https://www.vie-publique.fr/node/292157 |
+   | `gouv_25_recommandations_ia` | erreur 403 | https://www.info.gouv.fr/actualite/25-recommandations-pour-lia-en-france |
+   | `mesr_strategie_nationale_ia` | erreur 403 | https://www.enseignementsup-recherche.gouv.fr/cid136649/la-strategie-nationale-de-recherche-en-intelligence-artificielle.html |
+   | `coe_page_cai_convention` | erreur 403 | https://www.coe.int/fr/web/artificial-intelligence/cai |
+   | `consilium_politique_ia` | erreur 403 | https://www.consilium.europa.eu/fr/policies/artificial-intelligence/ |
+
+2. Récupérer le corpus exact de la collecte (les 40 documents utilisés pour toutes les évaluations du README) depuis le tag `corpus-brut-2026-11` :
+
+   ```bash
+   git fetch origin tag corpus-brut-2026-11
+   git checkout corpus-brut-2026-11 -- data/raw
+   git restore --staged data/raw
+   ```
+
+   La deuxième commande copie les 40 fichiers dans `data/raw/` et les ajoute à l'index Git ; la troisième les retire de l'index pour qu'ils ne soient pas committés dans `main` (`git status` ne les montre plus, car `data/raw/` est dans `.gitignore`). Les 6 sources bloquées n'y sont pas non plus : elles n'ont jamais pu être collectées.
 
 ## Parsing
 
