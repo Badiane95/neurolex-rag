@@ -11,7 +11,9 @@ avoir à rendre leurs scores comparables :
 On prend les HYBRIDE_CANDIDATS premiers passages de chaque méthode, puis les K meilleurs après fusion.
 Options (src/config.py) :
   - RERANKER : un cross-encoder (src/reranker.py) relit les RERANKER_CANDIDATS premiers passages
-    de la fusion et garde les K mieux notés ;
+    de la fusion et garde les K mieux notés ; avec RERANKER_FUSION, son classement s'ajoute aux
+    deux autres dans une nouvelle fusion RRF (un passage fort en vecteurs et en BM25 n'est pas
+    écarté par le seul avis du reranker) ;
   - PASSAGES_VOISINS : chaque passage retenu est complété par les passages qui le précèdent et le
     suivent dans le même document (une liste coupée par le découpage redevient entière).
 L'index BM25 est construit en mémoire à partir de Chroma à la première question (quelques secondes).
@@ -153,7 +155,23 @@ def rechercher(question, vecteur, k=None, filtre=None):
         p["rang_bm25"] = par_bm25.index(ident) + 1 if ident in par_bm25 else None
         passages.append(p)
     if config.RERANKER:
-        passages = reranker.reordonner(question, passages, k)
+        relus = reranker.reordonner(question, passages, len(passages))
+        if config.RERANKER_FUSION:
+            ids_reranker = [p["id"] for p in relus]
+            par_id = {p["id"]: p for p in relus}
+            passages = []
+            for ident, score in fusion_rrf([ids_vecteurs, par_bm25, ids_reranker], k, [1, config.BM25_POIDS, 1]):
+                p = par_id.get(ident)
+                if p is None:  # hors des candidats relus : fort en vecteurs ou en BM25 seulement
+                    i = base["position"][ident]
+                    p = vectorstore.passage(ident, base["documents"][i], base["metadatas"][i])
+                    p["rang_vecteurs"] = ids_vecteurs.index(ident) + 1 if ident in ids_vecteurs else None
+                    p["rang_bm25"] = par_bm25.index(ident) + 1 if ident in par_bm25 else None
+                p["score"] = round(score, 4)
+                p["rang_reranker"] = ids_reranker.index(ident) + 1 if ident in ids_reranker else None
+                passages.append(p)
+        else:
+            passages = relus[:k]
     if config.PASSAGES_VOISINS:
         passages = elargir(passages, base, config.PASSAGES_VOISINS)
     return passages

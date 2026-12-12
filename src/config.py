@@ -37,5 +37,7 @@ BM25_POIDS = float(os.getenv("NEUROLEX_BM25_POIDS", "1"))   # poids du classemen
 # Reranker cross-encoder (vide = désactivé) : relit les RERANKER_CANDIDATS premiers passages de la fusion
 RERANKER = os.getenv("NEUROLEX_RERANKER", "")
 RERANKER_CANDIDATS = int(os.getenv("NEUROLEX_RERANKER_CANDIDATS", "30"))
+# 1 = le classement du reranker devient un 3e classement de la fusion RRF au lieu de remplacer les deux autres
+RERANKER_FUSION = os.getenv("NEUROLEX_RERANKER_FUSION", "0") == "1"
 # Passages voisins : nombre de passages ajoutés avant et après chaque passage retenu (même document)
 PASSAGES_VOISINS = int(os.getenv("NEUROLEX_PASSAGES_VOISINS", "0"))

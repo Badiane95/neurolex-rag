@@ -74,3 +74,18 @@ def test_reranker_reordonne_les_candidats(base_remplie, monkeypatch):
     passages = rag.rechercher("amendes", 1)
     assert passages[0]["doc_id"] == "omnibus"
     assert passages[0]["score_reranker"] == 1.0
+
+
+def test_reranker_en_fusion_garde_le_passage_fort_en_vecteurs_et_bm25(base_remplie, monkeypatch):
+    import reranker
+
+    class FauxReranker:
+        def predict(self, paires):
+            return [1.0 if "omnibus" in texte.lower() else 0.0 for _, texte in paires]
+
+    monkeypatch.setattr(config, "RERANKER", "faux")
+    monkeypatch.setattr(config, "RERANKER_FUSION", True)
+    monkeypatch.setattr(reranker, "get_reranker", lambda nom=None: FauxReranker())
+    passages = rag.rechercher("amendes", 1)
+    assert passages[0]["doc_id"] == "amendes"
+    assert passages[0]["rang_reranker"] is not None
