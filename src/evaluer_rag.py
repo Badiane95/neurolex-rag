@@ -15,8 +15,13 @@ Sorties : data/processed/evaluation_rag.md (rapport) et evaluation_rag.json (ré
 
 Usage :
     python src/evaluer_rag.py
+    python src/evaluer_rag.py --questions data/questions_test.json --repetitions 3
+
+Avec --repetitions N, les N exécutions sont enregistrées dans le JSON (clé "executions") ; le rapport
+détaille la dernière et résume le score de chacune.
 """
 
+import argparse
 import json
 import re
 import sys
@@ -28,8 +33,21 @@ import rag
 import vectorstore
 
 QUESTIONS = config.ROOT / "data" / "questions_validation.json"
-SORTIE_MD = config.PROCESSED / "evaluation_rag.md"
-SORTIE_JSON = config.PROCESSED / "evaluation_rag.json"
+
+
+def nom_sortie(questions):
+    # la validation garde ses noms historiques ; un autre jeu de questions a ses propres fichiers
+    if Path(questions).resolve() == QUESTIONS.resolve():
+        return "evaluation_rag"
+    return f"evaluation_{Path(questions).stem}"
+
+
+def resume_executions(executions):
+    par_question = {}
+    for execution in executions:
+        for r in execution:
+            par_question.setdefault(r["id"], []).append(r["cause"])
+    return {"scores": [sum(r["correct"] for r in e) for e in executions], "par_question": par_question}
 
 
 def doc_id(source):
@@ -89,11 +107,11 @@ def oui_non(valeur):
     return "oui" if valeur else "**non**"
 
 
-def ecrire_rapport(resultats, absents):
+def ecrire_rapport(resultats, absents, sortie_md, titre, executions):
     normales = [r for r in resultats if not r["hors_corpus"]]
     hors = [r for r in resultats if r["hors_corpus"]]
     lignes = [
-        "# Évaluation du RAG sur les questions de validation",
+        f"# Évaluation du RAG : {titre}",
         "",
         f"Modèle LLM : `{config.LLM_MODELE}` (température {config.LLM_TEMPERATURE}), "
         f"embedding : `{config.EMBEDDING_MODELE}`, Top-K = {config.TOP_K}, "
@@ -101,6 +119,10 @@ def ecrire_rapport(resultats, absents):
         f"Date : {time.strftime('%Y-%m-%d %H:%M')}.",
         "",
         "## Synthèse",
+        "",
+        f"- Exécutions : {len(executions)}, score par exécution (questions correctes, hors corpus compris) : "
+        + ", ".join(f"{n}/{len(resultats)}" for n in resume_executions(executions)["scores"]),
+        "- Le détail ci-dessous porte sur la dernière exécution.",
         "",
         f"- **Correct (bonne information + document attendu cité) : "
         f"{sum(r['correct'] for r in normales)}/{len(normales)}**",
@@ -163,10 +185,15 @@ def ecrire_rapport(resultats, absents):
             lignes.append(f"| [{s['numero']}] | {fichier} | {page} | {s['score']} | "
                           f"{'oui' if s['citee'] else ''} |")
 
-    SORTIE_MD.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    sortie_md.write_text("\n".join(lignes) + "\n", encoding="utf-8")
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Évaluation du RAG sur un jeu de questions")
+    parser.add_argument("--questions", type=Path, default=QUESTIONS)
+    parser.add_argument("--repetitions", type=int, default=1)
+    args = parser.parse_args()
+
     modeles = rag.ollama_disponible()
     if modeles is None:
         sys.exit(f"Ollama ne répond pas sur {config.OLLAMA_URL} : lance « ollama serve »")
@@ -175,25 +202,48 @@ def main():
     if vectorstore.collection().count() == 0:
         sys.exit("base Chroma vide : lance « python src/indexation.py »")
 
-    questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))
+    questions = json.loads(args.questions.read_text(encoding="utf-8"))
     attendus = {d for q in questions for d in q["documents_attendus"]}
     absents = attendus - documents_indexes(attendus)
 
-    resultats = []
-    for q in questions:
-        print(f"Q{q['id']}. {q['question']}", flush=True)
-        r = evaluer_question(q)
-        resultats.append(r)
-        if r["hors_corpus"]:
-            print(f"   je ne sais pas : {r['je_ne_sais_pas']}  ({r['duree_s']} s)")
-        else:
-            print(f"   info passages : {r['info_passages']}, info réponse : {r['info_reponse']}, "
-                  f"doc cité : {r['attendu_cite']} -> {r['cause']}  ({r['duree_s']} s)")
+    executions = []
+    for n in range(1, args.repetitions + 1):
+        if args.repetitions > 1:
+            print(f"\n=== Exécution {n}/{args.repetitions} ===", flush=True)
+        resultats = []
+        for q in questions:
+            print(f"Q{q['id']}. {q['question']}", flush=True)
+            r = evaluer_question(q)
+            resultats.append(r)
+            if r["hors_corpus"]:
+                print(f"   je ne sais pas : {r['je_ne_sais_pas']}  ({r['duree_s']} s)")
+            else:
+                print(f"   info passages : {r['info_passages']}, info réponse : {r['info_reponse']}, "
+                      f"doc cité : {r['attendu_cite']} -> {r['cause']}  ({r['duree_s']} s)")
+        executions.append(resultats)
+        print(f"Score : {sum(r['correct'] for r in resultats)}/{len(resultats)}, temps moyen "
+              f"{sum(r['duree_s'] for r in resultats) / len(resultats):.1f} s", flush=True)
 
+    resume = resume_executions(executions)
+    toutes = [r for e in executions for r in e]
+    nom = nom_sortie(args.questions)
     config.PROCESSED.mkdir(parents=True, exist_ok=True)
-    SORTIE_JSON.write_text(json.dumps(resultats, ensure_ascii=False, indent=2), encoding="utf-8")
-    ecrire_rapport(resultats, absents)
-    print(f"\nRapport : {SORTIE_MD.relative_to(config.ROOT)}")
+    sortie_json = config.PROCESSED / f"{nom}.json"
+    sortie_md = config.PROCESSED / f"{nom}.md"
+    sortie_json.write_text(json.dumps({
+        "questions": str(args.questions),
+        "scores": resume["scores"],
+        "duree_moyenne_s": round(sum(r["duree_s"] for r in toutes) / len(toutes), 1),
+        "executions": executions,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    titre = "questions de validation" if nom == "evaluation_rag" else args.questions.name
+    ecrire_rapport(executions[-1], absents, sortie_md, titre, executions)
+
+    print("\nScores par exécution : " + ", ".join(f"{s}/{len(questions)}" for s in resume["scores"]))
+    for qid, causes in resume["par_question"].items():
+        if any(c != "OK" for c in causes):
+            print(f"   Q{qid} : {', '.join(causes)}")
+    print(f"Rapport : {sortie_md.relative_to(config.ROOT)}")
 
 
 if __name__ == "__main__":

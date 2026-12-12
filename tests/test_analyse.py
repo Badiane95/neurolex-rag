@@ -16,3 +16,16 @@ def test_thematiques_pour_1000_mots():
     assert round(rgpd["Données personnelles et RGPD"], 1) == round(1000 * 2 / 11, 1)
     assert round(rgpd["Sanctions"], 1) == round(1000 * 1 / 11, 1)
     assert t.iloc[1]["total"] == 0
+
+
+def test_evaluation_lit_la_derniere_execution_du_format_a_repetitions(tmp_path, monkeypatch):
+    import json
+    import analyse
+    fichier = tmp_path / "evaluation_rag.json"
+    r1 = {"id": 1, "hors_corpus": False, "correct": False, "cause": "recherche", "reponse": "a"}
+    r2 = {"id": 1, "hors_corpus": False, "correct": True, "cause": "OK", "reponse": "b"}
+    fichier.write_text(json.dumps({"scores": [0, 1], "executions": [[r1], [r2]]}), encoding="utf-8")
+    monkeypatch.setattr(analyse, "EVAL_APRES", fichier)
+    ligne = analyse.evaluation().set_index("id").loc[1]
+    assert ligne["apres"] == True  # noqa: E712
+    assert ligne["reponse_apres"] == "b"

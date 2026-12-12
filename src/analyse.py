@@ -165,7 +165,10 @@ def evaluation():
     avant = {e["id"]: e for e in json.loads(EVAL_AVANT.read_text(encoding="utf-8"))}
     apres = {}
     if EVAL_APRES.exists():
-        apres = {r["id"]: r for r in json.loads(EVAL_APRES.read_text(encoding="utf-8"))}
+        donnees = json.loads(EVAL_APRES.read_text(encoding="utf-8"))
+        if isinstance(donnees, dict):  # format à répétitions : on garde la dernière exécution
+            donnees = donnees["executions"][-1]
+        apres = {r["id"]: r for r in donnees}
     lignes = []
     for i, question in questions.items():
         r = apres.get(i)
