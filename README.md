@@ -88,7 +88,7 @@ Testé sur Ubuntu avec Python 3.12 et 3.13, sans GPU, et sous Windows (PowerShel
    python src/indexation.py
    ```
 
-   L'index est enregistré dans la collection `neurolex_e5base`. Une base créée avec l'ancienne configuration (collection `neurolex`, modèle e5-small, 384 dimensions) n'est ni lue ni effacée ; on peut y revenir avec `NEUROLEX_EMBEDDING=intfloat/multilingual-e5-small NEUROLEX_COLLECTION=neurolex`.
+   L'index est enregistré dans la collection `neurolex_e5base`. Une base créée avec l'ancienne configuration (collection `neurolex`, modèle e5-small, 384 dimensions) n'est ni lue ni effacée ; on peut y revenir avec `NEUROLEX_EMBEDDING=intfloat/multilingual-e5-small NEUROLEX_COLLECTION=neurolex`. Le modèle d'embedding est noté dans la collection à l'indexation : si la configuration en utilise un autre, l'API et l'interface affichent « la collection a été indexée avec X, mais la configuration utilise Y » au lieu d'une erreur de dimensions.
 
 6. Lancer l'API dans un premier terminal. La documentation interactive est sur http://127.0.0.1:8000/docs.
 
@@ -206,7 +206,7 @@ La recherche est hybride (`src/hybride.py`). BM25 (`rank_bm25`) classe les passa
 Depuis décembre 2026, deux étapes complètent la recherche hybride (réglages par défaut dans `src/config.py`) :
 
 - On prend 50 candidats par méthode au lieu de 30. Un reranker cross-encoder multilingue (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, `src/reranker.py`) relit les 30 premiers passages de la fusion avec la question. Son classement devient un troisième classement de la fusion RRF, à côté de BM25 et des vecteurs, au lieu de remplacer les deux autres.
-- Les 2 meilleurs passages sont complétés par le passage qui les précède et celui qui les suit dans le même document (le chevauchement est retiré). Une liste coupée entre deux passages, comme les sept principes du Conseil d'État (Q8), arrive alors entière. Limiter cet ajout aux 2 premiers passages garde le contexte autour de 3 700 caractères (5 900 si on complète les 5) et le temps de réponse sous 12 s.
+- Les 2 meilleurs passages sont complétés par le passage qui les précède et celui qui les suit dans le même document (le chevauchement est retiré). Si un voisin est sur une autre page, la source indique la plage (« p. 98-99 ») pour que la citation reste exacte. Une liste coupée entre deux passages, comme les sept principes du Conseil d'État (Q8), arrive alors entière. Limiter cet ajout aux 2 premiers passages garde le contexte autour de 3 700 caractères (5 900 si on complète les 5) et le temps de réponse sous 12 s.
 
 | Reranker | Pour | Contre |
 |---|---|---|
@@ -261,7 +261,7 @@ Ce que montrent les graphiques :
 - 98 % des passages sont en français, avec 5 documents anglais sur 40.
 - Les mots les plus fréquents, hors mots vides, sont « données » (4 268 occurrences), « systèmes » (3 956), « droit », « intelligence » et « modèles ». Les gros rapports pèsent lourd dans ces comptes : « algorithmes » (1 064) n'apparaît que dans 16 documents. Les pluriels simples sont regroupés avec le singulier. Le chevauchement compte certains mots deux fois, de la même façon pour tous.
 - Thématiques par document (7 thématiques définies dans `analyse.py` avec des mots-clés en français et en anglais, comptés pour 1 000 mots de chaque document) : sur l'ensemble du corpus, la gouvernance (2,6 occurrences pour 1 000 mots) et l'éthique (2,2) dominent, et les sanctions sont le thème le plus rare (0,7). Chaque document spécialisé a un profil net (27,9 pour les données personnelles dans l'article Wikipédia sur le RGPD, 11,2 pour l'éthique dans la recommandation de l'UNESCO, 10,3 pour la propriété intellectuelle dans le rapport du Sénat sur la création), alors que les rapports généraux parlent de tout un peu (Villani 4,0, Conseil d'État 6,5) et que les pages très courtes donnent des valeurs instables (98 mots pour une page CNIL, d'où le nombre de mots affiché au survol).
-- Le dernier graphique compare, question par question, la première évaluation et la dernière.
+- L'avant-dernier graphique compare, question par question, la première évaluation et la dernière. Le dernier compare les scores de départ et finaux de décembre 2026, sur la validation et sur le test (3 exécutions chacun).
 
 Chaque format garde la même couleur dans tous les graphiques. La palette a été vérifiée pour les daltoniens avec un script de validation (écart minimal de 9,1 entre couleurs voisines en protanopie). Les parts du camembert portent leur nom et leur pourcentage, et les cases de l'évaluation portent ✓ ou ✗, pour ne pas dépendre de la couleur seule.
 
@@ -272,7 +272,37 @@ Chaque format garde la même couleur dans tous les graphiques. La palette a ét�
 
 ## Résultats
 
-### Évaluation de bout en bout
+### Amélioration de décembre 2026 : avant / après
+
+Objectif : monter le score de validation de façon stable (3 exécutions de suite) sans règle ni réponse codée pour une question précise, et sans faire baisser un jeu de test de 10 autres questions (`data/questions_test.json`), écrit à part et jamais utilisé pour régler le système. Chaque piste a été mesurée sur 3 exécutions de chaque jeu ; elle n'a été gardée que si la validation montait sans que le test baisse. Les 14 pistes essayées, avec leurs scores et leurs temps, sont dans `data/journal_ameliorations.md`.
+
+| | Départ (qwen2.5:3b, e5-small, hybride 30 candidats) | Configuration retenue |
+|---|---|---|
+| Validation (11 questions, dont 1 hors corpus) | 8, 7, 8 | FINAL_VAL |
+| Test (10 questions) | 8, 8, 8 | FINAL_TEST |
+| Temps moyen par question (4 cœurs, sans GPU) | 5,8 s | 9,6 s en validation, 11,5 s en test |
+
+![Avant / après](docs/img/evaluation_avant_apres.png)
+
+Ce qui a compté, dans l'ordre des gains :
+
+1. Le modèle d'embedding `multilingual-e5-base` : le passage qui donne la date des interdictions (Q4) passe du 218e au 14e rang en recherche vectorielle. Avec lui, les 19 questions ont l'information et un bon document dans le contexte.
+2. Le reranker en 3e classement de la fusion et 50 candidats : le passage de l'amende (Q3) entre dans le Top-5, même si le 7B le reprend mal (voir [Limites](#limites)).
+3. Les passages voisins des 2 premiers passages : la liste des 7 principes de Q8 arrive entière.
+4. qwen2.5:7b au lieu de qwen2.5:3b : noms recopiés exactement (« Aghion »), montants complets, et une seule relance quand la réponse ne cite rien.
+5. Deux règles générales du prompt : répondre exactement à la question (« où » appelle un lieu : Q9) et préférer les sources officielles à Wikipédia en cas de contradiction (Q2 : « quatre niveaux » au lieu des « cinq catégories » de l'article Wikipédia).
+
+Pistes essayées et écartées : température 0 et graine fixe (aucun gain), vérification automatique des citations (aucun effet), bge-m3 (9/11), règle « texte juridique avant communiqué » et tri des passages par type de source (aucun effet sur Q3), qwen2.5:14b, gemma2:9b, mistral-nemo et llama3.1:8b (voir [Recherche et génération](#recherche-et-génération)). Deux corrections du barème ont été faites, chacune après preuve dans les documents et accord, en commit séparé : un document attendu ajouté pour Q6 de la validation, deux motifs du jeu de test (Q2 et Q5) précisés lors de sa validation.
+
+Pour refaire l'évaluation finale :
+
+```bash
+python src/evaluer_rag.py --repetitions 3
+python src/evaluer_rag.py --questions data/questions_test.json --repetitions 3
+python src/graphique_evaluation.py     # après avoir copié les deux JSON en data/evaluation_finale.json et data/evaluation_test_finale.json
+```
+
+### Évaluation de bout en bout (avant décembre 2026)
 
 `python src/evaluer_rag.py` pose les 11 questions de `data/questions_validation.json` (version lisible : `data/questions_validation.md`). Une réponse est correcte si elle contient l'information attendue (tous les motifs regex de la question) et cite au moins un des documents attendus. La question 11 est hors corpus et la réponse attendue est « Je ne sais pas ». Chaque échec est classé : échec de recherche si l'information n'est pas dans les 5 passages, échec de génération si elle y est mais que la réponse est fausse ou non sourcée.
 
