@@ -14,9 +14,19 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | B | Comme A, voisins sur les 2 meilleurs passages + vérification des citations | 8/11, 7/11, 7/11 | 7/10, 7/10, 7/10 | 8,4 / 7,5 | non (test en baisse) |
 | C | Recherche de B + prompt revu + une relance si aucune citation (3B) | 7/11, 7/11, 7/11 | 9/10, 9/10, 9/10 | 10,2 / 8,1 | non (validation sans gain) |
 | D | C avec qwen2.5:7b | 7/11, 7/11, 7/11 | 10/10, 10/10, 10/10 | 15,2 / 13,4 | en attente (décision sur Q6) |
+| E | D + Q6 corrigée + règles 6 (répondre exactement) et 7 (sources officielles avant Wikipédia), e5-small | 9/11, 9/11, 9/11 | à refaire (coupé) | contaminé** | en cours |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.
+
+## Piste E : 7B + règles 6 et 7 + Q6 corrigée (e5-small)
+
+Validation 9/11 sur les 3 exécutions. Q2 passe désormais (« quatre niveaux », source officielle citée) grâce à la règle 7.
+Restent :
+- Q4 : « 2 décembre 2026 » ×3 (exception de l'omnibus ; les passages du rapport art. 112 qui donnent le 2 février 2025 sont trop loin dans le classement) ;
+- Q9 : « ouverte à la signature des États membres... » ×3 : le 7B répond « à qui » au lieu de « où », malgré la règle 6. « Vilnius » est dans les passages.
+
+** Le jeu de test a été coupé par la limite de temps des tâches de fond et les temps sont faussés par la réindexation e5-base lancée en parallèle. Test à refaire.
 
 ## Détail
 
