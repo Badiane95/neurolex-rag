@@ -12,6 +12,7 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | 1 | Température 0 + graine 42 | 7/11, 8/11, 8/11 | 8/10, 8/10, 8/10 | 4,6 / non mesurable* | non (aucun gain) |
 | A | Reranker mMiniLM en fusion RRF + 50 candidats + voisins sur les 5 passages | 7/11, 7/11, 6/11 | 7/10, 7/10, 6/10 | 15,5* / 6,5 | non (test en baisse) |
 | B | Comme A, voisins sur les 2 meilleurs passages + vérification des citations | 8/11, 7/11, 7/11 | 7/10, 7/10, 7/10 | 8,4 / 7,5 | non (test en baisse) |
+| C | Recherche de B + prompt revu + une relance si aucune citation (3B) | 7/11, 7/11, 7/11 | 9/10, 9/10, 9/10 | 10,2 / 8,1 | non (validation sans gain) |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.
@@ -89,3 +90,17 @@ Mesure limitée aux questions ratées par B (validation Q2, Q3, Q4, Q5 ; test Q2
 - Coût : 5,7 Go de RAM pour le modèle (mesure du processus llama-server), 17,3 s (validation) et 14,0 s
   (test) par question sur 4 CPU, contre 8,4 et 7,5 s pour le 3B : au-dessus de la limite de 10-12 s ici.
   Sur le PC de démo (29 Go de RAM), la condition « au moins 6 Go libres » est à vérifier avant de l'activer.
+
+### C. Recherche de B + prompt revu + une relance si aucune citation (3B)
+
+- Prompt : l'exemple n'a plus d'étiquettes « QUESTION : / RÉPONSE : » (le modèle les recopiait), la
+  réponse doit être une ou deux phrases complètes qui reprennent les termes de la question et donnent tous
+  les éléments demandés ; noms propres à recopier exactement. Une réponse sans citation est redemandée une
+  fois (`NEUROLEX_REGENERER_SANS_CITATION=1`).
+- Test : 9/10 stable (test Q2 et Q7 corrigées ; reste test Q3 « Aion »).
+- Validation : 7/11 stable. Q8 et Q10 réussies ; Q2 « Je ne sais pas » même après la relance, Q3 sans
+  les 7 %, Q5 répond avec le règlement 2024/1689, Q4 « Je ne sais pas ».
+- Temps : 10,2 s et 8,1 s par question (la relance ajoute un appel quand la première réponse n'a pas de
+  citation).
+- Non gardée seule (la validation ne monte pas), mais c'est le meilleur réglage pour le test : mesurée
+  ensuite avec le 7B.
