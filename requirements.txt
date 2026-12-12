@@ -17,6 +17,7 @@ uvicorn
 
 # Étape 5 : recherche hybride
 rank_bm25
+snowballstemmer
 
 # Étape 6 : interface web
 streamlit

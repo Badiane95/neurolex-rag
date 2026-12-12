@@ -37,11 +37,24 @@ ils elles on y the of and to in for is are on by an be as it""".split())
 _base = None
 
 
+_racineur = None
+
+
+def raciner(mots):
+    global _racineur
+    if _racineur is None:
+        import snowballstemmer
+        _racineur = snowballstemmer.stemmer("french")
+    return _racineur.stemWords(mots)
+
+
 def tokeniser(texte):
-    # minuscules, accents retirés (« règlement » = « reglement »), mots vides retirés
-    texte = unicodedata.normalize("NFD", texte.lower())
-    texte = "".join(c for c in texte if unicodedata.category(c) != "Mn")
-    return [m for m in re.findall(r"\w+", texte) if m not in MOTS_VIDES]
+    # minuscules, mots vides retirés, racines si BM25_RACINISATION, accents retirés (« règlement » = « reglement »)
+    mots = [m for m in re.findall(r"\w+", texte.lower()) if m not in MOTS_VIDES]
+    if config.BM25_RACINISATION:
+        mots = raciner(mots)
+    mots = ["".join(c for c in unicodedata.normalize("NFD", m) if unicodedata.category(c) != "Mn") for m in mots]
+    return [m for m in mots if m not in MOTS_VIDES]
 
 
 class IndexBM25:

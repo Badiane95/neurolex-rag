@@ -106,3 +106,9 @@ def test_passages_voisins_seulement_pour_les_premiers_passages(base, tmp_path, m
     passages = rag.rechercher("Charlie troisième", 2)
     assert len(passages[0]["texte"]) > 70
     assert all(len(p["texte"]) <= 70 for p in passages[1:])
+
+
+def test_tokeniser_avec_racinisation(monkeypatch):
+    monkeypatch.setattr(config, "BM25_RACINISATION", True)
+    assert hybride.tokeniser("les amendes") == hybride.tokeniser("une amende")
+    assert hybride.tokeniser("l'application") == hybride.tokeniser("appliquer")
