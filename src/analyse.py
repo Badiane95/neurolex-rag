@@ -24,6 +24,13 @@ SOURCES = config.ROOT / "data" / "sources.json"
 EVAL_AVANT = config.ROOT / "data" / "evaluation_avant.json"
 EVAL_APRES = config.PROCESSED / "evaluation_rag.json"
 QUESTIONS = config.ROOT / "data" / "questions_validation.json"
+# avant / après l'amélioration de décembre 2026 : 3 exécutions de chaque jeu de questions
+EVALUATIONS = {
+    ("validation", "départ"): config.ROOT / "data" / "evaluation_depart.json",
+    ("validation", "final"): config.ROOT / "data" / "evaluation_finale.json",
+    ("test", "départ"): config.ROOT / "data" / "evaluation_test_depart.json",
+    ("test", "final"): config.ROOT / "data" / "evaluation_test_finale.json",
+}
 FORMATS = ["pdf", "html", "docx", "txt"]
 
 # Thématiques du corpus : expressions régulières en français et en anglais, cherchées en minuscules.
@@ -183,6 +190,20 @@ def evaluation():
                        "apres": None if r is None else r["correct"], "cause_apres": cause,
                        "reponse_apres": "" if r is None else r["reponse"]})
     return pd.DataFrame(lignes)
+
+
+def scores_avant_apres():
+    """Score de chaque exécution, pour chaque jeu de questions (validation, test) et chaque étape (départ, final)."""
+    lignes = []
+    for (jeu, etape), fichier in EVALUATIONS.items():
+        if not fichier.exists():
+            continue
+        executions = json.loads(fichier.read_text(encoding="utf-8"))["executions"]
+        for n, resultats in enumerate(executions, 1):
+            bons = sum(1 for r in resultats if r["correct"])
+            lignes.append({"jeu": jeu, "etape": etape, "execution": n, "score": bons, "total": len(resultats),
+                           "pourcentage": round(100 * bons / len(resultats), 1)})
+    return pd.DataFrame(lignes, columns=["jeu", "etape", "execution", "score", "total", "pourcentage"])
 
 
 def score(evaluation_df, colonne):

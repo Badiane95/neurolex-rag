@@ -29,3 +29,22 @@ def test_evaluation_lit_la_derniere_execution_du_format_a_repetitions(tmp_path, 
     ligne = analyse.evaluation().set_index("id").loc[1]
     assert ligne["apres"] == True  # noqa: E712
     assert ligne["reponse_apres"] == "b"
+
+
+def test_scores_avant_apres_par_jeu_et_par_execution(tmp_path, monkeypatch):
+    import json
+    def ecrire(nom, resultats):
+        f = tmp_path / nom
+        f.write_text(json.dumps({"executions": [[{"id": i, "correct": c} for i, c in enumerate(e)] for e in resultats]}),
+                     encoding="utf-8")
+        return f
+    monkeypatch.setattr(analyse, "EVALUATIONS", {
+        ("validation", "départ"): ecrire("a.json", [[True, False], [False, False]]),
+        ("validation", "final"): ecrire("b.json", [[True, True], [True, True]]),
+        ("test", "départ"): tmp_path / "absent.json",
+    })
+    s = analyse.scores_avant_apres()
+    assert list(s.columns) == ["jeu", "etape", "execution", "score", "total", "pourcentage"]
+    assert s[(s.jeu == "validation") & (s.etape == "départ")]["score"].tolist() == [1, 0]
+    assert s[s.etape == "final"]["pourcentage"].tolist() == [100.0, 100.0]
+    assert "test" not in set(s.jeu)

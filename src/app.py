@@ -149,6 +149,7 @@ def donnees_analyse():
         "mots": analyse.mots_cles(passages, 20), "langues": analyse.langues(passages),
         "thematiques": analyse.thematiques(passages),
         "evaluation": ev, "score_avant": analyse.score(ev, "avant"), "score_apres": analyse.score(ev, "apres"),
+        "avant_apres": analyse.scores_avant_apres(),
     }
 
 
@@ -286,6 +287,28 @@ def figure_evaluation(ev):
     return mise_en_forme(fig, 230, legende=True).update_layout(legend=dict(y=-0.12, yanchor="top"))
 
 
+def figure_avant_apres(scores):
+    """Barres groupées : part de réponses correctes (moyenne des 3 exécutions), départ en gris, final en accent."""
+    fig = go.Figure()
+    for etape, couleur in [("départ", ENCRE_2), ("final", COULEUR_SERIE)]:
+        jeux, moyennes, textes, survols = [], [], [], []
+        for jeu in ["validation", "test"]:
+            t = scores[(scores["jeu"] == jeu) & (scores["etape"] == etape)]
+            if t.empty:
+                continue
+            jeux.append(f"{jeu.capitalize()} ({t['total'].iloc[0]} questions)")
+            moyennes.append(t["pourcentage"].mean())
+            textes.append(" · ".join(str(v) for v in t["score"]) + f" / {t['total'].iloc[0]}")
+            survols.append(f"{len(t)} exécutions, {t['pourcentage'].mean():.0f} % de réponses correctes en moyenne")
+        fig.add_bar(x=jeux, y=moyennes, name="Départ (qwen2.5:3b, e5-small)" if etape == "départ"
+                    else "Final (qwen2.5:7b, e5-base, reranker)", marker_color=couleur, text=textes,
+                    textposition="outside", textfont=dict(color=ENCRE), customdata=survols,
+                    hovertemplate="%{x}<br>%{customdata}<extra></extra>")
+    fig.update_yaxes(range=[0, 115], ticksuffix=" %", title_text="Réponses correctes")
+    fig.update_layout(barmode="group")
+    return mise_en_forme(fig, 320, legende=True)
+
+
 def afficher_analyse():
     try:
         d = donnees_analyse()
@@ -347,6 +370,15 @@ def afficher_analyse():
                "Q11 est la question hors corpus (réponse attendue : « Je ne sais pas »).")
     ev = d["evaluation"]
     tracer(figure_evaluation(ev))
+
+    st.subheader("Avant / après l'amélioration")
+    if d["avant_apres"].empty:
+        st.info("Fichiers data/evaluation_*depart.json et data/evaluation_*finale.json absents.")
+    else:
+        st.caption("Chaque jeu de questions a été évalué 3 fois. La barre donne la moyenne, le texte le score de "
+                   "chaque exécution (la question hors corpus compte dans la validation). Le jeu de test n'a servi "
+                   "qu'à vérifier qu'une amélioration ne le faisait pas baisser.")
+        tracer(figure_avant_apres(d["avant_apres"]))
     with st.expander("Tableau détaillé"):
         tableau = ev[["id", "question", "note_avant", "cause_apres"]].rename(columns={
             "id": "Q", "question": "Question", "note_avant": "Première évaluation", "cause_apres": "Maintenant"})
