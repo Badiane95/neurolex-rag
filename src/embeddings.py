@@ -1,9 +1,9 @@
 """
 Étape 3b - Vectorisation locale des passages.
 
-Modèle par défaut : intfloat/multilingual-e5-small (sentence-transformers).
+Modèle par défaut : intfloat/multilingual-e5-base (sentence-transformers).
   - multilingue : le corpus mélange français et anglais ;
-  - 384 dimensions, ~120 M de paramètres : tourne sur un portable sans GPU ;
+  - 768 dimensions, ~280 M de paramètres : tourne sur un portable sans GPU (e5-small : 384 dimensions) ;
   - les modèles e5 attendent un préfixe "query: " pour les questions et "passage: " pour les textes.
 
 Les vecteurs sont normalisés (norme 1) : le produit scalaire est alors égal à la similarité cosinus.

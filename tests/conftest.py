@@ -34,6 +34,15 @@ class FauxEmbedder:
         return self.encoder(question)
 
 
+@pytest.fixture(autouse=True)
+def options_neutres(monkeypatch):
+    # les tests ne chargent aucun vrai modèle : reranker, voisins et relance sont activés test par test
+    monkeypatch.setattr(config, "RERANKER", "")
+    monkeypatch.setattr(config, "RERANKER_FUSION", False)
+    monkeypatch.setattr(config, "PASSAGES_VOISINS", 0)
+    monkeypatch.setattr(config, "REGENERER_SANS_CITATION", False)
+
+
 @pytest.fixture
 def base(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "CHROMA_DIR", tmp_path / "chroma")

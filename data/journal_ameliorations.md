@@ -22,6 +22,7 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | J | F + passages des textes juridiques et rapports officiels en premier dans le prompt (questions fragiles) | 3/4 ×3 (Q3 rate) | 2/2 ×3 | 11,3 / 10,0 | non (aucun effet sur Q3) |
 | K | F avec gemma2:9b (questions fragiles) | 3/4 ×3 (Q3 rate) | 2/2 ×3 | 9,6 / 10,0 | non (Q3 identique au 7B, 12,2 Go) |
 | L | F avec mistral-nemo 12B (questions fragiles) | 4/4 ×3 | 1/2 ×3 (test Q5 : « Je ne sais pas ») | 10,6 / 7,9 | non (test en baisse) |
+| M | F avec llama3.1:8b (questions fragiles) | 4/4, 3/4, 3/4 (Q3 instable) | 2/2 ×3 | 10,2 / 16,1 | non (Q3 instable, 16 s en test) |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.
@@ -97,6 +98,16 @@ Même recherche que F (e5-base), questions fragiles seulement (validation 2, 3, 
 - mistral-nemo : Q3 passe (« 35 000 000 EUR ou [...] 7 % », règlement cité) mais la question 5 du test devient
   « Je ne sais pas » alors que le passage [1] (Sénat p.56) cite l'article 53. Mémoire 8,9 Go.
 Aucun ne passe toutes les questions fragiles : pas d'évaluation complète.
+
+## Piste M : llama3.1:8b et conclusion
+
+llama3.1:8b réussit Q3 une fois sur trois et met 16,1 s par question sur le test : hors des conditions
+(11/11 sur 3 exécutions, test 10/10, moins de 12 s).
+
+**Configuration retenue : piste F** (multilingual-e5-base, recherche hybride 50 candidats, reranker mMiniLM en fusion RRF,
+passages voisins pour les 2 premiers, qwen2.5:7b, relance si aucune citation, règles 6 et 7 du prompt).
+Validation 10/11 ×3, test 10/10 ×3, environ 10 s par question. Q3 reste une limite connue du 7B : le passage [2]
+(article 99 §3, « 35 000 000 EUR ou 7 % ») est dans le contexte, le modèle cite le communiqué [4] (« 7 % »).
 
 ## Détail
 
