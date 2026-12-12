@@ -28,6 +28,29 @@ Restent :
 
 ** Le jeu de test a été coupé par la limite de temps des tâches de fond et les temps sont faussés par la réindexation e5-base lancée en parallèle. Test à refaire.
 
+## Modèles d'embeddings : e5-base et bge-m3
+
+Chaque modèle est indexé dans une collection Chroma séparée (`neurolex_e5base`, `neurolex_bgem3`) ; la collection
+`neurolex` (e5-small) n'est pas touchée. Mêmes passages (11 374, `recursif:600:100`).
+
+| Modèle | Dimensions | Indexation (4 CPU) | Taille ajoutée à data/chroma |
+|---|---|---|---|
+| multilingual-e5-small (actuel) | 384 | référence | 138 Mo (base seule) |
+| multilingual-e5-base | 768 | 15,5 min (130 s parsing + 788 s vectorisation + 11 s Chroma) | +63 Mo |
+| bge-m3 | 1024 | en cours (~11 min par lot de 2 000 passages) | à mesurer |
+
+Rangs des bons passages (doc attendu + motif), e5-small -> e5-base :
+
+| Question | Rang vecteurs e5-small | Rang vecteurs e5-base | Rang RRF (candidats) e5-base |
+|---|---|---|---|
+| Q3 (amende, p.116) | 1 | 1 | 8 |
+| Q4 (2 février 2025, rapport art. 112 p.4) | 218 | 14 | 22 |
+| Q8 (7 principes, p.3) | non relevé | 12 | 6 (e5-small : 29) |
+
+Recherche seule avec e5-base + la recherche de la piste C (reranker en fusion, 50 candidats, voisins sur les 2 premiers) :
+les 10 questions de validation et les 9 questions du test ont toutes l'information ET un passage d'un document attendu
+dans le contexte (Q4 : bon passage en position 1). Contexte moyen 3 713 caractères.
+
 ## Détail
 
 ### 0. Départ
