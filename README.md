@@ -153,7 +153,7 @@ Les documents de `data/raw/` ne sont pas dans la branche `main` : ils appartienn
    | `coe_page_cai_convention` | erreur 403 | https://www.coe.int/fr/web/artificial-intelligence/cai |
    | `consilium_politique_ia` | erreur 403 | https://www.consilium.europa.eu/fr/policies/artificial-intelligence/ |
 
-2. Récupérer le corpus exact de la collecte (les 40 documents utilisés pour toutes les évaluations du README) depuis le tag `corpus-brut-2026-11` :
+2. Récupérer le corpus complet (les 40 documents collectés en novembre 2026) depuis le tag `corpus-brut-2026-11` :
 
    ```bash
    git fetch origin tag corpus-brut-2026-11
@@ -162,6 +162,8 @@ Les documents de `data/raw/` ne sont pas dans la branche `main` : ils appartienn
    ```
 
    La deuxième commande copie les 40 fichiers dans `data/raw/` et les ajoute à l'index Git ; la troisième les retire de l'index pour qu'ils ne soient pas committés dans `main` (`git status` ne les montre plus, car `data/raw/` est dans `.gitignore`). Les 6 sources bloquées n'y sont pas non plus : elles n'ont jamais pu être collectées.
+
+   Ce tag a été créé à partir d'une collecte faite à une autre date que la copie utilisée pour les évaluations, et les pages web changent. 9 documents ont un texte un peu différent : 4 pages Wikipédia, 4 pages de la Commission européenne (dont la FAQ du service AI Act) et la fiche `ce_fiche_ai_act_en.pdf`. Le découpage donne 11 371 passages au lieu de 11 374. Les autres documents, dont le règlement, les textes de la CNIL et les rapports, donnent exactement le même texte. Les scores peuvent donc varier légèrement par rapport à ceux du README.
 
 ## Parsing
 
