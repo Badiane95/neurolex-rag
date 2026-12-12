@@ -20,6 +20,8 @@ Mesures faites dans l'environnement cloud (4 CPU, 15 Go de RAM, base de 11 374 p
 | H | F + règle 8 du prompt (texte juridique avant communiqué ou résumé) | 10/11, 10/11, 10/11 | 10/10, 10/10, 10/10 | 10,3 / 10,2 | non (aucun effet sur Q3) |
 | I | F avec qwen2.5:14b, questions fragiles seulement (val. 2, 3, 4, 9 ; test 3, 5) | 4/4 ×3 | 1/2 ×3 (test Q5 : « article 56 ») | 25,4 / 24,2 | non (test en baisse, 25 s par question, 11,3 Go) |
 | J | F + passages des textes juridiques et rapports officiels en premier dans le prompt (questions fragiles) | 3/4 ×3 (Q3 rate) | 2/2 ×3 | 11,3 / 10,0 | non (aucun effet sur Q3) |
+| K | F avec gemma2:9b (questions fragiles) | 3/4 ×3 (Q3 rate) | 2/2 ×3 | 9,6 / 10,0 | non (Q3 identique au 7B, 12,2 Go) |
+| L | F avec mistral-nemo 12B (questions fragiles) | 4/4 ×3 | 1/2 ×3 (test Q5 : « Je ne sais pas ») | 10,6 / 7,9 | non (test en baisse) |
 
 Note : les scores de validation de `data/evaluation_depart.json` (7/10, 6/10, 7/10) ne comptent pas la
 question hors corpus ; ici elle est comptée (réussie à chaque fois), d'où 8/11, 7/11, 8/11.
@@ -87,6 +89,14 @@ Typologie des 46 documents dans `data/types_sources.json` (texte juridique, rapp
 communiqué, encyclopédie, article académique). Option `NEUROLEX_ORDRE_SOURCES=1` : mêmes passages retenus, ceux des
 textes juridiques et rapports officiels passent en premier. Sans effet sur Q3 : les trois passages du règlement
 étaient déjà en tête et le communiqué en 4e position ; le 7B cite toujours [4]. Option laissée désactivée.
+
+## Pistes K et L : autres modèles de 9-12B
+
+Même recherche que F (e5-base), questions fragiles seulement (validation 2, 3, 4, 9 ; test 3, 5), 3 exécutions.
+- gemma2:9b : Q3 identique au 7B (« 7 % du chiffre d'affaires annuel mondial [4] »), le reste passe. Mémoire 12,2 Go.
+- mistral-nemo : Q3 passe (« 35 000 000 EUR ou [...] 7 % », règlement cité) mais la question 5 du test devient
+  « Je ne sais pas » alors que le passage [1] (Sénat p.56) cite l'article 53. Mémoire 8,9 Go.
+Aucun ne passe toutes les questions fragiles : pas d'évaluation complète.
 
 ## Détail
 
