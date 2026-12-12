@@ -9,7 +9,8 @@
 4. Ollama génère la réponse ; on renvoie la réponse et les sources (fichier, page, score).
 5. Une réponse sans citation valide, ou faite uniquement de citations, est remplacée par
    « Je ne sais pas » : une affirmation non sourcée ne doit pas être affichée.
-6. Option config.VERIFIER_CITATIONS : une citation qui n'appuie pas sa phrase est recalée sur le
+6. Option config.REGENERER_SANS_CITATION : une réponse sans citation est redemandée une fois.
+7. Option config.VERIFIER_CITATIONS : une citation qui n'appuie pas sa phrase est recalée sur le
    passage qui contient l'information (verifier_citations).
 
 Usage :
@@ -33,13 +34,19 @@ PROMPT_SYSTEME = f"""Tu es NeuroLex, un assistant spécialisé dans la réglemen
 Règles strictes :
 1. Réponds uniquement à partir du CONTEXTE fourni. N'utilise aucune connaissance extérieure.
 2. Si la réponse n'est pas dans le contexte, réponds exactement : « {REPONSE_INCONNUE} »
-3. Après chaque information, cite le numéro de la source entre crochets, par exemple [1] ou [2][3].
-4. Réponds en français, de façon précise et concise, même si le contexte est en anglais.
-5. Recopie exactement les chiffres, dates et numéros d'articles du contexte.
+3. Après chaque information, cite entre crochets le numéro du passage qui la contient, par exemple [1] ou [2][3].
+   Une réponse sans citation n'est pas acceptée.
+4. Réponds en français, même si le contexte est en anglais, par une ou deux phrases complètes qui
+   reprennent les termes de la question et donnent tous les éléments demandés, sans en omettre.
+5. Recopie exactement les chiffres, dates, noms propres et numéros d'articles du contexte.
 
-Exemple de format attendu (contenu fictif) :
-QUESTION : Quand le texte X est-il entré en vigueur ?
-RÉPONSE : Le texte X est entré en vigueur le 1er janvier 2020 [2]. Il s'applique aux entreprises de plus de 50 salariés [1][3]."""
+Exemple de format (contenu fictif). Pour la question « Quand le texte X est-il entré en vigueur ? »,
+une bonne réponse est :
+Le texte X est entré en vigueur le 1er janvier 2020 [2]. Il s'applique aux entreprises de plus de 50 salariés [1][3]."""
+
+RELANCE_SANS_CITATION = ("Ta réponse ne cite aucun passage. Réécris-la en citant après chaque information le "
+                         "numéro du passage entre crochets, par exemple [1]. Si le contexte ne contient pas la "
+                         f"réponse, réponds exactement : « {REPONSE_INCONNUE} »")
 
 
 def rechercher(question, k=None, filtre=None):
@@ -95,6 +102,10 @@ def ollama_disponible():
         return None
 
 
+def citations(reponse, passages):
+    return {int(n) for n in re.findall(r"\[(\d+)\]", reponse)} & set(range(1, len(passages) + 1))
+
+
 def reponse_vide(reponse, citees):
     # aucune citation, ou rien d'autre que des citations et de la ponctuation
     sans_citations = re.sub(r"\[\d+\]", "", reponse)
@@ -132,11 +143,18 @@ def repondre(question, k=None, modele=None, filtre=None):
         return {"question": question, "reponse": REPONSE_INCONNUE, "sources": [],
                 "erreur": "base vide : lance l'indexation (POST /index)"}
 
-    reponse_brute = appeler_ollama(construire_messages(question, passages), modele)
+    messages = construire_messages(question, passages)
+    reponse_brute = appeler_ollama(messages, modele)
+    if config.REGENERER_SANS_CITATION and citations(reponse_brute, passages) == set() \
+            and not reponse_brute.lower().startswith("je ne sais pas"):
+        # une seule relance : le modèle a souvent la bonne information mais oublie de citer
+        relance = messages + [{"role": "assistant", "content": reponse_brute},
+                              {"role": "user", "content": RELANCE_SANS_CITATION}]
+        reponse_brute = appeler_ollama(relance, modele)
     reponse = reponse_brute
     if config.VERIFIER_CITATIONS:
         reponse = verifier_citations(reponse, passages, question)
-    citees = {int(n) for n in re.findall(r"\[(\d+)\]", reponse)} & set(range(1, len(passages) + 1))
+    citees = citations(reponse, passages)
     if reponse_vide(reponse, citees):
         reponse, citees = REPONSE_INCONNUE, set()
     sources = [{

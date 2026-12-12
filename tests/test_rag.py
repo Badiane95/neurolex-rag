@@ -106,3 +106,49 @@ def test_repondre_recale_les_citations_si_active(base_remplie, monkeypatch):
     r = rag.repondre(question, 3)
     assert r["reponse"].endswith(f"[{vrai}].")
     assert r["sources"][vrai - 1]["citee"] is True
+
+
+def test_regenere_une_fois_une_reponse_sans_citation(base_remplie, monkeypatch):
+    monkeypatch.setattr(config, "REGENERER_SANS_CITATION", True)
+    appels = []
+
+    def llm(messages, modele=None):
+        appels.append(messages)
+        return "Il est entré en vigueur le 1er août 2024." if len(appels) == 1 else "Le 1er août 2024 [1]."
+
+    monkeypatch.setattr(rag, "appeler_ollama", llm)
+    r = rag.repondre("Quand le règlement est-il entré en vigueur ?", 3)
+    assert len(appels) == 2
+    assert r["reponse"] == "Le 1er août 2024 [1]."
+    assert appels[1][-2]["role"] == "assistant"
+
+
+def test_regeneration_au_plus_une_fois(base_remplie, monkeypatch):
+    monkeypatch.setattr(config, "REGENERER_SANS_CITATION", True)
+    appels = []
+
+    def llm(messages, modele=None):
+        appels.append(messages)
+        return "Toujours sans citation."
+
+    monkeypatch.setattr(rag, "appeler_ollama", llm)
+    r = rag.repondre("Quand le règlement est-il entré en vigueur ?", 3)
+    assert len(appels) == 2
+    assert r["reponse"] == rag.REPONSE_INCONNUE
+
+
+def test_pas_de_regeneration_pour_je_ne_sais_pas(base_remplie, monkeypatch):
+    monkeypatch.setattr(config, "REGENERER_SANS_CITATION", True)
+    appels = []
+
+    def llm(messages, modele=None):
+        appels.append(messages)
+        return rag.REPONSE_INCONNUE
+
+    monkeypatch.setattr(rag, "appeler_ollama", llm)
+    rag.repondre("Qui a gagné le Tour de France 2024 ?", 3)
+    assert len(appels) == 1
+
+
+def test_exemple_du_prompt_sans_etiquettes_a_recopier():
+    assert "RÉPONSE :" not in rag.PROMPT_SYSTEME

@@ -27,6 +27,8 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 LLM_MODELE = os.getenv("NEUROLEX_LLM", "qwen2.5:3b")
 LLM_TEMPERATURE = float(os.getenv("NEUROLEX_LLM_TEMPERATURE", "0.1"))
 # graine fixe : même question, même réponse (vide = pas de graine, tirage différent à chaque appel)
+# 1 = une réponse sans citation est redemandée une fois au modèle (sinon « Je ne sais pas »)
+REGENERER_SANS_CITATION = os.getenv("NEUROLEX_REGENERER_SANS_CITATION", "0") == "1"
 # 1 = après génération, une citation qui n'appuie pas sa phrase est recalée sur le bon passage (rag.verifier_citations)
 VERIFIER_CITATIONS = os.getenv("NEUROLEX_VERIFIER_CITATIONS", "0") == "1"
 LLM_SEED = int(os.getenv("NEUROLEX_LLM_SEED", "")) if os.getenv("NEUROLEX_LLM_SEED", "") else None
