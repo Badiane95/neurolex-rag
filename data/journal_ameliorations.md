@@ -69,3 +69,23 @@ attendue dans les 5 passages (tableau dans `data/diagnostic_echecs.md`). Résult
   - test Q7 : le modèle recopie le format de l'exemple du prompt (« QUESTION : … RÉPONSE : … »).
 - Non gardée telle quelle : le test baisse (7 contre 8). La recherche est meilleure, mais le modèle 3B
   ne l'exploite pas : la suite porte sur la génération (prompt, modèle 7B).
+
+### 7B sur les questions ratées (recherche de B, `NEUROLEX_LLM=qwen2.5:7b`)
+
+Mesure limitée aux questions ratées par B (validation Q2, Q3, Q4, Q5 ; test Q2, Q3, Q5, Q7), 3 exécutions.
+
+| Question | 3B (B) | 7B |
+|---|---|---|
+| Validation Q2 | « quatre niveaux » sans citation | « cinq niveaux » [2] (Wikipédia, qui dit « cinq catégories ») ×3 |
+| Validation Q3 | 35 000 000 EUR sans les 7 % | complète (35 000 000 EUR ou 7 %) ×3 |
+| Validation Q4 | « Je ne sais pas » | « 2 décembre 2026 » (exception de l'omnibus mal lue) ×3 |
+| Validation Q5 | règlement 2024/1689 | règlement (UE) 2026/1744 ×3 |
+| Test Q2 | « 60 [1] » | « 60 partenaires ont organisé… » ×3 |
+| Test Q3 | « Philippe Aion » | « Philippe Aghion et Anne Bouverot » ×3 |
+| Test Q5 | réponse sans l'article | « Je ne sais pas » ×3 |
+| Test Q7 | recopie le format de l'exemple | titre complet ×3 |
+
+- 5 questions sur 8 corrigées, de façon stable.
+- Coût : 5,7 Go de RAM pour le modèle (mesure du processus llama-server), 17,3 s (validation) et 14,0 s
+  (test) par question sur 4 CPU, contre 8,4 et 7,5 s pour le 3B : au-dessus de la limite de 10-12 s ici.
+  Sur le PC de démo (29 Go de RAM), la condition « au moins 6 Go libres » est à vérifier avant de l'activer.

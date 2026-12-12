@@ -52,3 +52,25 @@ reçoit aussi son score BM25 (rang 35) et entre dans le Top-5.
 
 Q4 reste hors de portée de la recherche : les passages attendus qui contiennent la date sont au-delà du
 200e rang dans les deux classements. Le Top-5 contient la date, mais seulement dans l'omnibus (p. 91).
+
+## Q2 : conflit entre deux documents attendus
+
+Le passage de Wikipédia (`wiki_reglement_ia`, document attendu pour Q2) dit : « La législation sur
+l'intelligence artificielle classe les systèmes d'intelligence artificielle en cinq catégories ». Les
+passages de la CNIL et du rapport art. 112 disent « quatre niveaux ». Le modèle 7B répond « cinq niveaux »
+en citant Wikipédia : réponse fidèle à une source attendue, mais refusée par le motif `quatre|four|\b4\b`.
+Le motif n'est pas modifié ; le point est signalé.
+
+## Q4 : la date est-elle perdue au parsing ?
+
+Non. Recherche de « 2 février 2025 » dans les fichiers bruts (pdfplumber pour le PDF, texte du HTML) et
+dans `data/processed/corpus.jsonl` :
+
+| Document | Fichier brut | corpus.jsonl |
+|---|---|---|
+| `ue_rapport_art112_2026` | p. 4 « est entré en application le 2 février 2025 », p. 10, p. 22 | mêmes pages, même texte |
+| `ce_premieres_regles_applicables_2025` | « À partir du dimanche 2 février » (sans l'année) | même texte |
+
+La date est donc bien dans un document attendu et conservée par le parsing. L'échec de Q4 vient de la
+recherche (passages p. 4, 10, 22 au-delà du 200e rang dans les deux classements) : ajouter l'omnibus aux
+documents attendus ne serait pas justifié.
