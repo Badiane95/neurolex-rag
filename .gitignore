@@ -6,3 +6,7 @@ data/processed/
 data/chroma/
 data/raw/
 .pytest_cache/
+
+# Journaux de l API
+*.log
+*.err

@@ -287,7 +287,7 @@ Les modèles ont été comparés avec la même recherche (e5-base), 3 exécution
 Ce que montrent les graphiques :
 
 - Le PDF représente 17 documents sur 40 (43 %) mais 9 479 passages sur 11 374 (83 %). Les 11 pages HTML ne donnent que 266 passages (2 %).
-- Trois rapports fournissent 54 % des passages : Conseil d'État 2022 (2 438), OPECST 2024 (2 245) et Villani (1 497). Le règlement sur l'IA en compte 970, et c'est dans ce long texte que se trouve l'échec de recherche de Q3.
+- Trois rapports fournissent 54 % des passages : Conseil d'État 2022 (2 438), OPECST 2024 (2 245) et Villani (1 497). Le règlement sur l'IA en compte 970 : dans un texte aussi long, le passage de l'amende (Q3) n'arrivait dans le Top-5 qu'avec le reranker.
 - Les passages font 472 caractères en médiane, pour une cible de 600. 90 % font moins de 579 caractères et 13 % moins de 300 (fins de section, pages HTML courtes).
 - 98 % des passages sont en français, avec 5 documents anglais sur 40.
 - Les mots les plus fréquents, hors mots vides, sont « données » (4 268 occurrences), « systèmes » (3 956), « droit », « intelligence » et « modèles ». Les gros rapports pèsent lourd dans ces comptes : « algorithmes » (1 064) n'apparaît que dans 16 documents. Les pluriels simples sont regroupés avec le singulier. Le chevauchement compte certains mots deux fois, de la même façon pour tous.
@@ -337,24 +337,24 @@ python src/graphique_evaluation.py     # après avoir copié les deux JSON en da
 
 `python src/evaluer_rag.py` pose les 11 questions de `data/questions_validation.json` (version lisible : `data/questions_validation.md`). Une réponse est correcte si elle contient l'information attendue (tous les motifs regex de la question) et cite au moins un des documents attendus. La question 11 est hors corpus et la réponse attendue est « Je ne sais pas ». Chaque échec est classé : échec de recherche si l'information n'est pas dans les 5 passages, échec de génération si elle y est mais que la réponse est fausse ou non sourcée.
 
-| Q | Question | Première évaluation | Maintenant | Ce qui a changé |
+| Q | Question | Première évaluation | Novembre 2026 | Ce qui a changé |
 |---|---|---|---|---|
 | 1 | Entrée en vigueur du règlement | ✓ 1er août 2024 | ✓ | |
 | 2 | Niveaux de risque | ✗ « cinq niveaux » (a lu le « point 5 b) » d'un passage) | ✗ génération | « quatre niveaux », mais attribué au règlement lui-même plutôt qu'à la CNIL ou au rapport de l'article 112, pourtant dans les passages |
-| 3 | Amende maximale | ✗ « 7 % » seul, sans source | ✗ recherche | Voir [Limites](#limites) |
+| 3 | Amende maximale | ✗ « 7 % » seul, sans source | ✗ recherche | Passage hors du Top-5 ; en décembre, le reranker le fait entrer, mais le 7B cite le communiqué (voir [Limites](#limites)) |
 | 4 | Date des interdictions de l'article 5 | ✗ contresens | ✓ ou ✗ selon l'exécution | « 2 février 2025 » est bien donné ; une fois sur deux, la source citée n'est pas un document attendu |
 | 5 | Règlement modificatif de 2026 | ✗ réponse vide « [1] » | ✓ règlement (UE) 2026/1744 du 8 juillet 2026 | Passages de 600 caractères : l'en-tête du règlement arrive 1er en BM25 |
 | 6 | Contributions à la consultation CNIL | ✓ 43 | ✓ | |
 | 7 | Adoption de la Recommandation UNESCO | ✓ 23 novembre 2021 | ✓ | |
-| 8 | Principes du Conseil d'État | ✗ 6 principes sur 7, sans source | ✗ recherche : 6 principes sur 7, sourcés | La liste est coupée entre deux passages (voir [Limites](#limites)) |
+| 8 | Principes du Conseil d'État | ✗ 6 principes sur 7, sans source | ✗ recherche : 6 principes sur 7, sourcés | La liste est coupée entre deux passages ; réglé en décembre par les passages voisins |
 | 9 | Lieu de signature de la Convention-cadre | ✗ « adoptée le 17 mai 2024 » | ✓ Vilnius, sourcé | |
 | 10 | Secteurs du rapport Villani | ✗ « Je ne sais pas » (rapport au 13e rang) | ✓ santé, écologie, transports-mobilités, défense-sécurité | Titre dans le texte vectorisé et BM25 |
 | 11 | Tour de France 2024 (hors corpus) | autre question à l'époque | ✓ « Je ne sais pas » | |
 | | Total | 3/10 | 7/10 (6/10 quand Q4 échoue) | |
 
-« Première évaluation » : recherche vectorielle seule, passages de 600 caractères, règlement sur l'IA absent du corpus à cause d'un PDF mal étiqueté, pas de règle contre les réponses sans source. « Maintenant » : corpus corrigé, titre dans le texte vectorisé, recherche hybride, découpage récursif corrigé (passages de 600 caractères au plus), règle anti-réponse non sourcée. Les deux colonnes sont notées avec le même barème. Deux corrections du barème ont été faites après lecture des sources et valent pour les deux colonnes : le rapport de l'article 112 (p. 3) est accepté pour Q2, et Q10 attend « écologie », le mot du rapport Villani, au lieu d'« environnement ».
+« Première évaluation » : recherche vectorielle seule, passages de 600 caractères, règlement sur l'IA absent du corpus à cause d'un PDF mal étiqueté, pas de règle contre les réponses sans source. « Novembre 2026 » : corpus corrigé, titre dans le texte vectorisé, recherche hybride, découpage récursif corrigé (passages de 600 caractères au plus), règle anti-réponse non sourcée. Les deux colonnes sont notées avec le même barème. Deux corrections du barème ont été faites après lecture des sources et valent pour les deux colonnes : le rapport de l'article 112 (p. 3) est accepté pour Q2, et Q10 attend « écologie », le mot du rapport Villani, au lieu d'« environnement ».
 
-Le LLM ne donne pas toujours la même réponse, même à température 0,1. Sur 6 exécutions de la configuration retenue, le score a été 6, 7, 7, 6, 6 et 7 sur 10. Seule Q4 change d'une fois à l'autre. Avec l'ancienne configuration (passages de 1 000 caractères), il était de 5, 5, 5, 6, 6 et 5.
+Le LLM ne donne pas toujours la même réponse, même à température 0,1. Sur 6 exécutions de la configuration de novembre, le score a été 6, 7, 7, 6, 6 et 7 sur 10. Seule Q4 change d'une fois à l'autre. Avec l'ancienne configuration (passages de 1 000 caractères), il était de 5, 5, 5, 6, 6 et 5.
 
 ### Comparaison des découpages
 
